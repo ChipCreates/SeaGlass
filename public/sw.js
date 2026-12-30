@@ -1,8 +1,23 @@
-const CACHE_NAME = 'tumble-rescue-toy-v1';
+const CACHE_NAME = 'sea-glass-v1';
+const PRECACHE_URLS = [
+  '/',
+  '/index.html',
+  '/icon.svg',
+  '/icon-192.png',
+  '/icon-512.png',
+  '/manifest.json',
+  '/sprites/seaglass_pieces.json',
+  '/sprites/seaglass_powerups.json',
+  '/sprites/seaglass_pieces@2x.png',
+  '/sprites/seaglass_powerups@2x.png',
+];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(['/', '/index.html', '/icon.svg', '/manifest.json'])).catch(() => {})
+    caches
+      .open(CACHE_NAME)
+      .then((cache) => cache.addAll(PRECACHE_URLS))
+      .catch(() => {})
   );
   self.skipWaiting();
 });
