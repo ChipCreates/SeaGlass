@@ -321,11 +321,12 @@ export default function App() {
     setMeta((prev) => {
       const prevStars = prev.levelStars[activeLevel.id] ?? 0;
       const prevBest = prev.levelBest[activeLevel.id] ?? 0;
+      const starDelta = Math.max(0, starsEarned - prevStars);
       return {
         ...prev,
-        coins: prev.coins + coinsEarned,
-        stars: prev.stars + starsEarned,
-        chapterStars: Math.min(prev.chapterStarGoal, prev.chapterStars + starsEarned),
+        coins: prev.coins + (prevStars > 0 ? Math.min(coinsEarned, 40) : coinsEarned),
+        stars: prev.stars + starDelta,
+        chapterStars: Math.min(prev.chapterStarGoal, prev.chapterStars + starDelta),
         levelStars: {
           ...prev.levelStars,
           [activeLevel.id]: Math.max(prevStars, starsEarned),
@@ -512,7 +513,7 @@ export default function App() {
                     alt={activeCrew.name}
                     className="h-6 w-6 shrink-0 rounded-full object-cover"
                   />
-                  <span className="hidden max-w-[82px] truncate font-body text-[11px] font-bold text-[#00513D] min-[380px]:inline">
+                  <span className="hidden max-w-[96px] truncate font-body text-[11px] font-bold text-[#00513D] sm:inline">
                     {cheerText}
                   </span>
                   {crewBurst > 0 && (

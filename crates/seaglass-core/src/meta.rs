@@ -18,10 +18,10 @@ pub struct BoosterInventory {
 impl Default for BoosterInventory {
     fn default() -> Self {
         Self {
-            oar: 3,
-            wave: 2,
+            oar: 2,
+            wave: 1,
             pearl: 1,
-            whirl: 4,
+            whirl: 2,
         }
     }
 }
@@ -49,13 +49,13 @@ impl Default for PlayerMetaState {
     fn default() -> Self {
         Self {
             lives: 5,
-            coins: 1480,
-            stars: 6,
-            chapter_stars: 6,
+            coins: 300,
+            stars: 0,
+            chapter_stars: 0,
             chapter_star_goal: 12,
             active_crew: "soraia".to_string(),
             boosters: BoosterInventory::default(),
-            completed_tasks: vec!["pier".to_string(), "steps".to_string()],
+            completed_tasks: vec![],
             level_stars: HashMap::new(),
             level_best: HashMap::new(),
             daily_gift_date: None,

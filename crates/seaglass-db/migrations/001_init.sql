@@ -5,9 +5,9 @@ CREATE TABLE IF NOT EXISTS schema_meta (
 CREATE TABLE IF NOT EXISTS player_profile (
   id              INTEGER PRIMARY KEY CHECK (id = 1),
   lives           INTEGER NOT NULL DEFAULT 5,
-  coins           INTEGER NOT NULL DEFAULT 1480,
-  stars           INTEGER NOT NULL DEFAULT 6,
-  chapter_stars   INTEGER NOT NULL DEFAULT 6,
+  coins           INTEGER NOT NULL DEFAULT 300,
+  stars           INTEGER NOT NULL DEFAULT 0,
+  chapter_stars   INTEGER NOT NULL DEFAULT 0,
   chapter_goal    INTEGER NOT NULL DEFAULT 12,
   active_crew     TEXT    NOT NULL DEFAULT 'soraia',
   daily_gift_date TEXT,

@@ -48,7 +48,7 @@ pub fn levels() -> Vec<LevelDef> {
             theme: PieceTheme::Core,
             rows: 10,
             cols: 7,
-            moves_limit: 24,
+            moves_limit: 20,
             goals: vec![
                 GoalSpec {
                     kind: GoalKind::Plate,
@@ -72,7 +72,7 @@ pub fn levels() -> Vec<LevelDef> {
             theme: PieceTheme::Core,
             rows: 10,
             cols: 7,
-            moves_limit: 26,
+            moves_limit: 14,
             goals: vec![
                 GoalSpec {
                     kind: GoalKind::Crate,
@@ -109,7 +109,7 @@ pub fn levels() -> Vec<LevelDef> {
             theme: PieceTheme::Core,
             rows: 10,
             cols: 7,
-            moves_limit: 40,
+            moves_limit: 26,
             goals: vec![
                 GoalSpec {
                     kind: GoalKind::Lantern,
@@ -148,7 +148,7 @@ pub fn levels() -> Vec<LevelDef> {
             theme: PieceTheme::Core,
             rows: 10,
             cols: 7,
-            moves_limit: 52,
+            moves_limit: 34,
             goals: vec![
                 GoalSpec {
                     kind: GoalKind::Lantern,
@@ -194,7 +194,7 @@ pub fn levels() -> Vec<LevelDef> {
             theme: PieceTheme::Reef,
             rows: 10,
             cols: 7,
-            moves_limit: 28,
+            moves_limit: 16,
             goals: vec![
                 GoalSpec {
                     kind: GoalKind::Plate,
@@ -218,7 +218,7 @@ pub fn levels() -> Vec<LevelDef> {
             theme: PieceTheme::Reef,
             rows: 10,
             cols: 7,
-            moves_limit: 32,
+            moves_limit: 16,
             goals: vec![
                 GoalSpec {
                     kind: GoalKind::Crate,
@@ -257,7 +257,7 @@ pub fn levels() -> Vec<LevelDef> {
             theme: PieceTheme::Reef,
             rows: 10,
             cols: 7,
-            moves_limit: 38,
+            moves_limit: 26,
             goals: vec![
                 GoalSpec {
                     kind: GoalKind::Lantern,
@@ -298,7 +298,7 @@ pub fn levels() -> Vec<LevelDef> {
             theme: PieceTheme::Reef,
             rows: 10,
             cols: 7,
-            moves_limit: 48,
+            moves_limit: 34,
             goals: vec![
                 GoalSpec {
                     kind: GoalKind::Lantern,
@@ -346,7 +346,7 @@ pub fn levels() -> Vec<LevelDef> {
             theme: PieceTheme::Deep,
             rows: 10,
             cols: 7,
-            moves_limit: 32,
+            moves_limit: 16,
             goals: vec![
                 GoalSpec {
                     kind: GoalKind::Plate,
@@ -370,7 +370,7 @@ pub fn levels() -> Vec<LevelDef> {
             theme: PieceTheme::Deep,
             rows: 10,
             cols: 7,
-            moves_limit: 36,
+            moves_limit: 22,
             goals: vec![
                 GoalSpec {
                     kind: GoalKind::Crate,
@@ -415,7 +415,7 @@ pub fn levels() -> Vec<LevelDef> {
             theme: PieceTheme::Deep,
             rows: 10,
             cols: 7,
-            moves_limit: 44,
+            moves_limit: 30,
             goals: vec![
                 GoalSpec {
                     kind: GoalKind::Treasure,
@@ -458,7 +458,7 @@ pub fn levels() -> Vec<LevelDef> {
             theme: PieceTheme::Deep,
             rows: 10,
             cols: 7,
-            moves_limit: 58,
+            moves_limit: 38,
             goals: vec![
                 GoalSpec {
                     kind: GoalKind::Lantern,

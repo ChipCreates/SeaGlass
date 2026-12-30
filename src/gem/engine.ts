@@ -1367,26 +1367,95 @@ export class GemEngine {
       }
     }
 
-    // 4. Spawn fresh gems from above the frame
-    for (let c = 0; c < cols; c++) {
-      let spawnIdx = 1;
-      for (let r = rows - 1; r >= 0; r--) {
-        const cell = this.grid[r][c];
-        if (cell.crateHp > 0) break;
-        if (cell.piece === null) {
-          const color = GEM_COLORS[Math.floor(Math.random() * GEM_COLORS.length)];
-          const piece: CellPiece = { id: this.nextId++, kind: 'gem', color, power: null };
-          cell.piece = piece;
-          falls.push({
-            id: piece.id,
-            fromRow: -spawnIdx,
-            fromCol: c,
-            toRow: r,
-            toCol: c,
-            piece: { ...piece },
-            isNew: true,
-          });
-          spawnIdx++;
+    // 4. Spawn fresh gems into the open segment at the top of each column (above the first crate!)
+    //    and repeat until no diagonal pockets can still slide down.
+    let settled = false;
+    let safety = 0;
+    while (!settled && safety < rows + 2) {
+      settled = true;
+      safety++;
+      for (let c = 0; c < cols; c++) {
+        let top = 0;
+        while (top < rows && this.grid[top][c].crateHp === 0) top++;
+        let spawnIdx = 1;
+        for (let r = top - 1; r >= 0; r--) {
+          const cell = this.grid[r][c];
+          if (cell.piece === null) {
+            const color = GEM_COLORS[Math.floor(Math.random() * GEM_COLORS.length)];
+            const piece: CellPiece = { id: this.nextId++, kind: 'gem', color, power: null };
+            cell.piece = piece;
+            falls.push({
+              id: piece.id,
+              fromRow: -spawnIdx,
+              fromCol: c,
+              toRow: r,
+              toCol: c,
+              piece: { ...piece },
+              isNew: true,
+            });
+            spawnIdx++;
+            settled = false;
+          }
+        }
+      }
+
+      if (settled) break;
+
+      // One more diagonal slide + vertical pack pass so freshly spawned gems fill pockets below crates
+      let slideMoved = false;
+      for (let r = rows - 1; r >= 1; r--) {
+        for (let c = 0; c < cols; c++) {
+          const cell = this.grid[r][c];
+          if (cell.crateHp > 0 || cell.piece !== null) continue;
+          if (this.grid[r - 1][c].crateHp === 0) continue;
+          for (const dc of [-1, 1]) {
+            const sc = c + dc;
+            if (!this.inBounds(r - 1, sc)) continue;
+            const diag = this.grid[r - 1][sc];
+            if (diag.crateHp === 0 && diag.piece !== null) {
+              cell.piece = diag.piece;
+              diag.piece = null;
+              falls.push({
+                id: cell.piece.id,
+                fromRow: r - 1,
+                fromCol: sc,
+                toRow: r,
+                toCol: c,
+                piece: { ...cell.piece },
+                isNew: false,
+              });
+              slideMoved = true;
+              break;
+            }
+          }
+        }
+      }
+
+      if (slideMoved) {
+        settled = false;
+        for (let c = 0; c < cols; c++) {
+          for (let r = rows - 1; r >= 0; r--) {
+            const cell = this.grid[r][c];
+            if (cell.crateHp > 0 || cell.piece !== null) continue;
+            for (let srcR = r - 1; srcR >= 0; srcR--) {
+              const src = this.grid[srcR][c];
+              if (src.crateHp > 0) break;
+              if (src.piece !== null) {
+                cell.piece = src.piece;
+                src.piece = null;
+                falls.push({
+                  id: cell.piece.id,
+                  fromRow: srcR,
+                  fromCol: c,
+                  toRow: r,
+                  toCol: c,
+                  piece: { ...cell.piece },
+                  isNew: false,
+                });
+                break;
+              }
+            }
+          }
         }
       }
     }

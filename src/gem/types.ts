@@ -74,6 +74,8 @@ export interface LevelDef {
   location: LocationId;
   /** Optional frosted sea-glass piece set for visual variety across chapters */
   theme?: PieceTheme;
+  /** Optional Rising Tide: rises 1 row every N moves unless pushed back by a low match */
+  tideEvery?: number;
   rows: number;
   cols: number;
   movesLimit: number;
@@ -170,6 +172,13 @@ export interface GemSnapshot {
   goals: GoalState[];
   won: boolean;
   completedLevels: number[];
+  /** Current Rising Tide height in rows from the bottom (0 = calm/absent) */
+  tideHeight?: number;
+  /** Moves until next Rising Tide step (0 when level has no tide) */
+  tideCountdown?: number;
+  /** Whether current level is the Daily Tide */
+  isDaily?: boolean;
+  dailyTideNumber?: number;
 }
 
 export const GEM_COLORS: GemColor[] = ['ruby', 'sapphire', 'emerald', 'topaz', 'amethyst'];

@@ -600,6 +600,34 @@ function drawCrate(
   if (spriteBank.hasSprites) {
     const key = hp >= 2 ? 'crate_sturdy_2hp' : 'crate_cracked_1hp';
     if (spriteBank.drawPowerup(ctx, key, x + cell * 0.5, y + cell * 0.5, cell * 1.06)) {
+      if (hp >= 2) {
+        // Clear iron band + x2 durability badge so sturdy crates read instantly
+        ctx.save();
+        ctx.fillStyle = '#334155';
+        ctx.strokeStyle = '#94A3B8';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.roundRect(x + cell * 0.14, y + cell * 0.44, cell * 0.72, cell * 0.12, 3);
+        ctx.fill();
+        ctx.stroke();
+
+        const bx = x + cell * 0.76;
+        const by = y + cell * 0.24;
+        const br = Math.max(8, cell * 0.17);
+        ctx.fillStyle = '#0F172A';
+        ctx.strokeStyle = '#FDBA45';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(bx, by, br, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = `700 ${Math.max(10, Math.round(cell * 0.21))}px "JetBrains Mono", monospace`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('2', bx, by + 0.5);
+        ctx.restore();
+      }
       return;
     }
   }
@@ -1281,6 +1309,12 @@ export class GemViewport {
 
   private triggerShake(amp: number, duration = 0.22) {
     if (!this.settings.shakeEnabled) return;
+    if (
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return;
+    }
     this.shakeAmp = Math.max(this.shakeAmp, amp);
     this.shakeTimer = Math.max(this.shakeTimer, duration);
   }
@@ -1737,20 +1771,23 @@ export class GemViewport {
         if (this.plateDisplayHp.has(`${r},${c}`)) {
           if (spriteBank.hasSprites) {
             ctx.save();
-            ctx.globalAlpha = 0.88;
+            ctx.globalAlpha = 0.92;
             spriteBank.drawPowerup(ctx, 'frosted_glass_plate', tx + cell * 0.5, ty + cell * 0.5, cell * 1.12);
             ctx.restore();
           } else {
-            ctx.fillStyle = 'rgba(218, 245, 248, 0.34)';
+            ctx.fillStyle = 'rgba(218, 245, 248, 0.38)';
             ctx.beginPath();
             ctx.roundRect(tx + 2, ty + 2, cell - 4, cell - 4, 7);
             ctx.fill();
-            ctx.strokeStyle = 'rgba(235, 250, 252, 0.78)';
-            ctx.lineWidth = 1.6;
-            ctx.beginPath();
-            ctx.roundRect(tx + 2.5, ty + 2.5, cell - 5, cell - 5, 6.5);
-            ctx.stroke();
           }
+          // High-contrast iridescent frost border so objective plates read clearly beneath pieces
+          ctx.save();
+          ctx.strokeStyle = 'rgba(186, 242, 250, 0.92)';
+          ctx.lineWidth = Math.max(2, cell * 0.055);
+          ctx.beginPath();
+          ctx.roundRect(tx + 2, ty + 2, cell - 4, cell - 4, 7);
+          ctx.stroke();
+          ctx.restore();
         }
       }
     }

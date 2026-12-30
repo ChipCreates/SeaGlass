@@ -1923,33 +1923,84 @@ impl GemEngine {
 
         drop_vertical(self, &mut falls);
 
-        for c in 0..cols {
-            let mut spawn_idx = 1i32;
-            for r in (0..rows).rev() {
-                if self.grid[r][c].crate_hp > 0 {
-                    break;
+        let mut settled = false;
+        let mut safety = 0usize;
+        while !settled && safety < rows + 2 {
+            settled = true;
+            safety += 1;
+            for c in 0..cols {
+                let mut top = 0usize;
+                while top < rows && self.grid[top][c].crate_hp == 0 {
+                    top += 1;
                 }
-                if self.grid[r][c].piece.is_none() {
-                    let color = GemColor::ALL[self.rng.gen_range(0..GemColor::ALL.len())];
-                    let id = self.next_id;
-                    self.next_id += 1;
-                    let piece = CellPiece::Gem {
-                        id,
-                        color,
-                        power: None,
-                    };
-                    falls.push(FallEvent {
-                        id,
-                        from_row: -spawn_idx,
-                        from_col: c,
-                        to_row: r,
-                        to_col: c,
-                        piece: piece.clone(),
-                        is_new: true,
-                    });
-                    self.grid[r][c].piece = Some(piece);
-                    spawn_idx += 1;
+                let mut spawn_idx = 1i32;
+                for r in (0..top).rev() {
+                    if self.grid[r][c].piece.is_none() {
+                        let color = GemColor::ALL[self.rng.gen_range(0..GemColor::ALL.len())];
+                        let id = self.next_id;
+                        self.next_id += 1;
+                        let piece = CellPiece::Gem {
+                            id,
+                            color,
+                            power: None,
+                        };
+                        falls.push(FallEvent {
+                            id,
+                            from_row: -spawn_idx,
+                            from_col: c,
+                            to_row: r,
+                            to_col: c,
+                            piece: piece.clone(),
+                            is_new: true,
+                        });
+                        self.grid[r][c].piece = Some(piece);
+                        spawn_idx += 1;
+                        settled = false;
+                    }
                 }
+            }
+
+            if settled {
+                break;
+            }
+
+            let mut slide_moved = false;
+            for r in (1..rows).rev() {
+                for c in 0..cols {
+                    if self.grid[r][c].crate_hp > 0 || self.grid[r][c].piece.is_some() {
+                        continue;
+                    }
+                    if self.grid[r - 1][c].crate_hp == 0 {
+                        continue;
+                    }
+                    for dc in [-1isize, 1isize] {
+                        let sc = c as isize + dc;
+                        if !self.in_bounds(r as isize - 1, sc) {
+                            continue;
+                        }
+                        let scu = sc as usize;
+                        if self.grid[r - 1][scu].crate_hp == 0 {
+                            if let Some(piece) = self.grid[r - 1][scu].piece.take() {
+                                falls.push(FallEvent {
+                                    id: piece.id(),
+                                    from_row: (r - 1) as i32,
+                                    from_col: scu,
+                                    to_row: r,
+                                    to_col: c,
+                                    piece: piece.clone(),
+                                    is_new: false,
+                                });
+                                self.grid[r][c].piece = Some(piece);
+                                slide_moved = true;
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+            if slide_moved {
+                settled = false;
+                drop_vertical(self, &mut falls);
             }
         }
         falls

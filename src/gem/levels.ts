@@ -54,7 +54,7 @@ export const GEM_LEVELS: LevelDef[] = [
     theme: 'core',
     rows: 10,
     cols: 7,
-    movesLimit: 24,
+    movesLimit: 20,
     goals: [
       { kind: 'plate', target: 20 },
       { kind: 'ruby', target: 18 },
@@ -72,7 +72,7 @@ export const GEM_LEVELS: LevelDef[] = [
     theme: 'core',
     rows: 10,
     cols: 7,
-    movesLimit: 26,
+    movesLimit: 14,
     goals: [
       { kind: 'crate', target: 12 },
       { kind: 'sapphire', target: 20 },
@@ -103,7 +103,7 @@ export const GEM_LEVELS: LevelDef[] = [
     theme: 'core',
     rows: 10,
     cols: 7,
-    movesLimit: 40,
+    movesLimit: 26,
     goals: [
       { kind: 'lantern', target: 1 },
       { kind: 'crate', target: 10 },
@@ -133,7 +133,7 @@ export const GEM_LEVELS: LevelDef[] = [
     theme: 'core',
     rows: 10,
     cols: 7,
-    movesLimit: 52,
+    movesLimit: 34,
     goals: [
       { kind: 'lantern', target: 1 },
       { kind: 'treasure', target: 1 },
@@ -173,7 +173,7 @@ export const GEM_LEVELS: LevelDef[] = [
     theme: 'reef',
     rows: 10,
     cols: 7,
-    movesLimit: 28,
+    movesLimit: 16,
     goals: [
       { kind: 'plate', target: 24 },
       { kind: 'emerald', target: 22 },
@@ -191,7 +191,7 @@ export const GEM_LEVELS: LevelDef[] = [
     theme: 'reef',
     rows: 10,
     cols: 7,
-    movesLimit: 32,
+    movesLimit: 16,
     goals: [
       { kind: 'crate', target: 14 },
       { kind: 'topaz', target: 24 },
@@ -224,7 +224,7 @@ export const GEM_LEVELS: LevelDef[] = [
     theme: 'reef',
     rows: 10,
     cols: 7,
-    movesLimit: 38,
+    movesLimit: 26,
     goals: [
       { kind: 'lantern', target: 1 },
       { kind: 'plate', target: 13 },
@@ -256,7 +256,7 @@ export const GEM_LEVELS: LevelDef[] = [
     theme: 'reef',
     rows: 10,
     cols: 7,
-    movesLimit: 48,
+    movesLimit: 34,
     goals: [
       { kind: 'lantern', target: 2 },
       { kind: 'treasure', target: 1 },
@@ -298,7 +298,7 @@ export const GEM_LEVELS: LevelDef[] = [
     theme: 'deep',
     rows: 10,
     cols: 7,
-    movesLimit: 32,
+    movesLimit: 16,
     goals: [
       { kind: 'plate', target: 26 },
       { kind: 'amethyst', target: 24 },
@@ -316,7 +316,7 @@ export const GEM_LEVELS: LevelDef[] = [
     theme: 'deep',
     rows: 10,
     cols: 7,
-    movesLimit: 36,
+    movesLimit: 22,
     goals: [
       { kind: 'crate', target: 16 },
       { kind: 'plate', target: 14 },
@@ -352,7 +352,7 @@ export const GEM_LEVELS: LevelDef[] = [
     theme: 'deep',
     rows: 10,
     cols: 7,
-    movesLimit: 44,
+    movesLimit: 30,
     goals: [
       { kind: 'treasure', target: 2 },
       { kind: 'plate', target: 17 },
@@ -389,7 +389,7 @@ export const GEM_LEVELS: LevelDef[] = [
     theme: 'deep',
     rows: 10,
     cols: 7,
-    movesLimit: 58,
+    movesLimit: 38,
     goals: [
       { kind: 'lantern', target: 2 },
       { kind: 'treasure', target: 2 },

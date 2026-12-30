@@ -289,7 +289,8 @@ mod tests {
     fn roundtrip_meta_persistence() {
         let mut db = SeaGlassDb::open_in_memory().unwrap();
         let mut meta = db.load_meta().unwrap();
-        assert_eq!(meta.coins, 1480);
+        assert_eq!(meta.coins, 300);
+        assert_eq!(meta.stars, 0);
         assert_eq!(meta.active_crew, "soraia");
 
         meta.coins = 2200;
