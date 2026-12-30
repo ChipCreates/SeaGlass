@@ -3,6 +3,7 @@ import {
   Check,
   Flame,
   Gem,
+  HelpCircle,
   Lightbulb,
   RotateCcw,
   Undo2,
@@ -29,6 +30,7 @@ interface GemHudProps {
   onUndo: () => void;
   onHint: () => void;
   onRestart: () => void;
+  onOpenGuide: () => void;
   onToggleSetting: (key: keyof GemSettings) => void;
 }
 
@@ -102,43 +104,54 @@ export function GemHud({
   onUndo,
   onHint,
   onRestart,
+  onOpenGuide,
   onToggleSetting,
 }: GemHudProps) {
   const surface =
-    'bg-[rgba(246,249,251,0.95)] border border-[rgba(22,32,38,0.14)] shadow-[0_6px_20px_rgba(22,32,38,0.12)]';
+    'bg-[rgba(244,248,250,0.92)] backdrop-blur-md border border-[rgba(22,38,48,0.14)] shadow-[0_8px_24px_rgba(18,38,50,0.14)]';
 
   return (
     <>
       <div
-        className={`pointer-events-auto absolute top-2.5 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2.5 rounded-[10px] px-3.5 py-1.5 sm:top-3.5 sm:gap-3 sm:px-4 sm:py-2 ${surface}`}
+        className={`pointer-events-auto absolute top-2.5 left-1/2 z-20 flex -translate-x-1/2 items-center gap-3 rounded-[11px] px-3.5 py-1.5 sm:top-3.5 sm:gap-4 sm:px-5 sm:py-2 ${surface}`}
         aria-label="Level goals"
       >
         {goals.map((g) => {
           const left = Math.max(0, g.target - g.current);
           const done = left === 0;
+          const pct = g.target > 0 ? Math.min(100, Math.round((g.current / g.target) * 100)) : 100;
           return (
             <div
               key={g.kind}
-              className={`flex items-center gap-1.5 whitespace-nowrap px-1 text-[13px] font-medium ${
+              className={`flex min-w-[44px] flex-col gap-0.5 ${
                 done ? 'text-[#1f5c4e]' : 'text-[#1a262f]'
               }`}
             >
-              <GoalIcon kind={g.kind} />
-              <span className="hidden sm:inline">{GOAL_LABEL[g.kind]}</span>
-              <span className="tabular-nums font-semibold">
-                {done ? <Check className="h-4 w-4 text-[#1f5c4e]" strokeWidth={2.6} /> : left}
-              </span>
+              <div className="flex items-center justify-center gap-1.5 whitespace-nowrap text-[13px] font-medium">
+                <GoalIcon kind={g.kind} />
+                <span className="hidden sm:inline">{GOAL_LABEL[g.kind]}</span>
+                <span className="tabular-nums font-semibold">
+                  {done ? <Check className="h-4 w-4 text-[#1f5c4e]" strokeWidth={2.6} /> : left}
+                </span>
+              </div>
+              <div className="h-[2.5px] w-full overflow-hidden rounded-full bg-[rgba(22,38,48,0.12)]">
+                <div
+                  className="h-full rounded-full bg-[#1f5c4e] transition-[width] duration-200"
+                  style={{ width: `${pct}%` }}
+                />
+              </div>
             </div>
           );
         })}
       </div>
 
       <div
-        className={`pointer-events-auto absolute bottom-2.5 left-1/2 z-20 flex max-w-[calc(100vw-16px)] -translate-x-1/2 flex-nowrap items-center justify-center gap-1 overflow-x-auto rounded-[10px] px-2 py-1 sm:bottom-3.5 sm:gap-1.5 sm:px-2.5 sm:py-1.5 ${surface}`}
+        className={`pointer-events-auto absolute bottom-2.5 left-1/2 z-20 flex max-w-[calc(100vw-16px)] -translate-x-1/2 flex-nowrap items-center justify-center gap-1 overflow-x-auto rounded-[11px] px-2 py-1 sm:bottom-3.5 sm:gap-1.5 sm:px-2.5 sm:py-1.5 ${surface}`}
         role="toolbar"
         aria-label="Game controls"
       >
-        <div className="flex items-center gap-1 border-r border-[rgba(22,32,38,0.12)] pr-2">
+        {/* Level quick-switch stays visible on mobile/tablet where left sidebar is hidden */}
+        <div className="flex items-center gap-1 border-r border-[rgba(22,32,38,0.12)] pr-1.5 lg:hidden">
           {GEM_LEVELS.map((lvl, idx) => {
             const active = idx === levelIndex;
             const done = completedLevels.includes(lvl.id);
@@ -147,7 +160,7 @@ export function GemHud({
                 key={lvl.id}
                 type="button"
                 onClick={() => onSelectLevel(idx)}
-                className={`flex h-8 shrink-0 items-center gap-1 whitespace-nowrap rounded-[7px] px-2.5 text-[12px] font-semibold transition-colors ${
+                className={`flex h-8 shrink-0 items-center gap-0.5 whitespace-nowrap rounded-[7px] px-2 text-[12px] font-semibold transition-colors ${
                   active
                     ? 'bg-[#1f5c4e] text-white'
                     : 'text-[#24343f] hover:bg-[rgba(22,32,38,0.08)]'
@@ -157,7 +170,7 @@ export function GemHud({
                 <span className="tabular-nums">L{lvl.id}</span>
                 {done && (
                   <Check
-                    className={`h-3.5 w-3.5 ${active ? 'text-[#d9f3e7]' : 'text-[#1f5c4e]'}`}
+                    className={`h-3 w-3 ${active ? 'text-[#d9f3e7]' : 'text-[#1f5c4e]'}`}
                     strokeWidth={2.6}
                   />
                 )}
@@ -174,7 +187,7 @@ export function GemHud({
           title="Undo last move (Z)"
         >
           <Undo2 className="h-3.5 w-3.5" />
-          <span>Undo</span>
+          <span className="hidden sm:inline">Undo</span>
           <span className="tabular-nums text-[11px] opacity-65">{undoDepth}</span>
         </button>
 
@@ -185,7 +198,7 @@ export function GemHud({
           title="Show best move (H)"
         >
           <Lightbulb className="h-3.5 w-3.5 text-[#c88a12]" />
-          <span>Hint</span>
+          <span className="hidden sm:inline">Hint</span>
         </button>
 
         <button
@@ -195,10 +208,20 @@ export function GemHud({
           title="Restart level (R)"
         >
           <RotateCcw className="h-3.5 w-3.5" />
-          <span>Restart</span>
+          <span className="hidden sm:inline">Restart</span>
         </button>
 
         <div className="flex items-center gap-0.5 border-l border-[rgba(22,32,38,0.12)] pl-1">
+          <button
+            type="button"
+            onClick={onOpenGuide}
+            aria-label="Open power-up guide"
+            title="Power-up guide"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[7px] text-[#334b5a] transition-colors hover:bg-[rgba(22,32,38,0.08)] lg:hidden"
+          >
+            <HelpCircle className="h-4 w-4" />
+          </button>
+
           <button
             type="button"
             onClick={() => onToggleSetting('soundEnabled')}

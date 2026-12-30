@@ -1006,7 +1006,7 @@ export class GemViewport {
     const sx = this.boardRect.x + (col + 0.5) * this.boardRect.cell;
     const sy = this.boardRect.y + (row + 0.5) * this.boardRect.cell;
     const tx = this.boardRect.x + this.boardRect.width * 0.5;
-    const ty = 28;
+    const ty = 34;
     this.goalOrbs.push({
       sx,
       sy,
@@ -1398,12 +1398,8 @@ export class GemViewport {
     ctx.save();
     ctx.scale(this.dpr, this.dpr);
 
-    // Calm coastal studio daylight backdrop
-    const bg = ctx.createLinearGradient(0, 0, 0, h);
-    bg.addColorStop(0, '#e4ecf1');
-    bg.addColorStop(1, '#c5d4df');
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, w, h);
+    // Transparent canvas so the painted coastal harbor scene shines through
+    ctx.clearRect(0, 0, w, h);
 
     if (this.shakeTimer > 0) {
       const m = this.shakeAmp * (this.shakeTimer / 0.26);
@@ -1414,16 +1410,29 @@ export class GemViewport {
     const framePad = Math.max(8, Math.round(cell * 0.2));
     const exitCols = this.engine.getLevel().exitCols;
 
-    // Grounded outer walnut frame
+    // Subtle luminous harbor halo behind the board so the walnut frame lifts off the cove
     ctx.save();
-    ctx.shadowColor = 'rgba(18, 30, 40, 0.28)';
-    ctx.shadowBlur = 28;
-    ctx.shadowOffsetY = 12;
+    ctx.shadowColor = 'rgba(12, 26, 36, 0.42)';
+    ctx.shadowBlur = 34;
+    ctx.shadowOffsetY = 14;
     ctx.fillStyle = '#5c3c24';
     ctx.beginPath();
     ctx.roundRect(x - framePad, y - framePad, width + framePad * 2, height + framePad * 2, 16);
     ctx.fill();
     ctx.restore();
+
+    // Inner bevel highlight along top & left of walnut frame
+    ctx.strokeStyle = 'rgba(255, 224, 170, 0.28)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(
+      x - framePad + 1.5,
+      y - framePad + 1.5,
+      width + framePad * 2 - 3,
+      height + framePad * 2 - 3,
+      15,
+    );
+    ctx.stroke();
 
     // Brass inner bezel + corner rivets
     ctx.strokeStyle = '#d4a64a';
