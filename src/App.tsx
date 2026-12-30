@@ -115,7 +115,7 @@ export default function App() {
       </div>
 
       {feedback && !snap.won && (
-        <div className="pointer-events-none absolute top-[62px] left-1/2 z-20 -translate-x-1/2 rounded-[8px] border border-[rgba(22,32,38,0.12)] bg-[rgba(246,249,251,0.96)] px-3 py-1 text-[12px] font-semibold text-[#1f5c4e] shadow-[0_4px_12px_rgba(22,32,38,0.1)]">
+        <div className="pointer-events-none absolute top-[54px] left-1/2 z-20 -translate-x-1/2 whitespace-nowrap rounded-[8px] border border-[rgba(22,32,38,0.12)] bg-[rgba(246,249,251,0.96)] px-3 py-1 text-[12px] font-semibold text-[#1f5c4e] shadow-[0_4px_12px_rgba(22,32,38,0.1)] sm:top-[62px]">
           {feedback}
         </div>
       )}

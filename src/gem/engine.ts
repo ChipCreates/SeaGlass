@@ -202,24 +202,27 @@ export class GemEngine {
       }
     };
 
-    safeSet(3, 3, 'ruby');
-    safeSet(3, 4, 'ruby');
-    safeSet(4, 3, 'ruby');
-    safeSet(4, 4, 'sapphire');
-    safeSet(4, 5, 'ruby');
+    const cr = Math.floor(this.level.rows / 2) - 1;
+    const cc = Math.floor(this.level.cols / 2) - 1;
 
-    safeAvoid(2, 3, 'ruby');
-    safeAvoid(2, 4, 'ruby');
-    safeAvoid(3, 2, 'ruby');
-    safeAvoid(3, 5, 'ruby');
-    safeAvoid(4, 2, 'ruby');
-    safeAvoid(5, 3, 'ruby');
-    safeAvoid(5, 4, 'ruby');
-    safeAvoid(5, 5, 'ruby');
-    safeAvoid(4, 6, 'ruby');
-    safeAvoid(4, 6, 'sapphire');
-    safeAvoid(5, 4, 'sapphire');
-    safeAvoid(2, 4, 'sapphire');
+    safeSet(cr, cc, 'ruby');
+    safeSet(cr, cc + 1, 'ruby');
+    safeSet(cr + 1, cc, 'ruby');
+    safeSet(cr + 1, cc + 1, 'sapphire');
+    safeSet(cr + 1, cc + 2, 'ruby');
+
+    safeAvoid(cr - 1, cc, 'ruby');
+    safeAvoid(cr - 1, cc + 1, 'ruby');
+    safeAvoid(cr, cc - 1, 'ruby');
+    safeAvoid(cr, cc + 2, 'ruby');
+    safeAvoid(cr + 1, cc - 1, 'ruby');
+    safeAvoid(cr + 2, cc, 'ruby');
+    safeAvoid(cr + 2, cc + 1, 'ruby');
+    safeAvoid(cr + 2, cc + 2, 'ruby');
+    safeAvoid(cr + 1, cc + 3, 'ruby');
+    safeAvoid(cr + 1, cc + 3, 'sapphire');
+    safeAvoid(cr + 2, cc + 1, 'sapphire');
+    safeAvoid(cr - 1, cc + 1, 'sapphire');
   }
 
   reset() {

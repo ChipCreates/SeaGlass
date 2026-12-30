@@ -490,7 +490,7 @@ export class GemViewport {
   private beams: BeamFx[] = [];
   private floats: FloatingText[] = [];
 
-  private boardRect = { x: 0, y: 0, size: 480, cell: 60 };
+  private boardRect = { x: 0, y: 0, width: 360, height: 640, cell: 40 };
   private dpr = 1;
   private bestScore = 0;
   private completedLevels: number[] = [];
@@ -600,6 +600,7 @@ export class GemViewport {
   loadLevel(index: number) {
     this.engine.loadLevel(index);
     this.clearTransient();
+    this.handleResize();
     this.syncBoardExact();
     this.emitState();
     this.callbacks.onFeedback(null);
@@ -742,15 +743,20 @@ export class GemViewport {
     this.canvas.style.width = `${w}px`;
     this.canvas.style.height = `${h}px`;
 
-    const padTop = 86;
-    const padBottom = 86;
-    const padSide = 28;
-    const availW = Math.max(240, w - padSide * 2);
-    const availH = Math.max(240, h - padTop - padBottom);
-    const boardSize = Math.floor(Math.min(availW, availH, 608));
-    const x = Math.round((w - boardSize) / 2);
-    const y = Math.round(padTop + (availH - boardSize) / 2);
-    this.boardRect = { x, y, size: boardSize, cell: boardSize / this.engine.cols };
+    const cols = this.engine.cols;
+    const rows = this.engine.rows;
+    const padTop = h < 760 ? 60 : 72;
+    const padBottom = h < 760 ? 66 : 76;
+    const padSide = w < 640 ? 12 : 24;
+    const frameAllowance = 26;
+    const availW = Math.max(180, w - padSide * 2 - frameAllowance);
+    const availH = Math.max(260, h - padTop - padBottom - frameAllowance);
+    const cell = Math.max(18, Math.floor(Math.min(availW / cols, availH / rows, 62)));
+    const boardW = cell * cols;
+    const boardH = cell * rows;
+    const x = Math.round((w - boardW) / 2);
+    const y = Math.round(padTop + frameAllowance * 0.45 + (availH - boardH) / 2);
+    this.boardRect = { x, y, width: boardW, height: boardH, cell };
   }
 
   private pointToCell(clientX: number, clientY: number): CellCoord | null {
@@ -999,8 +1005,8 @@ export class GemViewport {
   private spawnGoalOrb(col: number, row: number, color: string) {
     const sx = this.boardRect.x + (col + 0.5) * this.boardRect.cell;
     const sy = this.boardRect.y + (row + 0.5) * this.boardRect.cell;
-    const tx = this.boardRect.x + this.boardRect.size * 0.5;
-    const ty = 32;
+    const tx = this.boardRect.x + this.boardRect.width * 0.5;
+    const ty = 28;
     this.goalOrbs.push({
       sx,
       sy,
@@ -1404,8 +1410,8 @@ export class GemViewport {
       ctx.translate((Math.random() - 0.5) * m * 2, (Math.random() - 0.5) * m * 2);
     }
 
-    const { x, y, size, cell } = this.boardRect;
-    const framePad = Math.max(10, Math.round(cell * 0.22));
+    const { x, y, width, height, cell } = this.boardRect;
+    const framePad = Math.max(8, Math.round(cell * 0.2));
     const exitCols = this.engine.getLevel().exitCols;
 
     // Grounded outer walnut frame
@@ -1415,7 +1421,7 @@ export class GemViewport {
     ctx.shadowOffsetY = 12;
     ctx.fillStyle = '#5c3c24';
     ctx.beginPath();
-    ctx.roundRect(x - framePad, y - framePad, size + framePad * 2, size + framePad * 2, 18);
+    ctx.roundRect(x - framePad, y - framePad, width + framePad * 2, height + framePad * 2, 16);
     ctx.fill();
     ctx.restore();
 
@@ -1423,33 +1429,35 @@ export class GemViewport {
     ctx.strokeStyle = '#d4a64a';
     ctx.lineWidth = 2.5;
     ctx.beginPath();
-    ctx.roundRect(x - 3, y - 3, size + 6, size + 6, 10);
+    ctx.roundRect(x - 3, y - 3, width + 6, height + 6, 10);
     ctx.stroke();
 
     ctx.fillStyle = '#e8c15e';
-    for (const rx of [x - framePad * 0.5, x + size + framePad * 0.5]) {
-      for (const ry of [y - framePad * 0.5, y + size + framePad * 0.5]) {
+    for (const rx of [x - framePad * 0.5, x + width + framePad * 0.5]) {
+      for (const ry of [y - framePad * 0.5, y + height + framePad * 0.5]) {
         ctx.beginPath();
-        ctx.arc(rx, ry, 3.2, 0, Math.PI * 2);
+        ctx.arc(rx, ry, Math.max(2.2, Math.min(3.2, cell * 0.075)), 0, Math.PI * 2);
         ctx.fill();
       }
     }
 
     // Bottom emerald dock exit markers when level has rescue drops!
     if (exitCols.length > 0) {
-      const bob = Math.sin(this.clockTime * 4.5) * 2.8;
+      const bob = Math.sin(this.clockTime * 4.5) * Math.min(2.6, cell * 0.06);
+      const triW = Math.max(4.5, Math.min(7, cell * 0.16));
+      const triH = Math.max(6, Math.min(9, cell * 0.2));
       for (const ec of exitCols) {
         const cx = x + (ec + 0.5) * cell;
-        const ey = y + size + 4;
+        const ey = y + height + 3;
         ctx.fillStyle = '#248358';
         ctx.beginPath();
-        ctx.roundRect(x + ec * cell + 4, ey - 2, cell - 8, framePad + 4, [0, 0, 6, 6]);
+        ctx.roundRect(x + ec * cell + 3, ey - 1, cell - 6, framePad + 3, [0, 0, 5, 5]);
         ctx.fill();
         ctx.fillStyle = '#ffe582';
         ctx.beginPath();
-        ctx.moveTo(cx, ey + 11 + bob);
-        ctx.lineTo(cx - 7, ey + 2 + bob);
-        ctx.lineTo(cx + 7, ey + 2 + bob);
+        ctx.moveTo(cx, ey + 2 + triH + bob);
+        ctx.lineTo(cx - triW, ey + 2 + bob);
+        ctx.lineTo(cx + triW, ey + 2 + bob);
         ctx.closePath();
         ctx.fill();
       }
@@ -1458,7 +1466,7 @@ export class GemViewport {
     // Clip to velvet board interior
     ctx.save();
     ctx.beginPath();
-    ctx.roundRect(x, y, size, size, 8);
+    ctx.roundRect(x, y, width, height, 8);
     ctx.clip();
 
     // Checkerboard dark slate velvet slots + frosted sea-glass plates
@@ -1579,21 +1587,21 @@ export class GemViewport {
         const by = y + (b.row + 0.5) * cell;
         const bh = cell * (0.5 * fade + 0.14);
         ctx.fillStyle = '#fff5b8';
-        ctx.fillRect(x, by - bh / 2, size, bh);
+        ctx.fillRect(x, by - bh / 2, width, bh);
       }
       if (b.kind === 'col' || b.kind === 'cross') {
         const bx = x + (b.col + 0.5) * cell;
         const bw = cell * (0.5 * fade + 0.14);
         ctx.fillStyle = '#fff5b8';
-        ctx.fillRect(bx - bw / 2, y, bw, size);
+        ctx.fillRect(bx - bw / 2, y, bw, height);
       }
       if (b.kind === 'megacross') {
         for (let off = -1; off <= 1; off++) {
           const by = y + (b.row + off + 0.5) * cell;
           ctx.fillStyle = '#ffe582';
-          ctx.fillRect(x, by - cell * 0.28, size, cell * 0.56 * fade + 6);
+          ctx.fillRect(x, by - cell * 0.28, width, cell * 0.56 * fade + 6);
           const bx = x + (b.col + off + 0.5) * cell;
-          ctx.fillRect(bx - cell * 0.28, y, cell * 0.56 * fade + 6, size);
+          ctx.fillRect(bx - cell * 0.28, y, cell * 0.56 * fade + 6, height);
         }
       }
       if (b.kind === 'bomb' || b.kind === 'superbomb') {
@@ -1608,7 +1616,7 @@ export class GemViewport {
       }
       if (b.kind === 'sweep') {
         ctx.fillStyle = `rgba(255, 248, 210, ${fade * 0.85})`;
-        ctx.fillRect(x, y, size, size);
+        ctx.fillRect(x, y, width, height);
       }
       if (b.kind === 'prism' && b.targets) {
         const sx = x + (b.col + 0.5) * cell;

@@ -110,7 +110,7 @@ export function GemHud({
   return (
     <>
       <div
-        className={`pointer-events-auto absolute top-4 left-1/2 z-20 flex -translate-x-1/2 items-center gap-3 rounded-[10px] px-4 py-2 ${surface}`}
+        className={`pointer-events-auto absolute top-2.5 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2.5 rounded-[10px] px-3.5 py-1.5 sm:top-3.5 sm:gap-3 sm:px-4 sm:py-2 ${surface}`}
         aria-label="Level goals"
       >
         {goals.map((g) => {
@@ -134,7 +134,7 @@ export function GemHud({
       </div>
 
       <div
-        className={`pointer-events-auto absolute bottom-4 left-1/2 z-20 flex -translate-x-1/2 flex-wrap items-center justify-center gap-1.5 rounded-[10px] px-2.5 py-1.5 ${surface}`}
+        className={`pointer-events-auto absolute bottom-2.5 left-1/2 z-20 flex max-w-[calc(100vw-16px)] -translate-x-1/2 flex-nowrap items-center justify-center gap-1 overflow-x-auto rounded-[10px] px-2 py-1 sm:bottom-3.5 sm:gap-1.5 sm:px-2.5 sm:py-1.5 ${surface}`}
         role="toolbar"
         aria-label="Game controls"
       >
