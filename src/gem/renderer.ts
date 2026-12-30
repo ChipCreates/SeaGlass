@@ -837,7 +837,11 @@ export class GemViewport {
     this.handleResize();
     this.syncBoardExact();
     this.emitState();
-    this.callbacks.onFeedback(null);
+    if ((this.engine.getLevel().tideEvery ?? 0) > 0) {
+      this.postFeedback("Rising Tide: underwater pieces can't swap — match at the foam line!", 3.6);
+    } else {
+      this.callbacks.onFeedback(null);
+    }
   }
 
   loadCustomLevel(level: import('./types').LevelDef, seed: number) {
@@ -847,7 +851,11 @@ export class GemViewport {
     this.handleResize();
     this.syncBoardExact();
     this.emitState();
-    this.callbacks.onFeedback(null);
+    if ((level.tideEvery ?? 0) > 0) {
+      this.postFeedback("Daily Tide: underwater pieces can't swap — match at the foam line!", 3.6);
+    } else {
+      this.callbacks.onFeedback(null);
+    }
   }
 
   restart() {
@@ -1228,7 +1236,11 @@ export class GemViewport {
 
     if (!result.valid) {
       this.audio.playInvalid();
-      this.postFeedback('No match there — swap 3 in a row or a 2×2 square', 1.5);
+      if (this.engine.isSubmerged(from.row) || this.engine.isSubmerged(to.row)) {
+        this.postFeedback('That piece is underwater — match beside it from above!', 2.2);
+      } else {
+        this.postFeedback('No match there — swap 3 in a row or a 2×2 square', 1.5);
+      }
       this.activeSwap = {
         idA,
         idB,

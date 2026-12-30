@@ -824,7 +824,7 @@ export class GemEngine {
     return { valid: true, waves, shuffled, won: this.isWon() };
   }
 
-  private isSubmerged(r: number): boolean {
+  isSubmerged(r: number): boolean {
     return this.tideHeight > 0 && r >= this.level.rows - this.tideHeight;
   }
 

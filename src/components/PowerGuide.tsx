@@ -125,7 +125,7 @@ export function PowerGuide({ variant, onClose }: PowerGuideProps) {
       </div>
 
       <p className="text-center font-body text-[11px] font-medium text-[#6F7974]">
-        Double-tap a power-up to fire · Z Undo · H Hint · R Reset
+        Rising Tide: match at the foam line on your first clear to push water back · Z Undo · H Hint · R Reset
       </p>
     </div>
   );

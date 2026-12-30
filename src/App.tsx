@@ -493,11 +493,22 @@ export default function App() {
 
               <div className="inline-flex items-center gap-1 rounded-full border-2 border-[#BEC9C2] bg-white px-3.5 py-1 shadow-sm">
                 <span className="font-display text-[17px] leading-tight font-bold text-[#00513D]">
-                  Sea Glass
+                  {activeDaily ? `Daily #${activeDaily.tideNumber}` : 'Sea Glass'}
                 </span>
-                <span className="font-body text-[12px] font-bold text-[#3F4944]">
-                  · Lv {activeLevel.id}
-                </span>
+                {!activeDaily && (
+                  <span className="font-body text-[12px] font-bold text-[#3F4944]">
+                    · Lv {activeLevel.id}
+                  </span>
+                )}
+                {(snap.tideHeight ?? 0) > 0 && (
+                  <span
+                    className="ml-1 inline-flex items-center gap-0.5 rounded-full bg-[#2474D6] px-1.5 py-0.5 font-mono text-[10px] leading-none font-bold text-white tabular-nums"
+                    title="Rising Tide height and moves until next rise"
+                  >
+                    <Waves className="h-3 w-3" aria-hidden="true" />
+                    R{snap.tideHeight}·+{snap.tideCountdown}
+                  </span>
+                )}
               </div>
 
               <button
