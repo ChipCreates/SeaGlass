@@ -1,9 +1,10 @@
 import { Play, Star } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { LOCATION_BACKDROPS, STITCH_ASSETS } from '../game/assets';
+import { STITCH_ASSETS } from '../game/assets';
 import type { PlayerMetaState, ScreenId } from '../game/store';
 import { GAME_LOCATIONS, GEM_LEVELS, getLocation } from '../gem/levels';
 import type { LocationId } from '../gem/types';
+import { BackdropLayers } from './BackdropLayers';
 import { BottomNav } from './BottomNav';
 import { ResourceBar } from './ResourceBar';
 
@@ -54,7 +55,6 @@ export function HomeHub({
   }, [nextLevel.location]);
 
   const locDef = getLocation(selectedLoc);
-  const backdrop = LOCATION_BACKDROPS[selectedLoc];
   const guides = LOCATION_GUIDES[selectedLoc];
 
   const locEntries = GEM_LEVELS.map((lvl, globalIdx) => ({ lvl, globalIdx })).filter(
@@ -83,11 +83,7 @@ export function HomeHub({
     );
   };
 
-  const renderNode = (
-    slot: number,
-    sizeClass: string,
-    isFinale = false,
-  ) => {
+  const renderNode = (slot: number, sizeClass: string, isFinale = false) => {
     const entry = locEntries[slot];
     if (!entry) return null;
     const { lvl, globalIdx } = entry;
@@ -99,9 +95,9 @@ export function HomeHub({
         type="button"
         onClick={() => onPlayLevel(globalIdx)}
         aria-label={`Play Level ${lvl.id}: ${lvl.title}`}
-        className={`flex items-center justify-center rounded-full border-3 border-white shadow-md transition-transform active:scale-95 ${
+        className={`flex items-center justify-center rounded-full border-3 border-white shadow-md transition-transform hover:scale-105 active:scale-95 ${
           isCurrent
-            ? 'h-16 w-16 bg-[#00513D] text-white'
+            ? 'h-16 w-16 bg-[#00513D] text-white lg:h-20 lg:w-20'
             : hasStars
               ? `${sizeClass} bg-[#FDBA45] text-[#6F4B00]`
               : isFinale
@@ -109,47 +105,47 @@ export function HomeHub({
                 : `${sizeClass} bg-white text-[#181C1A] ring-2 ring-[#BEC9C2] hover:bg-[#F1F4F0]`
         }`}
       >
-        <span className={`font-mono font-bold tabular-nums ${isCurrent ? 'text-[22px]' : 'text-[16px]'}`}>
+        <span
+          className={`font-mono font-bold tabular-nums ${
+            isCurrent ? 'text-[22px] lg:text-[26px]' : 'text-[16px] lg:text-[20px]'
+          }`}
+        >
           {lvl.id}
         </span>
       </button>
     );
   };
 
+  const ctaTargetIdx =
+    locEntries[0]?.globalIdx !== undefined && nextLevel.location !== selectedLoc
+      ? locEntries[0].globalIdx
+      : nextLevelIdx;
+
   return (
     <div className="relative flex min-h-full w-full flex-col justify-between overflow-hidden bg-[#F7FAF6]">
-      {/* Location-Specific Coastal Scenery Backdrop */}
-      <div className="pointer-events-none absolute inset-0 z-0">
-        <img
-          src={backdrop}
-          alt={`${locDef.name} scenery`}
-          className={`h-full w-full object-cover transition-opacity duration-500 ${
-            locDef.isDarkBackdrop ? 'opacity-92 saturate-[1.08]' : 'opacity-92 saturate-[1.06]'
-          }`}
-        />
-        <div
-          className={`absolute inset-0 ${
-            locDef.isDarkBackdrop
-              ? 'bg-gradient-to-b from-[#0E1E26]/48 via-[#0E1E26]/18 to-[#0E1E26]/55'
-              : 'bg-gradient-to-b from-[#F7FAF6]/34 via-[#F7FAF6]/6 to-[#F7FAF6]/32'
-          }`}
-        />
-      </div>
+      <BackdropLayers
+        location={selectedLoc}
+        alt={`${locDef.name} scenery`}
+        isDark={locDef.isDarkBackdrop}
+        scrim="map"
+      />
 
       {/* Top Resource Bar + Chapter Card + Location Switcher */}
-      <header className="relative z-10 flex flex-col gap-2 px-3 pt-4 pb-1">
-        <ResourceBar
-          lives={meta.lives}
-          coins={meta.coins}
-          stars={meta.stars}
-          onOpenSettings={onOpenSettings}
-          onTapCoins={() => onNavigate('shop')}
-          onTapStars={() => onNavigate('cove')}
-          onTapAvatar={() => onNavigate('crew')}
-        />
+      <header className="relative z-10 mx-auto flex w-full max-w-5xl flex-col gap-2 px-3 pt-4 pb-1 md:px-6 lg:flex-row lg:items-center lg:justify-between">
+        <div className="lg:order-2 lg:min-w-[340px]">
+          <ResourceBar
+            lives={meta.lives}
+            coins={meta.coins}
+            stars={meta.stars}
+            onOpenSettings={onOpenSettings}
+            onTapCoins={() => onNavigate('shop')}
+            onTapStars={() => onNavigate('cove')}
+            onTapAvatar={() => onNavigate('crew')}
+          />
+        </div>
 
-        <article className="flex flex-col gap-2 rounded-[16px] border-2 border-[#BEC9C2] bg-white/95 px-3 py-2 shadow-sm">
-          <div className="flex items-center justify-between gap-2.5">
+        <article className="flex flex-col gap-2 rounded-[16px] border-2 border-[#BEC9C2] bg-white/95 px-3 py-2 shadow-sm lg:order-1 lg:min-w-[460px] lg:flex-row lg:items-center lg:gap-4">
+          <div className="flex items-center justify-between gap-2.5 lg:flex-1">
             <div className="flex min-w-0 items-center gap-2.5">
               <img
                 src={STITCH_ASSETS.treasureChest}
@@ -182,7 +178,7 @@ export function HomeHub({
             <button
               type="button"
               onClick={() => onNavigate('cove')}
-              className="shrink-0 rounded-full bg-[#DAE5DE] px-2.5 py-1 font-body text-[11px] leading-none font-bold text-[#3F4944] transition-colors hover:bg-[#CBD9D0] active:translate-y-px"
+              className="shrink-0 rounded-full bg-[#DAE5DE] px-2.5 py-1 font-body text-[11px] leading-none font-bold text-[#3F4944] transition-colors hover:bg-[#CBD9D0] active:translate-y-px lg:hidden"
             >
               Tasks
             </button>
@@ -192,7 +188,7 @@ export function HomeHub({
           <div
             role="tablist"
             aria-label="Coastal locations"
-            className="grid grid-cols-3 gap-1 rounded-[10px] bg-[#EBEFEB] p-0.5"
+            className="grid grid-cols-3 gap-1 rounded-[10px] bg-[#EBEFEB] p-0.5 lg:w-[230px] lg:shrink-0"
           >
             {GAME_LOCATIONS.map((loc) => {
               const active = loc.id === selectedLoc;
@@ -217,10 +213,10 @@ export function HomeHub({
         </article>
       </header>
 
-      {/* Vertical Winding Level-Map Trail for Selected Location */}
-      <main className="relative z-10 flex flex-1 flex-col justify-center px-3 py-1">
-        <div className="relative mx-auto flex w-full max-w-[320px] flex-col gap-6 py-2">
-          {/* Dashed Trail Connector */}
+      {/* Winding Level-Map Trail — Vertical on Mobile Portrait, Horizontal Across Map on Desktop */}
+      <main className="relative z-10 mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center px-3 py-1 md:px-6">
+        {/* Mobile Portrait Vertical Trail */}
+        <div className="relative mx-auto flex w-full max-w-[320px] flex-col gap-6 py-2 lg:hidden">
           <svg
             className="pointer-events-none absolute inset-0 h-full w-full"
             viewBox="0 0 320 400"
@@ -245,7 +241,6 @@ export function HomeHub({
             />
           </svg>
 
-          {/* Slot 3 (Location Finale) */}
           {locEntries[3] && (
             <div className="relative flex items-center justify-start pl-3">
               <div className="flex items-center gap-2.5">
@@ -256,7 +251,6 @@ export function HomeHub({
                     Hard
                   </span>
                 </div>
-
                 <div className="flex items-center gap-2 rounded-[14px] border-2 border-[#00513D] bg-white/95 px-2.5 py-1.5 shadow-sm">
                   <img
                     src={guides.top.avatar}
@@ -276,7 +270,6 @@ export function HomeHub({
             </div>
           )}
 
-          {/* Slot 2 */}
           {locEntries[2] && (
             <div className="relative flex items-center justify-end pr-6">
               <div className="flex flex-col items-center gap-1">
@@ -289,7 +282,6 @@ export function HomeHub({
             </div>
           )}
 
-          {/* Slot 1 */}
           {locEntries[1] && (
             <div className="relative flex items-center justify-start pl-4">
               <div className="flex items-center gap-2.5">
@@ -297,7 +289,6 @@ export function HomeHub({
                   {renderStars(locEntries[1].lvl.id)}
                   {renderNode(1, 'h-12 w-12')}
                 </div>
-
                 <div className="flex items-center gap-2 rounded-[14px] border border-[#BEC9C2] bg-white/95 px-2.5 py-1.5 shadow-sm">
                   <img
                     src={guides.low.avatar}
@@ -317,7 +308,6 @@ export function HomeHub({
             </div>
           )}
 
-          {/* Slot 0 */}
           {locEntries[0] && (
             <div className="relative flex items-center justify-center pl-6">
               <div className="flex flex-col items-center gap-1">
@@ -330,14 +320,84 @@ export function HomeHub({
             </div>
           )}
         </div>
+
+        {/* Desktop / Landscape Horizontal Trail Across Widescreen Map */}
+        <div className="relative hidden w-full items-center justify-between px-10 py-10 lg:flex">
+          <svg
+            className="pointer-events-none absolute inset-x-12 top-1/2 h-40 -translate-y-1/2"
+            viewBox="0 0 900 160"
+            preserveAspectRatio="none"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M 40 120 C 180 120, 210 35, 320 35 C 450 35, 470 125, 590 125 C 700 125, 740 40, 860 40"
+              stroke="#FFFFFF"
+              strokeWidth="10"
+              strokeLinecap="round"
+              strokeDasharray="16 14"
+              opacity="0.9"
+            />
+            <path
+              d="M 40 120 C 180 120, 210 35, 320 35 C 450 35, 470 125, 590 125 C 700 125, 740 40, 860 40"
+              stroke="#00513D"
+              strokeWidth="4.5"
+              strokeLinecap="round"
+              strokeDasharray="16 14"
+            />
+          </svg>
+
+          {locEntries.map((entry, idx) => {
+            const isRaised = idx % 2 === 1;
+            const guide = idx === 1 ? guides.low : idx === 3 ? guides.top : null;
+            return (
+              <div
+                key={entry.lvl.id}
+                className={`relative z-10 flex flex-col items-center gap-2 ${
+                  isRaised ? '-translate-y-10' : 'translate-y-10'
+                }`}
+              >
+                {guide && (
+                  <div className="mb-1 flex items-center gap-2 rounded-[14px] border-2 border-[#00513D] bg-white/96 px-2.5 py-1.5 shadow-md">
+                    <img
+                      src={guide.avatar}
+                      alt={guide.name}
+                      className="h-9 w-9 shrink-0 rounded-full border border-[#BEC9C2] object-cover"
+                    />
+                    <div className="flex flex-col">
+                      <span className="font-body text-[11px] leading-tight font-bold text-[#00513D]">
+                        {guide.name}
+                      </span>
+                      <span className="whitespace-nowrap font-body text-[12px] leading-tight font-medium text-[#181C1A]">
+                        {guide.line}
+                      </span>
+                    </div>
+                  </div>
+                )}
+                {renderStars(entry.lvl.id)}
+                <div className="relative">
+                  {renderNode(idx, 'h-16 w-16', idx === 3)}
+                  {idx === 3 && (
+                    <span className="absolute -top-2 -right-3 rounded-full border border-white bg-[#FDBA45] px-2 py-0.5 font-body text-[10px] leading-none font-bold text-[#6F4B00] shadow-sm">
+                      Hard
+                    </span>
+                  )}
+                </div>
+                <span className="whitespace-nowrap rounded-full border border-[#BEC9C2] bg-white/94 px-3 py-1 font-body text-[12px] font-bold text-[#181C1A] shadow-sm">
+                  {entry.lvl.title}
+                </span>
+              </div>
+            );
+          })}
+        </div>
       </main>
 
       {/* Primary Play CTA + Bottom Nav */}
-      <footer className="relative z-10 flex flex-col gap-2.5 px-3 pt-1 pb-4">
+      <footer className="relative z-10 mx-auto flex w-full max-w-md flex-col gap-2.5 px-3 pt-1 pb-4 lg:max-w-3xl lg:flex-row lg:items-center lg:gap-4">
         <button
           type="button"
-          onClick={() => onPlayLevel(locEntries[0]?.globalIdx !== undefined && nextLevel.location !== selectedLoc ? locEntries[0].globalIdx : nextLevelIdx)}
-          className="stitch-btn-primary inline-flex w-full items-center justify-center gap-2 rounded-full border-2 border-[#176B53] bg-[#00513D] px-6 py-3.5 font-display text-[19px] leading-tight font-bold text-white transition-colors hover:bg-[#176B53]"
+          onClick={() => onPlayLevel(ctaTargetIdx)}
+          className="stitch-btn-primary inline-flex w-full items-center justify-center gap-2 rounded-full border-2 border-[#176B53] bg-[#00513D] px-6 py-3.5 font-display text-[19px] leading-tight font-bold text-white transition-colors hover:bg-[#176B53] lg:w-auto lg:min-w-[240px] lg:shrink-0"
         >
           <Play className="h-5 w-5 fill-current" aria-hidden="true" />
           <span>
@@ -347,7 +407,9 @@ export function HomeHub({
           </span>
         </button>
 
-        <BottomNav active="map" coveHasAffordable={coveHasAffordable} onSelect={onNavigate} />
+        <div className="w-full lg:flex-1">
+          <BottomNav active="map" coveHasAffordable={coveHasAffordable} onSelect={onNavigate} />
+        </div>
       </footer>
     </div>
   );

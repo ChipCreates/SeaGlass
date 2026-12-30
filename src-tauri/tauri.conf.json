@@ -13,10 +13,10 @@
     "windows": [
       {
         "title": "Sea Glass",
-        "width": 440,
-        "height": 884,
-        "minWidth": 360,
-        "minHeight": 640,
+        "width": 1200,
+        "height": 760,
+        "minWidth": 900,
+        "minHeight": 600,
         "resizable": true
       }
     ],

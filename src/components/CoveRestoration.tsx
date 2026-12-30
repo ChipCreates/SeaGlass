@@ -1,6 +1,7 @@
 import { CheckCircle2, Hammer, Lightbulb, Paintbrush, Sparkles, Star } from 'lucide-react';
 import { STITCH_ASSETS } from '../game/assets';
 import { COVE_TASKS, type CoveTask, type PlayerMetaState, type ScreenId } from '../game/store';
+import { BackdropLayers } from './BackdropLayers';
 import { BottomNav } from './BottomNav';
 import { ResourceBar } from './ResourceBar';
 
@@ -47,18 +48,10 @@ export function CoveRestoration({
 
   return (
     <div className="relative flex min-h-full w-full flex-col justify-between overflow-hidden bg-[#F7FAF6]">
-      {/* Backdrop */}
-      <div className="pointer-events-none absolute inset-0 z-0">
-        <img
-          src={STITCH_ASSETS.coveMap}
-          alt="Sunlit coastal cove and island archipelago"
-          className="h-full w-full object-cover opacity-88 saturate-[1.06]"
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#F7FAF6]/36 via-[#F7FAF6]/16 to-[#F7FAF6]/36" />
-      </div>
+      <BackdropLayers location="cove" alt="Sunlit coastal cove and island archipelago" />
 
       {/* Header */}
-      <header className="relative z-10 flex flex-col gap-2 px-3 pt-4 pb-2">
+      <header className="relative z-10 mx-auto flex w-full max-w-5xl flex-col gap-2 px-3 pt-4 pb-2 md:px-6">
         <ResourceBar
           lives={meta.lives}
           coins={meta.coins}
@@ -100,14 +93,19 @@ export function CoveRestoration({
       </header>
 
       {/* Main Content */}
-      <main className="relative z-10 flex flex-1 flex-col gap-3 overflow-y-auto px-3 py-1 no-scrollbar">
+      <main className="relative z-10 mx-auto flex w-full max-w-5xl flex-1 flex-col gap-3 overflow-y-auto px-3 py-1 no-scrollbar md:px-6 lg:grid lg:grid-cols-12 lg:items-start lg:gap-4">
         {/* Cove Preview Card */}
-        <section className="overflow-hidden rounded-[16px] border-2 border-[#BEC9C2] bg-white/95 shadow-sm">
-          <div className="relative h-36 w-full overflow-hidden">
+        <section className="overflow-hidden rounded-[16px] border-2 border-[#BEC9C2] bg-white/95 shadow-sm lg:col-span-5">
+          <div className="relative h-36 w-full overflow-hidden lg:h-64">
             <img
               src={STITCH_ASSETS.coveMap}
               alt="Tidepool Cove restoration area"
-              className="h-full w-full object-cover"
+              className="h-full w-full object-cover md:hidden"
+            />
+            <img
+              src={STITCH_ASSETS.coveMapLand}
+              alt="Tidepool Cove restoration area"
+              className="hidden h-full w-full object-cover md:block"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-[#1A2E35]/80 via-[#1A2E35]/15 to-transparent" />
             <div className="absolute top-2.5 left-2.5 inline-flex items-center gap-1 rounded-full border border-[#BEC9C2] bg-white/95 px-2.5 py-1 shadow-sm">
@@ -125,7 +123,7 @@ export function CoveRestoration({
         </section>
 
         {/* Restoration Tasks */}
-        <section className="flex flex-col gap-2 pb-1">
+        <section className="flex flex-col gap-2 pb-1 lg:col-span-7">
           <div className="flex items-center justify-between rounded-full border border-[#BEC9C2] bg-white/92 px-3 py-1 shadow-xs">
             <h2 className="font-display text-[17px] leading-tight font-bold text-[#181C1A]">Cove Tasks</h2>
             <span className="font-body text-[11.5px] font-bold text-[#00513D]">
@@ -187,7 +185,7 @@ export function CoveRestoration({
         </section>
       </main>
 
-      <footer className="relative z-10 px-3 pt-2 pb-4">
+      <footer className="relative z-10 mx-auto w-full max-w-md px-3 pt-2 pb-4">
         <BottomNav active="cove" coveHasAffordable={coveHasAffordable} onSelect={onNavigate} />
       </footer>
     </div>

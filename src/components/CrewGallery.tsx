@@ -6,6 +6,7 @@ import {
   type PlayerMetaState,
   type ScreenId,
 } from '../game/store';
+import { BackdropLayers } from './BackdropLayers';
 import { BottomNav } from './BottomNav';
 import { ResourceBar } from './ResourceBar';
 
@@ -28,18 +29,10 @@ export function CrewGallery({
 
   return (
     <div className="relative flex min-h-full w-full flex-col justify-between overflow-hidden bg-[#F7FAF6]">
-      {/* Backdrop */}
-      <div className="pointer-events-none absolute inset-0 z-0">
-        <img
-          src={STITCH_ASSETS.coveMap}
-          alt="Sunlit coastal cove and island archipelago"
-          className="h-full w-full object-cover opacity-88 saturate-[1.06]"
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#F7FAF6]/36 via-[#F7FAF6]/16 to-[#F7FAF6]/36" />
-      </div>
+      <BackdropLayers location="cove" alt="Sunlit coastal cove and island archipelago" />
 
       {/* Header */}
-      <header className="relative z-10 flex flex-col gap-2 px-3 pt-4 pb-2">
+      <header className="relative z-10 mx-auto flex w-full max-w-5xl flex-col gap-2 px-3 pt-4 pb-2 md:px-6">
         <ResourceBar
           lives={meta.lives}
           coins={meta.coins}
@@ -71,7 +64,7 @@ export function CrewGallery({
       </header>
 
       {/* Roster */}
-      <main className="relative z-10 flex flex-1 flex-col gap-2.5 overflow-y-auto px-3 py-1 no-scrollbar">
+      <main className="relative z-10 mx-auto grid w-full max-w-5xl flex-1 auto-rows-max grid-cols-1 gap-2.5 overflow-y-auto px-3 py-1 no-scrollbar md:grid-cols-2 md:gap-3.5 md:px-6 lg:grid-cols-3">
         {CREW_ROSTER.map((member) => {
           const isActive = meta.activeCrew === member.id;
           return (
@@ -131,7 +124,7 @@ export function CrewGallery({
         })}
       </main>
 
-      <footer className="relative z-10 px-3 pt-2 pb-4">
+      <footer className="relative z-10 mx-auto w-full max-w-md px-3 pt-2 pb-4">
         <BottomNav active="crew" coveHasAffordable={coveHasAffordable} onSelect={onNavigate} />
       </footer>
     </div>

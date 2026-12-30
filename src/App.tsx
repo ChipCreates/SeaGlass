@@ -1,5 +1,16 @@
-import { ArrowLeft, Check, Settings } from 'lucide-react';
+import {
+  ArrowLeft,
+  Check,
+  HelpCircle,
+  Lightbulb,
+  RefreshCw,
+  Settings,
+  Undo2,
+  Volume2,
+  VolumeX,
+} from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { BackdropLayers } from './components/BackdropLayers';
 import { CoveRestoration } from './components/CoveRestoration';
 import { CrewGallery } from './components/CrewGallery';
 import { HomeHub } from './components/HomeHub';
@@ -294,7 +305,6 @@ export default function App() {
 
   const activeLevel = GEM_LEVELS[snap.levelIndex] ?? GEM_LEVELS[0];
   const activeLocation = getLocation(activeLevel.location);
-  const activeBackdrop = LOCATION_BACKDROPS[activeLocation.id];
   const unusedMoves = Math.max(0, snap.movesRemaining);
   const starsEarned = meta.unlimitedMoves
     ? 3
@@ -358,90 +368,170 @@ export default function App() {
   const movesLow = !meta.unlimitedMoves && snap.movesRemaining <= 5;
 
   return (
-    <div className="relative flex min-h-[100dvh] w-full items-center justify-center overflow-hidden bg-[#F7FAF6] text-[#181C1A] sm:p-4">
-      {/* Subtle full-bleed coastal desktop backdrop matching active location */}
-      <div className="pointer-events-none fixed inset-0 z-0 hidden sm:block">
-        <img
-          src={activeBackdrop}
-          alt=""
-          aria-hidden="true"
-          className="h-full w-full scale-105 object-cover opacity-88 saturate-[1.05] blur-[1px]"
+    <div className="relative flex h-[100dvh] w-full flex-col overflow-hidden bg-[#F7FAF6] text-[#181C1A]">
+      {screen === 'map' && (
+        <HomeHub
+          meta={meta}
+          activeLevelIndex={activeLevelIndex}
+          coveHasAffordable={coveHasAffordable}
+          onPlayLevel={handlePlayLevel}
+          onNavigate={setScreen}
+          onOpenSettings={() => setSettingsOpen(true)}
         />
-        <div
-          className={`absolute inset-0 ${
-            activeLocation.isDarkBackdrop
-              ? 'bg-gradient-to-b from-[#0E1E26]/40 via-[#0E1E26]/22 to-[#0E1E26]/50'
-              : 'bg-gradient-to-b from-[#F7FAF6]/22 via-[#F7FAF6]/8 to-[#0E3642]/24'
-          }`}
+      )}
+
+      {screen === 'cove' && (
+        <CoveRestoration
+          meta={meta}
+          coveHasAffordable={coveHasAffordable}
+          onCompleteTask={handleCompleteTask}
+          onNavigate={setScreen}
+          onOpenSettings={() => setSettingsOpen(true)}
         />
-      </div>
+      )}
 
-      {/* Stitch Mobile Phone Frame (full-bleed on phones, elevated 9:16-friendly shell on desktop) */}
-      <div className="relative z-10 flex h-[100dvh] w-full flex-col overflow-hidden bg-[#F7FAF6] sm:h-[min(100dvh-2rem,884px)] sm:max-w-[440px] sm:rounded-[28px] sm:border-2 sm:border-[#BEC9C2] sm:shadow-[0_24px_60px_rgba(26,46,53,0.28)]">
-        {screen === 'map' && (
-          <HomeHub
-            meta={meta}
-            activeLevelIndex={activeLevelIndex}
-            coveHasAffordable={coveHasAffordable}
-            onPlayLevel={handlePlayLevel}
-            onNavigate={setScreen}
-            onOpenSettings={() => setSettingsOpen(true)}
+      {screen === 'shop' && (
+        <ShopView
+          meta={meta}
+          coveHasAffordable={coveHasAffordable}
+          onBuyBundle={handleBuyBundle}
+          onBuyBooster={handleBuyBooster}
+          onClaimDaily={handleClaimDaily}
+          onNavigate={setScreen}
+          onOpenSettings={() => setSettingsOpen(true)}
+        />
+      )}
+
+      {screen === 'crew' && (
+        <CrewGallery
+          meta={meta}
+          coveHasAffordable={coveHasAffordable}
+          onSelectCrew={handleSelectCrew}
+          onNavigate={setScreen}
+          onOpenSettings={() => setSettingsOpen(true)}
+        />
+      )}
+
+      {screen === 'play' && (
+        <div className="relative flex h-full w-full flex-col overflow-hidden bg-[#F7FAF6] lg:flex-row lg:items-stretch lg:justify-center lg:gap-5 lg:px-6 lg:py-4">
+          <BackdropLayers
+            location={activeLocation.id}
+            alt={`${activeLocation.name} backdrop`}
+            isDark={activeLocation.isDarkBackdrop}
+            scrim="game"
           />
-        )}
 
-        {screen === 'cove' && (
-          <CoveRestoration
-            meta={meta}
-            coveHasAffordable={coveHasAffordable}
-            onCompleteTask={handleCompleteTask}
-            onNavigate={setScreen}
-            onOpenSettings={() => setSettingsOpen(true)}
-          />
-        )}
+          {/* MOBILE / PORTRAIT HEADER (hidden on lg: desktop) */}
+          <header className="relative z-10 flex shrink-0 flex-col gap-2 px-3 pt-3 pb-1 lg:hidden">
+            <div className="flex items-center justify-between gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setArmedBooster(null);
+                  setScreen('map');
+                }}
+                aria-label="Back to Home Hub"
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-[#BEC9C2] bg-white text-[#181C1A] shadow-sm transition-colors hover:bg-[#F1F4F0] active:translate-y-px"
+              >
+                <ArrowLeft className="h-5 w-5" strokeWidth={2.4} aria-hidden="true" />
+              </button>
 
-        {screen === 'shop' && (
-          <ShopView
-            meta={meta}
-            coveHasAffordable={coveHasAffordable}
-            onBuyBundle={handleBuyBundle}
-            onBuyBooster={handleBuyBooster}
-            onClaimDaily={handleClaimDaily}
-            onNavigate={setScreen}
-            onOpenSettings={() => setSettingsOpen(true)}
-          />
-        )}
+              <div className="inline-flex items-center gap-1 rounded-full border-2 border-[#BEC9C2] bg-white px-3.5 py-1 shadow-sm">
+                <span className="font-display text-[17px] leading-tight font-bold text-[#00513D]">
+                  Sea Glass
+                </span>
+                <span className="font-body text-[12px] font-bold text-[#3F4944]">
+                  · Lv {activeLevel.id}
+                </span>
+              </div>
 
-        {screen === 'crew' && (
-          <CrewGallery
-            meta={meta}
-            coveHasAffordable={coveHasAffordable}
-            onSelectCrew={handleSelectCrew}
-            onNavigate={setScreen}
-            onOpenSettings={() => setSettingsOpen(true)}
-          />
-        )}
-
-        {screen === 'play' && (
-          <div className="relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#F7FAF6]">
-            {/* Location-Specific Coastal Backdrop */}
-            <div className="pointer-events-none absolute inset-0 z-0">
-              <img
-                src={activeBackdrop}
-                alt={`${activeLocation.name} backdrop`}
-                className="h-full w-full object-cover opacity-90 saturate-[1.06]"
-              />
-              <div
-                className={`absolute inset-0 ${
-                  activeLocation.isDarkBackdrop
-                    ? 'bg-gradient-to-b from-[#0E1E26]/42 via-[#0E1E26]/16 to-[#0E1E26]/44'
-                    : 'bg-gradient-to-b from-[#F7FAF6]/30 via-[#F7FAF6]/14 to-[#F7FAF6]/28'
-                }`}
-              />
+              <button
+                type="button"
+                onClick={() => setSettingsOpen(true)}
+                aria-label="Settings"
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-[#BEC9C2] bg-white text-[#181C1A] shadow-sm transition-colors hover:bg-[#F1F4F0] active:translate-y-px"
+              >
+                <Settings className="h-5 w-5" strokeWidth={2.2} aria-hidden="true" />
+              </button>
             </div>
 
-            {/* Top Navigation & Side-by-Side Moves / Goals Header */}
-            <header className="relative z-10 flex shrink-0 flex-col gap-2 px-3 pt-3 pb-1">
-              {/* Top Bar */}
+            <div className="grid grid-cols-12 items-stretch gap-2">
+              <div className="col-span-3 flex flex-col items-center justify-center rounded-[14px] border-2 border-[#BEC9C2] bg-white px-2 py-1 shadow-sm">
+                <span className="font-body text-[10px] leading-tight font-bold tracking-[0.04em] text-[#3F4944] uppercase">
+                  Moves
+                </span>
+                <span
+                  className={`font-mono text-[22px] leading-none font-bold tabular-nums ${
+                    movesLow ? 'text-[#BA1A1A]' : 'text-[#00513D]'
+                  }`}
+                >
+                  {meta.unlimitedMoves ? '∞' : snap.movesRemaining}
+                </span>
+              </div>
+
+              <div className="col-span-9 flex items-center justify-between gap-1.5 rounded-[14px] border-2 border-[#BEC9C2] bg-white px-2.5 py-1.5 shadow-sm">
+                <div className="flex min-w-0 flex-wrap items-center gap-2">
+                  {snap.goals.map((g) => {
+                    const left = Math.max(0, g.target - g.current);
+                    const done = left === 0;
+                    return (
+                      <div key={g.kind} className="flex items-center gap-1">
+                        <GoalPieceIcon
+                          kind={g.kind}
+                          theme={activeLevel.theme ?? 'core'}
+                          className="h-6 w-6 shrink-0"
+                        />
+                        {done ? (
+                          <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#22A05B] text-white">
+                            <Check className="h-3.5 w-3.5" strokeWidth={3} aria-hidden="true" />
+                          </span>
+                        ) : (
+                          <span className="font-mono text-[14px] leading-none font-bold text-[#181C1A] tabular-nums">
+                            {left}
+                          </span>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <button
+                  key={crewBurst}
+                  type="button"
+                  onClick={() => {
+                    setCheerIndex((i) => i + 1);
+                    setCrewBurst((n) => n + 1);
+                  }}
+                  title="Tap for companion tip"
+                  className={`relative flex shrink-0 items-center gap-1 rounded-full border border-[#BEC9C2] bg-[#F1F4F0] py-0.5 pr-2 pl-0.5 transition-colors hover:bg-[#E6E9E5] ${
+                    crewBurst > 0 ? 'crew-combo-pop border-[#FDBA45] bg-[#FFF8E2]' : ''
+                  }`}
+                >
+                  <img
+                    src={activeCrew.avatar}
+                    alt={activeCrew.name}
+                    className="h-6 w-6 shrink-0 rounded-full object-cover"
+                  />
+                  <span className="hidden max-w-[82px] truncate font-body text-[11px] font-bold text-[#00513D] min-[380px]:inline">
+                    {cheerText}
+                  </span>
+                  {crewBurst > 0 && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute -top-1 -right-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[#FDBA45] text-[8px] font-bold text-[#6F4B00] shadow-xs"
+                    >
+                      ✦
+                    </span>
+                  )}
+                </button>
+              </div>
+            </div>
+          </header>
+
+          {/* DESKTOP / LANDSCAPE LEFT SIDEBAR */}
+          <aside className="relative z-10 hidden w-[264px] shrink-0 flex-col justify-between gap-3 py-1 lg:flex">
+            <div className="flex flex-col gap-3">
+              {/* Nav + Level Badge */}
               <div className="flex items-center justify-between gap-2">
                 <button
                   type="button"
@@ -449,163 +539,288 @@ export default function App() {
                     setArmedBooster(null);
                     setScreen('map');
                   }}
-                  aria-label="Back to Home Hub"
-                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-[#BEC9C2] bg-white text-[#181C1A] shadow-sm transition-colors hover:bg-[#F1F4F0] active:translate-y-px"
+                  className="stitch-btn-surface inline-flex items-center gap-1.5 rounded-full border-2 border-[#BEC9C2] bg-white/95 px-3.5 py-2 font-body text-[13px] font-bold text-[#181C1A] transition-colors hover:bg-[#F1F4F0]"
                 >
-                  <ArrowLeft className="h-5 w-5" strokeWidth={2.4} aria-hidden="true" />
+                  <ArrowLeft className="h-4 w-4" strokeWidth={2.5} aria-hidden="true" />
+                  <span>Map</span>
                 </button>
+                <span className="inline-flex items-center rounded-full border border-[#BEC9C2] bg-[#FDBA45] px-2.5 py-1 font-body text-[11px] leading-none font-bold text-[#6F4B00] shadow-xs">
+                  Ch. {activeLocation.chapter} · {activeLocation.shortName}
+                </span>
+              </div>
 
-                <div className="inline-flex items-center gap-1 rounded-full border-2 border-[#BEC9C2] bg-white px-3.5 py-1 shadow-sm">
-                  <span className="font-display text-[17px] leading-tight font-bold text-[#00513D]">
-                    Sea Glass
-                  </span>
-                  <span className="font-body text-[12px] font-bold text-[#3F4944]">
-                    · Lv {activeLevel.id}
-                  </span>
+              <div className="rounded-[18px] border-2 border-[#BEC9C2] bg-white/95 p-3.5 shadow-md">
+                <div className="font-body text-[11px] font-bold tracking-[0.04em] text-[#00513D] uppercase">
+                  Level {activeLevel.id}
                 </div>
+                <h1 className="font-display text-[21px] leading-tight font-bold text-[#181C1A]">
+                  {activeLevel.title}
+                </h1>
+                <p className="mt-0.5 font-body text-[12px] leading-snug font-medium text-[#3F4944]">
+                  {activeLevel.subtitle}
+                </p>
+              </div>
 
+              {/* Moves Counter */}
+              <div className="flex items-center justify-between rounded-[18px] border-2 border-[#BEC9C2] bg-white/95 px-4 py-3 shadow-md">
+                <span className="font-body text-[12px] font-bold tracking-[0.05em] text-[#3F4944] uppercase">
+                  Moves Left
+                </span>
+                <span
+                  className={`font-mono text-[32px] leading-none font-bold tabular-nums ${
+                    movesLow ? 'text-[#BA1A1A]' : 'text-[#00513D]'
+                  }`}
+                >
+                  {meta.unlimitedMoves ? '∞' : snap.movesRemaining}
+                </span>
+              </div>
+
+              {/* Goals Card */}
+              <div className="flex flex-col gap-2 rounded-[18px] border-2 border-[#BEC9C2] bg-white/95 p-3.5 shadow-md">
+                <span className="font-body text-[11px] font-bold tracking-[0.05em] text-[#3F4944] uppercase">
+                  Objectives
+                </span>
+                <div className="grid grid-cols-2 gap-2">
+                  {snap.goals.map((g) => {
+                    const left = Math.max(0, g.target - g.current);
+                    const done = left === 0;
+                    return (
+                      <div
+                        key={g.kind}
+                        className={`flex items-center justify-between rounded-[12px] border px-2.5 py-2 ${
+                          done
+                            ? 'border-[#22A05B]/40 bg-[#E8F7EE]'
+                            : 'border-[#BEC9C2] bg-[#F7FAF6]'
+                        }`}
+                      >
+                        <GoalPieceIcon
+                          kind={g.kind}
+                          theme={activeLevel.theme ?? 'core'}
+                          className="h-8 w-8 shrink-0"
+                        />
+                        {done ? (
+                          <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#22A05B] text-white">
+                            <Check className="h-4 w-4" strokeWidth={3} aria-hidden="true" />
+                          </span>
+                        ) : (
+                          <span className="font-mono text-[19px] leading-none font-bold text-[#181C1A] tabular-nums">
+                            {left}
+                          </span>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+
+            {/* Active Companion Card */}
+            <button
+              key={`desk-${crewBurst}`}
+              type="button"
+              onClick={() => {
+                setCheerIndex((i) => i + 1);
+                setCrewBurst((n) => n + 1);
+              }}
+              className={`relative flex items-center gap-3 rounded-[18px] border-2 bg-white/95 p-3 text-left shadow-md transition-colors hover:bg-[#FFFDF5] ${
+                crewBurst > 0 ? 'crew-combo-pop border-[#FDBA45]' : 'border-[#BEC9C2]'
+              }`}
+            >
+              <img
+                src={activeCrew.avatar}
+                alt={activeCrew.name}
+                className="h-14 w-14 shrink-0 rounded-[12px] border-2 border-[#BEC9C2] object-cover"
+              />
+              <div className="min-w-0 flex-1">
+                <div className="truncate font-display text-[15px] leading-tight font-bold text-[#181C1A]">
+                  {activeCrew.name}
+                </div>
+                <div className="font-body text-[12px] font-bold text-[#00513D]">
+                  “{cheerText}”
+                </div>
+              </div>
+              {crewBurst > 0 && (
+                <span
+                  aria-hidden="true"
+                  className="absolute -top-2 -right-2 flex h-5 w-5 items-center justify-center rounded-full bg-[#FDBA45] text-[11px] font-bold text-[#6F4B00] shadow-sm"
+                >
+                  ✦
+                </span>
+              )}
+            </button>
+          </aside>
+
+          {/* CENTER GAME BOARD STAGE (maximized full height on desktop/landscape!) */}
+          <main className="relative z-10 flex min-h-0 flex-1 items-center justify-center px-2 py-0.5 lg:max-w-[680px] lg:py-0">
+            <canvas
+              ref={canvasRef}
+              className="block h-full w-full touch-none select-none"
+              aria-label="Sea Glass Match-3 Puzzle Board"
+            />
+
+            {feedback && !snap.won && !showOutOfMoves && (
+              <div className="pointer-events-none absolute top-2 left-1/2 z-20 -translate-x-1/2 whitespace-nowrap rounded-full border-2 border-[#BEC9C2] bg-white/96 px-3.5 py-1 font-body text-[12.5px] font-bold text-[#00513D] shadow-md">
+                {feedback}
+              </div>
+            )}
+          </main>
+
+          {/* DESKTOP / LANDSCAPE RIGHT SIDEBAR (Boosters + Quick Tools) */}
+          <aside className="relative z-10 hidden w-[252px] shrink-0 flex-col justify-between gap-3 py-1 lg:flex">
+            <div className="flex flex-col gap-3">
+              {/* Score Card */}
+              <div className="flex items-center justify-between rounded-[18px] border-2 border-[#BEC9C2] bg-white/95 px-4 py-3 shadow-md">
+                <span className="font-body text-[12px] font-bold tracking-[0.05em] text-[#3F4944] uppercase">
+                  Score
+                </span>
+                <span className="font-mono text-[22px] leading-none font-bold text-[#181C1A] tabular-nums">
+                  {snap.score.toLocaleString()}
+                </span>
+              </div>
+
+              {/* 2x2 Ocean Boosters */}
+              <div className="flex flex-col gap-2 rounded-[18px] border-2 border-[#BEC9C2] bg-white/95 p-3.5 shadow-md">
+                <span className="font-body text-[11px] font-bold tracking-[0.05em] text-[#3F4944] uppercase">
+                  Ocean Boosters
+                </span>
+                <div className="grid grid-cols-2 gap-2.5">
+                  {SHOP_BOOSTERS.map((item) => {
+                    const owned = meta.boosters[item.id];
+                    const isArmed = armedBooster === item.id;
+                    return (
+                      <button
+                        key={`desk-${item.id}`}
+                        type="button"
+                        onClick={() => handleTapBooster(item.id)}
+                        className={`relative flex flex-col items-center justify-center gap-1 rounded-[14px] border-2 py-2.5 transition-all active:translate-y-px ${
+                          isArmed
+                            ? 'border-[#D99B26] bg-[#FFF4D6] shadow-sm ring-2 ring-[#FDBA45]/50'
+                            : owned > 0
+                              ? 'border-[#BEC9C2] bg-[#F7FAF6] hover:bg-[#EBEFEB]'
+                              : 'border-[#D7DBD7] bg-[#F7FAF6] opacity-60'
+                        }`}
+                      >
+                        <BoosterIcon kind={item.id} className="h-10 w-10" />
+                        <span className="font-body text-[12px] leading-none font-bold text-[#181C1A]">
+                          {item.shortName}
+                        </span>
+                        <span
+                          className={`absolute -top-1.5 -right-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1 font-mono text-[11px] leading-none font-bold tabular-nums shadow-sm ${
+                            owned > 0 ? 'bg-[#00513D] text-white' : 'bg-[#BA1A1A] text-white'
+                          }`}
+                        >
+                          {owned}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+
+            {/* Quick Tools + Settings */}
+            <div className="flex flex-col gap-2 rounded-[18px] border-2 border-[#BEC9C2] bg-white/95 p-3 shadow-md">
+              <div className="grid grid-cols-3 gap-1.5">
+                <button
+                  type="button"
+                  disabled={snap.undoDepth === 0}
+                  onClick={() => vpRef.current?.undo()}
+                  className="flex flex-col items-center gap-1 rounded-[10px] border border-[#BEC9C2] bg-[#F7FAF6] py-2 text-[#181C1A] hover:bg-[#EBEFEB] disabled:opacity-45"
+                >
+                  <Undo2 className="h-4 w-4" strokeWidth={2.4} aria-hidden="true" />
+                  <span className="font-body text-[11px] leading-none font-bold">Undo</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => vpRef.current?.triggerHint()}
+                  className="flex flex-col items-center gap-1 rounded-[10px] border border-[#BEC9C2] bg-[#F7FAF6] py-2 text-[#D99B26] hover:bg-[#EBEFEB]"
+                >
+                  <Lightbulb className="h-4 w-4" strokeWidth={2.4} aria-hidden="true" />
+                  <span className="font-body text-[11px] leading-none font-bold text-[#181C1A]">
+                    Hint
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleRetryLevel}
+                  className="flex flex-col items-center gap-1 rounded-[10px] border border-[#BEC9C2] bg-[#F7FAF6] py-2 text-[#181C1A] hover:bg-[#EBEFEB]"
+                >
+                  <RefreshCw className="h-4 w-4" strokeWidth={2.4} aria-hidden="true" />
+                  <span className="font-body text-[11px] leading-none font-bold">Reset</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setGuideOpen(true)}
+                  className="flex flex-col items-center gap-1 rounded-[10px] border border-[#BEC9C2] bg-[#F7FAF6] py-2 text-[#00513D] hover:bg-[#EBEFEB]"
+                >
+                  <HelpCircle className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
+                  <span className="font-body text-[11px] leading-none font-bold text-[#181C1A]">
+                    Guide
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setMeta((prev) => ({ ...prev, soundEnabled: !prev.soundEnabled }))
+                  }
+                  className="flex flex-col items-center gap-1 rounded-[10px] border border-[#BEC9C2] bg-[#F7FAF6] py-2 text-[#181C1A] hover:bg-[#EBEFEB]"
+                >
+                  {meta.soundEnabled ? (
+                    <Volume2 className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
+                  ) : (
+                    <VolumeX className="h-4 w-4 text-[#BA1A1A]" strokeWidth={2.2} aria-hidden="true" />
+                  )}
+                  <span className="font-body text-[11px] leading-none font-bold">Sound</span>
+                </button>
                 <button
                   type="button"
                   onClick={() => setSettingsOpen(true)}
-                  aria-label="Settings"
-                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-[#BEC9C2] bg-white text-[#181C1A] shadow-sm transition-colors hover:bg-[#F1F4F0] active:translate-y-px"
+                  className="flex flex-col items-center gap-1 rounded-[10px] border border-[#BEC9C2] bg-[#F7FAF6] py-2 text-[#181C1A] hover:bg-[#EBEFEB]"
                 >
-                  <Settings className="h-5 w-5" strokeWidth={2.2} aria-hidden="true" />
+                  <Settings className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
+                  <span className="font-body text-[11px] leading-none font-bold">More</span>
                 </button>
               </div>
+            </div>
+          </aside>
 
-              {/* Side-by-Side Moves & Objectives + Companion Cheer */}
-              <div className="grid grid-cols-12 items-stretch gap-2">
-                {/* Moves Counter */}
-                <div className="col-span-3 flex flex-col items-center justify-center rounded-[14px] border-2 border-[#BEC9C2] bg-white px-2 py-1 shadow-sm">
-                  <span className="font-body text-[10px] leading-tight font-bold tracking-[0.04em] text-[#3F4944] uppercase">
-                    Moves
-                  </span>
-                  <span
-                    className={`font-mono text-[22px] leading-none font-bold tabular-nums ${
-                      movesLow ? 'text-[#BA1A1A]' : 'text-[#00513D]'
-                    }`}
-                  >
-                    {meta.unlimitedMoves ? '∞' : snap.movesRemaining}
-                  </span>
-                </div>
-
-                {/* Objectives + Companion */}
-                <div className="col-span-9 flex items-center justify-between gap-1.5 rounded-[14px] border-2 border-[#BEC9C2] bg-white px-2.5 py-1.5 shadow-sm">
-                  <div className="flex min-w-0 flex-wrap items-center gap-2">
-                    {snap.goals.map((g) => {
-                      const left = Math.max(0, g.target - g.current);
-                      const done = left === 0;
-                      return (
-                        <div key={g.kind} className="flex items-center gap-1">
-                          <GoalPieceIcon
-                            kind={g.kind}
-                            theme={activeLevel.theme ?? 'core'}
-                            className="h-6 w-6 shrink-0"
-                          />
-                          {done ? (
-                            <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#22A05B] text-white">
-                              <Check className="h-3.5 w-3.5" strokeWidth={3} aria-hidden="true" />
-                            </span>
-                          ) : (
-                            <span className="font-mono text-[14px] leading-none font-bold text-[#181C1A] tabular-nums">
-                              {left}
-                            </span>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-
-                  {/* Companion Cheer Pill (bounces with sparkle on big combos!) */}
+          {/* MOBILE / PORTRAIT 4-BOOSTER BOTTOM TRAY (hidden on lg: desktop) */}
+          <footer className="relative z-10 shrink-0 px-3 pt-1.5 pb-3 lg:hidden">
+            <div className="grid grid-cols-4 gap-2 rounded-[18px] border-2 border-[#BEC9C2] bg-white/95 p-2 shadow-sm">
+              {SHOP_BOOSTERS.map((item) => {
+                const owned = meta.boosters[item.id];
+                const isArmed = armedBooster === item.id;
+                return (
                   <button
-                    key={crewBurst}
+                    key={item.id}
                     type="button"
-                    onClick={() => {
-                      setCheerIndex((i) => i + 1);
-                      setCrewBurst((n) => n + 1);
-                    }}
-                    title="Tap for companion tip"
-                    className={`relative flex shrink-0 items-center gap-1 rounded-full border border-[#BEC9C2] bg-[#F1F4F0] py-0.5 pr-2 pl-0.5 transition-colors hover:bg-[#E6E9E5] ${
-                      crewBurst > 0 ? 'crew-combo-pop border-[#FDBA45] bg-[#FFF8E2]' : ''
+                    onClick={() => handleTapBooster(item.id)}
+                    className={`relative flex flex-col items-center justify-center gap-1 rounded-[12px] border-2 py-2 transition-all active:translate-y-px ${
+                      isArmed
+                        ? 'border-[#D99B26] bg-[#FFF4D6] shadow-sm ring-2 ring-[#FDBA45]/50'
+                        : owned > 0
+                          ? 'border-[#BEC9C2] bg-[#F7FAF6] hover:bg-[#EBEFEB]'
+                          : 'border-[#D7DBD7] bg-[#F7FAF6] opacity-60'
                     }`}
                   >
-                    <img
-                      src={activeCrew.avatar}
-                      alt={activeCrew.name}
-                      className="h-6 w-6 shrink-0 rounded-full object-cover"
-                    />
-                    <span className="hidden max-w-[82px] truncate font-body text-[11px] font-bold text-[#00513D] min-[380px]:inline">
-                      {cheerText}
+                    <BoosterIcon kind={item.id} className="h-9 w-9" />
+                    <span className="font-body text-[11px] leading-none font-bold text-[#181C1A]">
+                      {item.shortName}
                     </span>
-                    {crewBurst > 0 && (
-                      <span
-                        aria-hidden="true"
-                        className="absolute -top-1 -right-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[#FDBA45] text-[8px] font-bold text-[#6F4B00] shadow-xs"
-                      >
-                        ✦
-                      </span>
-                    )}
-                  </button>
-                </div>
-              </div>
-            </header>
-
-            {/* 9x16 Driftwood Game Board Stage */}
-            <main className="relative z-10 flex min-h-0 flex-1 items-center justify-center px-2 py-0.5">
-              <canvas
-                ref={canvasRef}
-                className="block h-full w-full touch-none select-none"
-                aria-label="Sea Glass Match-3 Puzzle Board"
-              />
-
-              {feedback && !snap.won && !showOutOfMoves && (
-                <div className="pointer-events-none absolute top-2 left-1/2 z-20 -translate-x-1/2 whitespace-nowrap rounded-full border-2 border-[#BEC9C2] bg-white/96 px-3 py-1 font-body text-[12px] font-bold text-[#00513D] shadow-sm">
-                  {feedback}
-                </div>
-              )}
-            </main>
-
-            {/* Clean 4-Booster Bottom Tray (original tools tucked into Settings / Pause drawer) */}
-            <footer className="relative z-10 shrink-0 px-3 pt-1.5 pb-3">
-              <div className="grid grid-cols-4 gap-2 rounded-[18px] border-2 border-[#BEC9C2] bg-white/95 p-2 shadow-sm">
-                {SHOP_BOOSTERS.map((item) => {
-                  const owned = meta.boosters[item.id];
-                  const isArmed = armedBooster === item.id;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => handleTapBooster(item.id)}
-                      className={`relative flex flex-col items-center justify-center gap-1 rounded-[12px] border-2 py-2 transition-all active:translate-y-px ${
-                        isArmed
-                          ? 'border-[#D99B26] bg-[#FFF4D6] shadow-sm ring-2 ring-[#FDBA45]/50'
-                          : owned > 0
-                            ? 'border-[#BEC9C2] bg-[#F7FAF6] hover:bg-[#EBEFEB]'
-                            : 'border-[#D7DBD7] bg-[#F7FAF6] opacity-60'
+                    <span
+                      className={`absolute -top-1.5 -right-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1 font-mono text-[11px] leading-none font-bold tabular-nums shadow-sm ${
+                        owned > 0 ? 'bg-[#00513D] text-white' : 'bg-[#BA1A1A] text-white'
                       }`}
                     >
-                      <BoosterIcon kind={item.id} className="h-9 w-9" />
-                      <span className="font-body text-[11px] leading-none font-bold text-[#181C1A]">
-                        {item.shortName}
-                      </span>
-                      <span
-                        className={`absolute -top-1.5 -right-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1 font-mono text-[11px] leading-none font-bold tabular-nums shadow-sm ${
-                          owned > 0
-                            ? 'bg-[#00513D] text-white'
-                            : 'bg-[#BA1A1A] text-white'
-                        }`}
-                      >
-                        {owned}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </footer>
-          </div>
-        )}
-      </div>
+                      {owned}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </footer>
+        </div>
+      )}
 
       {/* Modals */}
       {settingsOpen && (

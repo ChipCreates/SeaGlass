@@ -7,6 +7,7 @@ import {
   type ScreenId,
   type ShopBoosterItem,
 } from '../game/store';
+import { BackdropLayers } from './BackdropLayers';
 import { BottomNav } from './BottomNav';
 import { ResourceBar } from './ResourceBar';
 import { BoosterIcon } from './StitchIcons';
@@ -35,18 +36,10 @@ export function ShopView({
 
   return (
     <div className="relative flex min-h-full w-full flex-col justify-between overflow-hidden bg-[#F7FAF6]">
-      {/* Backdrop */}
-      <div className="pointer-events-none absolute inset-0 z-0">
-        <img
-          src={STITCH_ASSETS.coveMap}
-          alt="Sunlit coastal cove backdrop"
-          className="h-full w-full object-cover opacity-82 saturate-[1.05]"
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#F7FAF6]/38 via-[#F7FAF6]/20 to-[#F7FAF6]/38" />
-      </div>
+      <BackdropLayers location="cove" alt="Sunlit coastal cove backdrop" />
 
       {/* Header */}
-      <header className="relative z-10 flex flex-col gap-2 px-3 pt-4 pb-2">
+      <header className="relative z-10 mx-auto flex w-full max-w-5xl flex-col gap-2 px-3 pt-4 pb-2 md:px-6">
         <ResourceBar
           lives={meta.lives}
           coins={meta.coins}
@@ -68,9 +61,9 @@ export function ShopView({
       </header>
 
       {/* Main Content */}
-      <main className="relative z-10 flex flex-1 flex-col gap-3 overflow-y-auto px-3 py-1 no-scrollbar">
+      <main className="relative z-10 mx-auto flex w-full max-w-5xl flex-1 flex-col gap-3 overflow-y-auto px-3 py-1 no-scrollbar md:px-6 lg:grid lg:grid-cols-12 lg:items-start lg:gap-4">
         {/* Featured Tidepool Chest Bundle */}
-        <article className="flex flex-col gap-2.5 rounded-[16px] border-2 border-[#00513D] bg-white p-3 shadow-sm">
+        <article className="flex flex-col gap-2.5 rounded-[16px] border-2 border-[#00513D] bg-white p-3 shadow-sm lg:col-span-5">
           <div className="flex items-center gap-3">
             <img
               src={STITCH_ASSETS.treasureChest}
@@ -113,7 +106,7 @@ export function ShopView({
         </article>
 
         {/* 2x2 Individual Boosters Grid */}
-        <section aria-label="Power-up boosters" className="grid grid-cols-2 gap-2.5">
+        <section aria-label="Power-up boosters" className="grid grid-cols-2 gap-2.5 lg:col-span-7 lg:gap-3">
           {SHOP_BOOSTERS.map((item) => {
             const owned = meta.boosters[item.id];
             const canAfford = meta.coins >= item.cost;
@@ -159,7 +152,7 @@ export function ShopView({
         </section>
 
         {/* Noodle's Daily Find */}
-        <article className="mb-1 flex items-center justify-between gap-2.5 rounded-[16px] border-2 border-[#BEC9C2] bg-[#F1F4F0] p-3">
+        <article className="mb-1 flex items-center justify-between gap-2.5 rounded-[16px] border-2 border-[#BEC9C2] bg-[#F1F4F0] p-3 lg:col-span-5">
           <div className="flex min-w-0 items-center gap-2.5">
             <img
               src={STITCH_ASSETS.noodle}
@@ -201,7 +194,7 @@ export function ShopView({
         </article>
       </main>
 
-      <footer className="relative z-10 px-3 pt-2 pb-4">
+      <footer className="relative z-10 mx-auto w-full max-w-md px-3 pt-2 pb-4">
         <BottomNav active="shop" coveHasAffordable={coveHasAffordable} onSelect={onNavigate} />
       </footer>
     </div>
