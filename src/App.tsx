@@ -725,7 +725,7 @@ export default function App() {
             />
 
             {feedback && !snap.won && !showOutOfMoves && (
-              <div className="pointer-events-none absolute top-2 left-1/2 z-20 -translate-x-1/2 whitespace-nowrap rounded-full border-2 border-[#BEC9C2] bg-white/96 px-3.5 py-1 font-body text-[12.5px] font-bold text-[#00513D] shadow-md">
+              <div className="pointer-events-none absolute top-2 left-1/2 z-20 w-max max-w-[calc(100%-16px)] -translate-x-1/2 rounded-2xl border-2 border-[#BEC9C2] bg-white/96 px-3.5 py-1 text-center font-body text-[12.5px] leading-snug font-bold text-[#00513D] shadow-md">
                 {feedback}
               </div>
             )}
