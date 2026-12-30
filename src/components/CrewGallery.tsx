@@ -57,7 +57,7 @@ export function CrewGallery({
                 Tidepool Crew
               </h1>
               <span className="inline-flex shrink-0 items-center rounded-full bg-[#FDBA45] px-2 py-0.5 font-mono text-[11px] leading-none font-bold text-[#6F4B00] tabular-nums">
-                3/3
+                {CREW_ROSTER.length}/{CREW_ROSTER.length}
               </span>
             </div>
             <p className="font-body text-[12px] leading-snug font-medium text-[#3F4944] text-balance">
@@ -97,11 +97,11 @@ export function CrewGallery({
                         {member.role}
                       </span>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <span className="font-body text-[11px] font-bold text-[#00513D] tabular-nums">
+                    <div className="flex flex-col gap-1">
+                      <span className="whitespace-nowrap font-body text-[11px] leading-none font-bold text-[#00513D] tabular-nums">
                         Bond Lv. {member.bondLevel}
                       </span>
-                      <div className="h-2 w-20 overflow-hidden rounded-full bg-[#E0E3E0]">
+                      <div className="h-2 w-28 overflow-hidden rounded-full bg-[#E0E3E0]">
                         <div
                           className="h-full rounded-full bg-[#00513D]"
                           style={{ width: `${member.bondPct}%` }}

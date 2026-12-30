@@ -1,6 +1,6 @@
 {
-  "name": "Tumble Rescue",
-  "description": "A relaxed 3D physics puzzle game where you pop clusters of natural objects, watch the pile tumble, and rescue someone in every level.",
+  "name": "Sea Glass",
+  "description": "A sunlit coastal match-3 puzzle game with tumbled frosted sea glass, tidepool treasures, and charming seaside companions.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

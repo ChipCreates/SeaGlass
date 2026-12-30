@@ -1,5 +1,19 @@
 export type GemColor = 'ruby' | 'sapphire' | 'emerald' | 'topaz' | 'amethyst';
 
+export type PieceTheme = 'core' | 'reef' | 'deep';
+
+export type LocationId = 'cove' | 'lagoon' | 'dusk';
+
+export interface LocationDef {
+  id: LocationId;
+  chapter: number;
+  name: string;
+  shortName: string;
+  tagline: string;
+  theme: PieceTheme;
+  isDarkBackdrop?: boolean;
+}
+
 export type GemPower = 'row' | 'col' | 'scout' | 'bomb' | 'prism';
 
 export type DropKind = 'lantern' | 'treasure';
@@ -56,6 +70,10 @@ export interface LevelDef {
   id: number;
   title: string;
   subtitle: string;
+  /** Which coastal location (chapter & scenery backdrop) hosts this level */
+  location: LocationId;
+  /** Optional frosted sea-glass piece set for visual variety across chapters */
+  theme?: PieceTheme;
   rows: number;
   cols: number;
   movesLimit: number;

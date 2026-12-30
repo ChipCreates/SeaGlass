@@ -1,0 +1,296 @@
+{
+  "sheet": "seaglass_powerups",
+  "cols": 4,
+  "rows": 3,
+  "count": 11,
+  "scales": {
+    "1x": {
+      "image": "seaglass_powerups@1x.png",
+      "tileSize": 64,
+      "width": 256,
+      "height": 192,
+      "frames": {
+        "wave_dart_row": {
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "row": 0,
+          "col": 0
+        },
+        "tide_column_col": {
+          "x": 64,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "row": 0,
+          "col": 1
+        },
+        "otter_scout": {
+          "x": 128,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "row": 0,
+          "col": 2
+        },
+        "pearl_bomb": {
+          "x": 192,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "row": 0,
+          "col": 3
+        },
+        "tide_whirl": {
+          "x": 0,
+          "y": 64,
+          "w": 64,
+          "h": 64,
+          "row": 1,
+          "col": 0
+        },
+        "driftwood_oar": {
+          "x": 64,
+          "y": 64,
+          "w": 64,
+          "h": 64,
+          "row": 1,
+          "col": 1
+        },
+        "crate_sturdy_2hp": {
+          "x": 128,
+          "y": 64,
+          "w": 64,
+          "h": 64,
+          "row": 1,
+          "col": 2
+        },
+        "crate_cracked_1hp": {
+          "x": 192,
+          "y": 64,
+          "w": 64,
+          "h": 64,
+          "row": 1,
+          "col": 3
+        },
+        "frosted_glass_plate": {
+          "x": 0,
+          "y": 128,
+          "w": 64,
+          "h": 64,
+          "row": 2,
+          "col": 0
+        },
+        "harbor_lantern": {
+          "x": 64,
+          "y": 128,
+          "w": 64,
+          "h": 64,
+          "row": 2,
+          "col": 1
+        },
+        "treasure_chest": {
+          "x": 128,
+          "y": 128,
+          "w": 64,
+          "h": 64,
+          "row": 2,
+          "col": 2
+        }
+      }
+    },
+    "2x": {
+      "image": "seaglass_powerups@2x.png",
+      "tileSize": 128,
+      "width": 512,
+      "height": 384,
+      "frames": {
+        "wave_dart_row": {
+          "x": 0,
+          "y": 0,
+          "w": 128,
+          "h": 128,
+          "row": 0,
+          "col": 0
+        },
+        "tide_column_col": {
+          "x": 128,
+          "y": 0,
+          "w": 128,
+          "h": 128,
+          "row": 0,
+          "col": 1
+        },
+        "otter_scout": {
+          "x": 256,
+          "y": 0,
+          "w": 128,
+          "h": 128,
+          "row": 0,
+          "col": 2
+        },
+        "pearl_bomb": {
+          "x": 384,
+          "y": 0,
+          "w": 128,
+          "h": 128,
+          "row": 0,
+          "col": 3
+        },
+        "tide_whirl": {
+          "x": 0,
+          "y": 128,
+          "w": 128,
+          "h": 128,
+          "row": 1,
+          "col": 0
+        },
+        "driftwood_oar": {
+          "x": 128,
+          "y": 128,
+          "w": 128,
+          "h": 128,
+          "row": 1,
+          "col": 1
+        },
+        "crate_sturdy_2hp": {
+          "x": 256,
+          "y": 128,
+          "w": 128,
+          "h": 128,
+          "row": 1,
+          "col": 2
+        },
+        "crate_cracked_1hp": {
+          "x": 384,
+          "y": 128,
+          "w": 128,
+          "h": 128,
+          "row": 1,
+          "col": 3
+        },
+        "frosted_glass_plate": {
+          "x": 0,
+          "y": 256,
+          "w": 128,
+          "h": 128,
+          "row": 2,
+          "col": 0
+        },
+        "harbor_lantern": {
+          "x": 128,
+          "y": 256,
+          "w": 128,
+          "h": 128,
+          "row": 2,
+          "col": 1
+        },
+        "treasure_chest": {
+          "x": 256,
+          "y": 256,
+          "w": 128,
+          "h": 128,
+          "row": 2,
+          "col": 2
+        }
+      }
+    },
+    "3x": {
+      "image": "seaglass_powerups@3x.png",
+      "tileSize": 192,
+      "width": 768,
+      "height": 576,
+      "frames": {
+        "wave_dart_row": {
+          "x": 0,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "row": 0,
+          "col": 0
+        },
+        "tide_column_col": {
+          "x": 192,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "row": 0,
+          "col": 1
+        },
+        "otter_scout": {
+          "x": 384,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "row": 0,
+          "col": 2
+        },
+        "pearl_bomb": {
+          "x": 576,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "row": 0,
+          "col": 3
+        },
+        "tide_whirl": {
+          "x": 0,
+          "y": 192,
+          "w": 192,
+          "h": 192,
+          "row": 1,
+          "col": 0
+        },
+        "driftwood_oar": {
+          "x": 192,
+          "y": 192,
+          "w": 192,
+          "h": 192,
+          "row": 1,
+          "col": 1
+        },
+        "crate_sturdy_2hp": {
+          "x": 384,
+          "y": 192,
+          "w": 192,
+          "h": 192,
+          "row": 1,
+          "col": 2
+        },
+        "crate_cracked_1hp": {
+          "x": 576,
+          "y": 192,
+          "w": 192,
+          "h": 192,
+          "row": 1,
+          "col": 3
+        },
+        "frosted_glass_plate": {
+          "x": 0,
+          "y": 384,
+          "w": 192,
+          "h": 192,
+          "row": 2,
+          "col": 0
+        },
+        "harbor_lantern": {
+          "x": 192,
+          "y": 384,
+          "w": 192,
+          "h": 192,
+          "row": 2,
+          "col": 1
+        },
+        "treasure_chest": {
+          "x": 384,
+          "y": 384,
+          "w": 192,
+          "h": 192,
+          "row": 2,
+          "col": 2
+        }
+      }
+    }
+  }
+}

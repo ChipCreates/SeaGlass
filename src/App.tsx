@@ -1,14 +1,4 @@
-import {
-  ArrowLeft,
-  Check,
-  HelpCircle,
-  Lightbulb,
-  RefreshCw,
-  Settings,
-  Undo2,
-  Volume2,
-  VolumeX,
-} from 'lucide-react';
+import { ArrowLeft, Check, Settings } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CoveRestoration } from './components/CoveRestoration';
 import { CrewGallery } from './components/CrewGallery';
@@ -19,7 +9,7 @@ import { PowerGuide } from './components/PowerGuide';
 import { SettingsModal } from './components/SettingsModal';
 import { ShopView } from './components/ShopView';
 import { BoosterIcon, GoalPieceIcon } from './components/StitchIcons';
-import { STITCH_ASSETS } from './game/assets';
+import { LOCATION_BACKDROPS } from './game/assets';
 import {
   COVE_TASKS,
   SHOP_BOOSTERS,
@@ -34,7 +24,7 @@ import {
   type ScreenId,
   type ShopBoosterItem,
 } from './game/store';
-import { GEM_LEVELS } from './gem/levels';
+import { GEM_LEVELS, getLocation } from './gem/levels';
 import { GemViewport } from './gem/renderer';
 import type { BoosterKind, GemSnapshot } from './gem/types';
 
@@ -69,6 +59,8 @@ export default function App() {
   const [feedback, setFeedback] = useState<string | null>(null);
   const [armedBooster, setArmedBooster] = useState<BoosterKind | null>(null);
   const [cheerIndex, setCheerIndex] = useState(0);
+  const [crewBurst, setCrewBurst] = useState(0);
+  const prevScoreRef = useRef(0);
 
   const [snap, setSnap] = useState<GemSnapshot>(() => makeInitialSnapshot(0));
   const [winClaimed, setWinClaimed] = useState(false);
@@ -95,6 +87,11 @@ export default function App() {
   const handleStateChange = useCallback((next: GemSnapshot) => {
     setSnap(next);
     setActiveLevelIndex(next.levelIndex);
+    if (next.score - prevScoreRef.current >= 180) {
+      setCrewBurst((n) => n + 1);
+      setCheerIndex((i) => i + 1);
+    }
+    prevScoreRef.current = next.score;
     if (!next.won) {
       setWinClaimed(false);
     }
@@ -253,12 +250,12 @@ export default function App() {
       if (prev.coins < 900) return prev;
       return {
         ...prev,
-        coins: prev.coins - 900 + 500,
+        coins: prev.coins - 900 + 250,
         boosters: {
-          oar: prev.boosters.oar + 3,
-          wave: prev.boosters.wave + 3,
-          pearl: prev.boosters.pearl + 3,
-          whirl: prev.boosters.whirl + 3,
+          oar: prev.boosters.oar + 1,
+          wave: prev.boosters.wave + 1,
+          pearl: prev.boosters.pearl + 1,
+          whirl: prev.boosters.whirl + 1,
         },
       };
     });
@@ -296,6 +293,8 @@ export default function App() {
   }, []);
 
   const activeLevel = GEM_LEVELS[snap.levelIndex] ?? GEM_LEVELS[0];
+  const activeLocation = getLocation(activeLevel.location);
+  const activeBackdrop = LOCATION_BACKDROPS[activeLocation.id];
   const unusedMoves = Math.max(0, snap.movesRemaining);
   const starsEarned = meta.unlimitedMoves
     ? 3
@@ -360,15 +359,21 @@ export default function App() {
 
   return (
     <div className="relative flex min-h-[100dvh] w-full items-center justify-center overflow-hidden bg-[#F7FAF6] text-[#181C1A] sm:p-4">
-      {/* Subtle full-bleed coastal desktop backdrop */}
+      {/* Subtle full-bleed coastal desktop backdrop matching active location */}
       <div className="pointer-events-none fixed inset-0 z-0 hidden sm:block">
         <img
-          src={STITCH_ASSETS.coveMap}
+          src={activeBackdrop}
           alt=""
           aria-hidden="true"
           className="h-full w-full scale-105 object-cover opacity-88 saturate-[1.05] blur-[1px]"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#F7FAF6]/22 via-[#F7FAF6]/8 to-[#0E3642]/24" />
+        <div
+          className={`absolute inset-0 ${
+            activeLocation.isDarkBackdrop
+              ? 'bg-gradient-to-b from-[#0E1E26]/40 via-[#0E1E26]/22 to-[#0E1E26]/50'
+              : 'bg-gradient-to-b from-[#F7FAF6]/22 via-[#F7FAF6]/8 to-[#0E3642]/24'
+          }`}
+        />
       </div>
 
       {/* Stitch Mobile Phone Frame (full-bleed on phones, elevated 9:16-friendly shell on desktop) */}
@@ -418,14 +423,20 @@ export default function App() {
 
         {screen === 'play' && (
           <div className="relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#F7FAF6]">
-            {/* Balanced Coastal Backdrop */}
+            {/* Location-Specific Coastal Backdrop */}
             <div className="pointer-events-none absolute inset-0 z-0">
               <img
-                src={STITCH_ASSETS.coveMap}
-                alt="Coastal cove backdrop"
-                className="h-full w-full object-cover opacity-85 saturate-[1.06]"
+                src={activeBackdrop}
+                alt={`${activeLocation.name} backdrop`}
+                className="h-full w-full object-cover opacity-90 saturate-[1.06]"
               />
-              <div className="absolute inset-0 bg-gradient-to-b from-[#F7FAF6]/30 via-[#F7FAF6]/14 to-[#F7FAF6]/28" />
+              <div
+                className={`absolute inset-0 ${
+                  activeLocation.isDarkBackdrop
+                    ? 'bg-gradient-to-b from-[#0E1E26]/42 via-[#0E1E26]/16 to-[#0E1E26]/44'
+                    : 'bg-gradient-to-b from-[#F7FAF6]/30 via-[#F7FAF6]/14 to-[#F7FAF6]/28'
+                }`}
+              />
             </div>
 
             {/* Top Navigation & Side-by-Side Moves / Goals Header */}
@@ -502,12 +513,18 @@ export default function App() {
                     })}
                   </div>
 
-                  {/* Companion Cheer Pill */}
+                  {/* Companion Cheer Pill (bounces with sparkle on big combos!) */}
                   <button
+                    key={crewBurst}
                     type="button"
-                    onClick={() => setCheerIndex((i) => i + 1)}
+                    onClick={() => {
+                      setCheerIndex((i) => i + 1);
+                      setCrewBurst((n) => n + 1);
+                    }}
                     title="Tap for companion tip"
-                    className="flex shrink-0 items-center gap-1 rounded-full border border-[#BEC9C2] bg-[#F1F4F0] py-0.5 pr-2 pl-0.5 transition-colors hover:bg-[#E6E9E5]"
+                    className={`relative flex shrink-0 items-center gap-1 rounded-full border border-[#BEC9C2] bg-[#F1F4F0] py-0.5 pr-2 pl-0.5 transition-colors hover:bg-[#E6E9E5] ${
+                      crewBurst > 0 ? 'crew-combo-pop border-[#FDBA45] bg-[#FFF8E2]' : ''
+                    }`}
                   >
                     <img
                       src={activeCrew.avatar}
@@ -517,6 +534,14 @@ export default function App() {
                     <span className="hidden max-w-[82px] truncate font-body text-[11px] font-bold text-[#00513D] min-[380px]:inline">
                       {cheerText}
                     </span>
+                    {crewBurst > 0 && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute -top-1 -right-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[#FDBA45] text-[8px] font-bold text-[#6F4B00] shadow-xs"
+                      >
+                        ✦
+                      </span>
+                    )}
                   </button>
                 </div>
               </div>
@@ -537,126 +562,41 @@ export default function App() {
               )}
             </main>
 
-            {/* Unified 2-Row Bottom Tray (Ocean Boosters + Level/Utility Controls) */}
-            <footer className="relative z-10 shrink-0 px-3 pt-1 pb-2.5">
-              <div className="flex flex-col gap-2 rounded-[16px] border-2 border-[#BEC9C2] bg-white/96 p-2 shadow-sm">
-                {/* Row 1: Boosters */}
-                <div className="grid grid-cols-4 gap-2">
-                  {SHOP_BOOSTERS.map((item) => {
-                    const owned = meta.boosters[item.id];
-                    const isArmed = armedBooster === item.id;
-                    return (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={() => handleTapBooster(item.id)}
-                        className={`relative flex flex-col items-center justify-center gap-0.5 rounded-[10px] border-2 py-1 transition-all active:translate-y-px ${
-                          isArmed
-                            ? 'border-[#D99B26] bg-[#FFF4D6] shadow-sm ring-2 ring-[#FDBA45]/50'
-                            : owned > 0
-                              ? 'border-[#BEC9C2] bg-[#F1F4F0] hover:bg-[#E6E9E5]'
-                              : 'border-[#D7DBD7] bg-[#F7FAF6] opacity-65'
+            {/* Clean 4-Booster Bottom Tray (original tools tucked into Settings / Pause drawer) */}
+            <footer className="relative z-10 shrink-0 px-3 pt-1.5 pb-3">
+              <div className="grid grid-cols-4 gap-2 rounded-[18px] border-2 border-[#BEC9C2] bg-white/95 p-2 shadow-sm">
+                {SHOP_BOOSTERS.map((item) => {
+                  const owned = meta.boosters[item.id];
+                  const isArmed = armedBooster === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => handleTapBooster(item.id)}
+                      className={`relative flex flex-col items-center justify-center gap-1 rounded-[12px] border-2 py-2 transition-all active:translate-y-px ${
+                        isArmed
+                          ? 'border-[#D99B26] bg-[#FFF4D6] shadow-sm ring-2 ring-[#FDBA45]/50'
+                          : owned > 0
+                            ? 'border-[#BEC9C2] bg-[#F7FAF6] hover:bg-[#EBEFEB]'
+                            : 'border-[#D7DBD7] bg-[#F7FAF6] opacity-60'
+                      }`}
+                    >
+                      <BoosterIcon kind={item.id} className="h-9 w-9" />
+                      <span className="font-body text-[11px] leading-none font-bold text-[#181C1A]">
+                        {item.shortName}
+                      </span>
+                      <span
+                        className={`absolute -top-1.5 -right-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1 font-mono text-[11px] leading-none font-bold tabular-nums shadow-sm ${
+                          owned > 0
+                            ? 'bg-[#00513D] text-white'
+                            : 'bg-[#BA1A1A] text-white'
                         }`}
                       >
-                        <BoosterIcon kind={item.id} className="h-7 w-7" />
-                        <span className="font-body text-[11px] leading-none font-bold text-[#181C1A]">
-                          {item.shortName}
-                        </span>
-                        <span
-                          className={`absolute -top-1.5 -right-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1 font-mono text-[11px] leading-none font-bold tabular-nums ${
-                            owned > 0
-                              ? 'bg-[#00513D] text-white'
-                              : 'bg-[#BA1A1A] text-white'
-                          }`}
-                        >
-                          {owned}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {/* Row 2: L1-L4 Switcher + Undo, Hint, Reset, Help, Sound */}
-                <div className="flex items-center justify-between gap-1 border-t border-[#BEC9C2] pt-1.5">
-                  <div
-                    role="tablist"
-                    aria-label="Level switcher"
-                    className="inline-flex items-center gap-0.5 rounded-[8px] bg-[#EBEFEB] p-0.5"
-                  >
-                    {GEM_LEVELS.map((lvl, idx) => {
-                      const active = idx === snap.levelIndex;
-                      return (
-                        <button
-                          key={lvl.id}
-                          type="button"
-                          role="tab"
-                          aria-selected={active}
-                          onClick={() => handleSwitchLevelInGame(idx)}
-                          className={`rounded-[6px] px-2 py-1 font-body text-[11px] leading-none font-bold transition-colors ${
-                            active
-                              ? 'bg-[#00513D] text-white'
-                              : 'text-[#3F4944] hover:bg-[#DAE5DE]'
-                          }`}
-                        >
-                          L{lvl.id}
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  <div className="flex items-center gap-1">
-                    <button
-                      type="button"
-                      onClick={() => vpRef.current?.undo()}
-                      disabled={snap.undoDepth === 0}
-                      aria-label="Undo move"
-                      className="inline-flex h-7 items-center gap-1 rounded-[7px] bg-[#F1F4F0] px-2 text-[#181C1A] transition-colors hover:bg-[#E6E9E5] disabled:opacity-45"
-                    >
-                      <Undo2 className="h-3.5 w-3.5" strokeWidth={2.4} aria-hidden="true" />
-                      <span className="font-mono text-[11px] leading-none font-bold tabular-nums">
-                        {snap.undoDepth}
+                        {owned}
                       </span>
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => vpRef.current?.triggerHint()}
-                      aria-label="Hint"
-                      className="inline-flex h-7 w-7 items-center justify-center rounded-[7px] bg-[#F1F4F0] text-[#D99B26] transition-colors hover:bg-[#E6E9E5]"
-                    >
-                      <Lightbulb className="h-4 w-4" strokeWidth={2.4} aria-hidden="true" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleRetryLevel}
-                      aria-label="Reset board"
-                      className="inline-flex h-7 w-7 items-center justify-center rounded-[7px] bg-[#F1F4F0] text-[#181C1A] transition-colors hover:bg-[#E6E9E5]"
-                    >
-                      <RefreshCw className="h-3.5 w-3.5" strokeWidth={2.4} aria-hidden="true" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setGuideOpen(true)}
-                      aria-label="Field guide"
-                      className="inline-flex h-7 w-7 items-center justify-center rounded-[7px] bg-[#F1F4F0] text-[#181C1A] transition-colors hover:bg-[#E6E9E5]"
-                    >
-                      <HelpCircle className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setMeta((prev) => ({ ...prev, soundEnabled: !prev.soundEnabled }))
-                      }
-                      aria-label={meta.soundEnabled ? 'Mute sound' : 'Unmute sound'}
-                      className="inline-flex h-7 w-7 items-center justify-center rounded-[7px] bg-[#F1F4F0] text-[#181C1A] transition-colors hover:bg-[#E6E9E5]"
-                    >
-                      {meta.soundEnabled ? (
-                        <Volume2 className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
-                      ) : (
-                        <VolumeX className="h-4 w-4 text-[#BA1A1A]" strokeWidth={2.2} aria-hidden="true" />
-                      )}
-                    </button>
-                  </div>
-                </div>
+                  );
+                })}
               </div>
             </footer>
           </div>
@@ -667,6 +607,19 @@ export default function App() {
       {settingsOpen && (
         <SettingsModal
           meta={meta}
+          gameplayTools={
+            screen === 'play'
+              ? {
+                  activeLevelIndex: snap.levelIndex,
+                  undoDepth: snap.undoDepth,
+                  onUndo: () => vpRef.current?.undo(),
+                  onHint: () => vpRef.current?.triggerHint(),
+                  onResetBoard: handleRetryLevel,
+                  onOpenGuide: () => setGuideOpen(true),
+                  onSwitchLevel: handleSwitchLevelInGame,
+                }
+              : undefined
+          }
           onToggleSound={() => setMeta((p) => ({ ...p, soundEnabled: !p.soundEnabled }))}
           onToggleShake={() => setMeta((p) => ({ ...p, shakeEnabled: !p.shakeEnabled }))}
           onToggleUnlimited={() => setMeta((p) => ({ ...p, unlimitedMoves: !p.unlimitedMoves }))}

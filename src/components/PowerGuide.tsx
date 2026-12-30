@@ -71,8 +71,8 @@ export function PowerGuide({ variant, onClose }: PowerGuideProps) {
 
       <div className="relative flex items-center gap-2.5 overflow-hidden rounded-[14px] border-2 border-[#BEC9C2] bg-[#F1F4F0] p-2.5">
         <img
-          src={STITCH_ASSETS.marina}
-          alt="Marina the Tide Spirit"
+          src={STITCH_ASSETS.soraia}
+          alt="Soraia the Glassblower"
           className="h-12 w-12 shrink-0 rounded-full border-2 border-white object-cover shadow-xs"
         />
         <p className="font-body text-[12px] leading-snug font-medium text-[#181C1A]">

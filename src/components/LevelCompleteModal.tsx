@@ -122,17 +122,17 @@ export function LevelCompleteModal({
 
           {/* Body */}
           <div className="flex flex-col gap-3 p-4">
-            {/* Pip Cheer Strip */}
+            {/* Noodle Cheer Strip */}
             <div className="flex items-center gap-2.5 rounded-[14px] border-2 border-[#BEC9C2] bg-[#F1F4F0] p-2.5">
               <img
-                src={STITCH_ASSETS.pip}
-                alt="Pip the Sea Otter cheering"
+                src={STITCH_ASSETS.noodle}
+                alt="Noodle the Harbor Otter cheering"
                 className="h-12 w-12 shrink-0 rounded-full border-2 border-[#BEC9C2] object-cover"
               />
               <p className="font-body text-[12.5px] leading-snug font-medium text-[#181C1A] text-balance">
                 {unlimitedMoves
-                  ? 'Pip says: “Relaxed tide victory! Fresh star & coins ready to bank.”'
-                  : `Pip says: “${unusedMoves} unused ${unusedMoves === 1 ? 'move' : 'moves'} turned into bonus sea coins!”`}
+                  ? 'Noodle says: “Relaxed tide victory! Fresh star & coins ready to bank.”'
+                  : `Noodle says: “${unusedMoves} unused ${unusedMoves === 1 ? 'move' : 'moves'} turned into bonus sea coins!”`}
               </p>
             </div>
 

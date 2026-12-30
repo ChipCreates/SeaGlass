@@ -1,6 +1,7 @@
 import { GemAudio } from './audio';
 import { GemEngine } from './engine';
 import { GEM_LEVELS } from './levels';
+import { DROP_SPRITE, POWER_SPRITE, spriteBank } from './sprites';
 import {
   GEM_HEX,
   POWER_LABEL,
@@ -118,6 +119,24 @@ function drawScoutSpinner(
   time: number,
   spinningFast = false,
 ) {
+  if (spriteBank.hasSprites) {
+    const pal = GEM_HEX[color];
+    ctx.save();
+    ctx.rotate(time * (spinningFast ? 14 : 2.6));
+    const glow = ctx.createRadialGradient(0, 0, r * 0.1, 0, 0, r * 1.15);
+    glow.addColorStop(0, `${pal.light}66`);
+    glow.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 1.15, 0, Math.PI * 2);
+    ctx.fill();
+    if (spriteBank.drawPowerup(ctx, POWER_SPRITE.scout, 0, 0, r * 2.25)) {
+      ctx.restore();
+      return;
+    }
+    ctx.restore();
+  }
+
   const pal = GEM_HEX[color];
   ctx.save();
   ctx.rotate(time * (spinningFast ? 14 : 2.6));
@@ -169,6 +188,11 @@ function drawDropItem(ctx: CanvasRenderingContext2D, r: number, drop: DropKind, 
   ctx.beginPath();
   ctx.arc(0, 0, r * 1.15, 0, Math.PI * 2);
   ctx.fill();
+
+  if (spriteBank.drawPowerup(ctx, DROP_SPRITE[drop], 0, 0, r * 2.38)) {
+    ctx.restore();
+    return;
+  }
 
   if (drop === 'lantern') {
     // Original coastal brass harbor lantern
@@ -249,6 +273,25 @@ export function drawGem(
   time: number,
 ) {
   if (power === 'prism') {
+    if (spriteBank.hasSprites) {
+      ctx.save();
+      const pulse = 1 + Math.sin(time * 4.2) * 0.05;
+      ctx.scale(pulse, pulse);
+      const glow = ctx.createRadialGradient(0, 0, r * 0.12, 0, 0, r * 1.2);
+      glow.addColorStop(0, 'rgba(255, 248, 210, 0.65)');
+      glow.addColorStop(0.55, 'rgba(140, 224, 232, 0.25)');
+      glow.addColorStop(1, 'rgba(139, 79, 217, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 1.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.rotate(time * 1.35);
+      if (spriteBank.drawPowerup(ctx, POWER_SPRITE.prism, 0, 0, r * 2.38)) {
+        ctx.restore();
+        return;
+      }
+      ctx.restore();
+    }
     const spin = time * 1.5;
     const grd = ctx.createRadialGradient(-r * 0.18, -r * 0.18, r * 0.08, 0, 0, r * 1.04);
     grd.addColorStop(0, '#ffffff');
@@ -280,6 +323,49 @@ export function drawGem(
   if (power === 'scout') {
     drawScoutSpinner(ctx, r, color, time, false);
     return;
+  }
+
+  // Frosted sea-glass sprite rendering when atlas is ready
+  if (spriteBank.hasSprites) {
+    const pal = GEM_HEX[color];
+    const sz = r * 2.38;
+    if (power === 'bomb') {
+      const pulse = 1 + Math.sin(time * 5.2) * 0.055;
+      ctx.save();
+      ctx.scale(pulse, pulse);
+      const glow = ctx.createRadialGradient(0, 0, r * 0.18, 0, 0, r * 1.18);
+      glow.addColorStop(0, `${pal.light}88`);
+      glow.addColorStop(0.65, `${pal.base}44`);
+      glow.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 1.18, 0, Math.PI * 2);
+      ctx.fill();
+      if (spriteBank.drawPowerup(ctx, POWER_SPRITE.bomb, 0, 0, sz)) {
+        ctx.restore();
+        return;
+      }
+      ctx.restore();
+    } else if (power === 'row' || power === 'col') {
+      ctx.save();
+      const glow = ctx.createRadialGradient(0, 0, r * 0.1, 0, 0, r * 1.15);
+      glow.addColorStop(0, `${pal.light}99`);
+      glow.addColorStop(0.65, `${pal.base}38`);
+      glow.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 1.15, 0, Math.PI * 2);
+      ctx.fill();
+      if (spriteBank.drawPowerup(ctx, POWER_SPRITE[power], 0, 0, sz)) {
+        ctx.restore();
+        return;
+      }
+      ctx.restore();
+    } else {
+      if (spriteBank.drawPiece(ctx, spriteBank.getPieceSpriteName(color), 0, 0, sz)) {
+        return;
+      }
+    }
   }
 
   // Comic beach & ocean pieces matching Stitch Sea Glass design system
@@ -511,6 +597,12 @@ function drawCrate(
   cell: number,
   hp: number,
 ) {
+  if (spriteBank.hasSprites) {
+    const key = hp >= 2 ? 'crate_sturdy_2hp' : 'crate_cracked_1hp';
+    if (spriteBank.drawPowerup(ctx, key, x + cell * 0.5, y + cell * 0.5, cell * 1.06)) {
+      return;
+    }
+  }
   const pad = cell * 0.06;
   const s = cell - pad * 2;
   ctx.save();
@@ -686,6 +778,8 @@ export class GemViewport {
   }
 
   start() {
+    spriteBank.setTheme(this.engine.getLevel().theme ?? 'core');
+    void spriteBank.ensureLoaded();
     this.lastNow = performance.now();
     const loop = (now: number) => {
       if (this.disposed) return;
@@ -709,6 +803,7 @@ export class GemViewport {
 
   loadLevel(index: number) {
     this.engine.loadLevel(index);
+    spriteBank.setTheme(this.engine.getLevel().theme ?? 'core');
     this.clearTransient();
     this.handleResize();
     this.syncBoardExact();
@@ -770,7 +865,7 @@ export class GemViewport {
     }
     this.audio.playPowerSpawn();
     this.emitState();
-    this.postFeedback(`+${extraMoves} moves + Anchor Bomb!`, 2.2);
+    this.postFeedback(`+${extraMoves} moves + Pearl Bomb!`, 2.2);
   }
 
   private fireBooster(kind: BoosterKind, target?: CellCoord) {
@@ -1640,11 +1735,22 @@ export class GemViewport {
         ctx.fillRect(tx, ty, cell + 0.5, cell + 0.5);
 
         if (this.plateDisplayHp.has(`${r},${c}`)) {
-          ctx.fillStyle = 'rgba(140, 224, 232, 0.28)';
-          ctx.fillRect(tx, ty, cell + 0.5, cell + 0.5);
-          ctx.strokeStyle = '#8CE0E8';
-          ctx.lineWidth = 1.5;
-          ctx.strokeRect(tx + 0.75, ty + 0.75, cell - 1.5, cell - 1.5);
+          if (spriteBank.hasSprites) {
+            ctx.save();
+            ctx.globalAlpha = 0.88;
+            spriteBank.drawPowerup(ctx, 'frosted_glass_plate', tx + cell * 0.5, ty + cell * 0.5, cell * 1.12);
+            ctx.restore();
+          } else {
+            ctx.fillStyle = 'rgba(218, 245, 248, 0.34)';
+            ctx.beginPath();
+            ctx.roundRect(tx + 2, ty + 2, cell - 4, cell - 4, 7);
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(235, 250, 252, 0.78)';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.roundRect(tx + 2.5, ty + 2.5, cell - 5, cell - 5, 6.5);
+            ctx.stroke();
+          }
         }
       }
     }

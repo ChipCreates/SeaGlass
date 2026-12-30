@@ -2,7 +2,13 @@ import { STITCH_ASSETS } from './assets';
 import type { BoosterKind } from '../gem/types';
 
 export type ScreenId = 'map' | 'play' | 'cove' | 'shop' | 'crew';
-export type CrewId = 'barnaby' | 'pip' | 'marina';
+export type CrewId = 'hollis' | 'noodle' | 'soraia' | 'maren' | 'toby' | 'gina';
+
+const LEGACY_CREW_MAP: Record<string, CrewId> = {
+  barnaby: 'hollis',
+  pip: 'noodle',
+  marina: 'soraia',
+};
 
 export interface CrewMember {
   id: CrewId;
@@ -18,37 +24,70 @@ export interface CrewMember {
 
 export const CREW_ROSTER: CrewMember[] = [
   {
-    id: 'barnaby',
-    shortName: 'Barnaby',
-    name: 'Captain Barnaby',
-    role: 'Harbor Master',
+    id: 'hollis',
+    shortName: 'Hollis',
+    name: 'Hollis Greer',
+    role: 'Retired Tugboat Skipper',
     bondLevel: 4,
     bondPct: 80,
-    avatar: STITCH_ASSETS.barnaby,
-    tip: 'Tip: Anchor Bombs clear a full 3×3 driftwood cluster in one blast.',
-    cheers: ['Steady hands!', 'Crack those crates!', 'Use Pearl Bomb!'],
+    avatar: STITCH_ASSETS.hollis,
+    tip: 'Clear from the bottom up—let gravity do the heavy lifting, and save Pearl Bombs for tight clusters.',
+    cheers: ['Let gravity work!', 'Clean shot!', 'Steady hands!'],
   },
   {
-    id: 'pip',
-    shortName: 'Pip',
-    name: 'Pip',
-    role: 'Otter Scout',
+    id: 'noodle',
+    shortName: 'Noodle',
+    name: 'Noodle',
+    role: 'Harbor Otter',
     bondLevel: 3,
     bondPct: 60,
-    avatar: STITCH_ASSETS.pip,
-    tip: 'Tip: Matching a 2×2 square sends a Scout straight to a goal tile.',
-    cheers: ['Frosty tiles ahead!', 'Spot the 2×2!', 'Nice splash!'],
+    avatar: STITCH_ASSETS.noodle,
+    tip: 'I spotted a shiny 2×2 square earlier—matching it sends a Scout straight to a goal tile!',
+    cheers: ['Ooh, shiny!', 'Spot the 2×2!', 'My glass now!'],
   },
   {
-    id: 'marina',
-    shortName: 'Marina',
-    name: 'Marina',
-    role: 'Tide Spirit',
+    id: 'soraia',
+    shortName: 'Soraia',
+    name: 'Soraia',
+    role: 'Glassblower & Beachcomber',
     bondLevel: 2,
     bondPct: 40,
-    avatar: STITCH_ASSETS.marina,
-    tip: 'Tip: Tide Whirls reshuffle the board and spark fresh combo moves.',
-    cheers: ['Clear glass!', 'Ride the tide!', 'Try a combo!'],
+    avatar: STITCH_ASSETS.soraia,
+    tip: 'A Tide Whirl wakes up dormant corners of the board when the light feels flat.',
+    cheers: ['Catch the light!', 'Lovely ripple!', 'Fresh turn!'],
+  },
+  {
+    id: 'maren',
+    shortName: 'Maren',
+    name: 'Maren Solberg',
+    role: 'Lighthouse Keeper',
+    bondLevel: 3,
+    bondPct: 55,
+    avatar: STITCH_ASSETS.maren,
+    tip: 'Save your Wave Darts for the last stubborn frosted tile tucked behind a crate.',
+    cheers: ['Hold the course!', 'Clear beacon!', 'Good timing!'],
+  },
+  {
+    id: 'toby',
+    shortName: 'Toby',
+    name: 'Toby Okafor',
+    role: 'Marine Biologist',
+    bondLevel: 2,
+    bondPct: 35,
+    avatar: STITCH_ASSETS.toby,
+    tip: 'Sea glass can take forty years to tumble smooth—chain combos to clear a whole shelf at once!',
+    cheers: ['Textbook match!', 'Reef cleared!', 'Nice find!'],
+  },
+  {
+    id: 'gina',
+    shortName: 'Gina',
+    name: 'Gina Kowalski',
+    role: 'Harbor Baker',
+    bondLevel: 4,
+    bondPct: 75,
+    avatar: STITCH_ASSETS.gina,
+    tip: 'Take your time, kiddo. Good boards rise slow—never rush a swap before checking the edges.',
+    cheers: ['Warm cascade!', 'Sweet move!', 'That’s the batch!'],
   },
 ];
 
@@ -160,11 +199,11 @@ export function todayIsoDate(): string {
 export function createDefaultMeta(): PlayerMetaState {
   return {
     lives: 5,
-    coins: 2480,
-    stars: 42,
-    chapterStars: 14,
-    chapterStarGoal: 20,
-    activeCrew: 'marina',
+    coins: 1480,
+    stars: 6,
+    chapterStars: 6,
+    chapterStarGoal: 12,
+    activeCrew: 'soraia',
     boosters: {
       oar: 3,
       wave: 2,
@@ -187,9 +226,13 @@ export function loadPlayerMeta(): PlayerMetaState {
     const raw = localStorage.getItem(STORAGE_KEY_META);
     if (!raw) return def;
     const p = JSON.parse(raw) as Partial<PlayerMetaState>;
+    const rawCrew = typeof p.activeCrew === 'string' ? p.activeCrew : def.activeCrew;
+    const mappedCrew = (LEGACY_CREW_MAP[rawCrew] ?? rawCrew) as CrewId;
+    const validCrew = CREW_ROSTER.some((c) => c.id === mappedCrew) ? mappedCrew : def.activeCrew;
     return {
       ...def,
       ...p,
+      activeCrew: validCrew,
       boosters: { ...def.boosters, ...(p.boosters ?? {}) },
       completedTasks: Array.isArray(p.completedTasks) ? p.completedTasks : def.completedTasks,
       levelStars: p.levelStars && typeof p.levelStars === 'object' ? p.levelStars : def.levelStars,

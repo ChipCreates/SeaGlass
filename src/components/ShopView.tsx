@@ -87,7 +87,7 @@ export function ShopView({
                 </span>
               </div>
               <p className="font-body text-[12px] font-medium text-[#3F4944]">
-                3× of every ocean booster + 500 coins
+                1× of every ocean booster + 250 bonus coins
               </p>
             </div>
           </div>
@@ -158,17 +158,17 @@ export function ShopView({
           })}
         </section>
 
-        {/* Pip's Daily Find */}
+        {/* Noodle's Daily Find */}
         <article className="mb-1 flex items-center justify-between gap-2.5 rounded-[16px] border-2 border-[#BEC9C2] bg-[#F1F4F0] p-3">
           <div className="flex min-w-0 items-center gap-2.5">
             <img
-              src={STITCH_ASSETS.pip}
-              alt="Pip the Sea Otter"
+              src={STITCH_ASSETS.noodle}
+              alt="Noodle the Harbor Otter"
               className="h-10 w-10 shrink-0 rounded-full border border-[#BEC9C2] object-cover"
             />
             <div className="flex min-w-0 flex-col">
               <h3 className="truncate font-display text-[15px] leading-tight font-bold text-[#181C1A]">
-                Pip&apos;s Daily Find
+                Noodle&apos;s Daily Find
               </h3>
               <p className="font-body text-[12px] font-medium text-[#3F4944]">
                 {dailyClaimed ? 'Come back tomorrow!' : 'Free harbor coins today'}

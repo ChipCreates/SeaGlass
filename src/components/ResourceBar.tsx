@@ -31,8 +31,8 @@ export function ResourceBar({
           className="h-10 w-10 shrink-0 overflow-hidden rounded-full border-2 border-white bg-[#176B53] shadow-sm transition-transform duration-120 active:scale-95"
         >
           <img
-            src={STITCH_ASSETS.barnaby}
-            alt="Captain Barnaby"
+            src={STITCH_ASSETS.hollis}
+            alt="Hollis Greer"
             className="h-full w-full object-cover"
           />
         </button>

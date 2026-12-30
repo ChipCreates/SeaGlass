@@ -1,9 +1,32 @@
-import { RotateCcw, Smartphone, Sparkles, Volume2, VolumeX, X } from 'lucide-react';
+import {
+  HelpCircle,
+  Lightbulb,
+  RefreshCw,
+  RotateCcw,
+  Smartphone,
+  Sparkles,
+  Undo2,
+  Volume2,
+  VolumeX,
+  X,
+} from 'lucide-react';
 import { useState } from 'react';
 import type { PlayerMetaState } from '../game/store';
+import { GEM_LEVELS } from '../gem/levels';
+
+export interface GameplayToolsProps {
+  activeLevelIndex: number;
+  undoDepth: number;
+  onUndo: () => void;
+  onHint: () => void;
+  onResetBoard: () => void;
+  onOpenGuide: () => void;
+  onSwitchLevel: (index: number) => void;
+}
 
 interface SettingsModalProps {
   meta: PlayerMetaState;
+  gameplayTools?: GameplayToolsProps;
   onToggleSound: () => void;
   onToggleShake: () => void;
   onToggleUnlimited: () => void;
@@ -65,6 +88,7 @@ function ToggleRow({
 
 export function SettingsModal({
   meta,
+  gameplayTools,
   onToggleSound,
   onToggleShake,
   onToggleUnlimited,
@@ -105,6 +129,105 @@ export function SettingsModal({
         </div>
 
         <div className="flex flex-col gap-2.5 p-4">
+          {gameplayTools && (
+            <div className="flex flex-col gap-2 rounded-[14px] border-2 border-[#BEC9C2] bg-[#F7FAF6] p-2.5">
+              <div className="flex items-center justify-between">
+                <span className="font-display text-[14px] leading-none font-bold text-[#181C1A]">
+                  Pause / Tools
+                </span>
+                <div
+                  role="tablist"
+                  aria-label="Level switcher"
+                  className="inline-flex items-center gap-0.5 rounded-[8px] bg-[#EBEFEB] p-0.5"
+                >
+                  {(() => {
+                    const activeLoc = (GEM_LEVELS[gameplayTools.activeLevelIndex] ?? GEM_LEVELS[0]).location;
+                    return GEM_LEVELS.map((lvl, idx) => ({ lvl, idx }))
+                      .filter(({ lvl }) => lvl.location === activeLoc)
+                      .map(({ lvl, idx }) => {
+                        const active = idx === gameplayTools.activeLevelIndex;
+                        return (
+                          <button
+                            key={lvl.id}
+                            type="button"
+                            role="tab"
+                            aria-selected={active}
+                            onClick={() => {
+                              gameplayTools.onSwitchLevel(idx);
+                              onClose();
+                            }}
+                            className={`rounded-[6px] px-2 py-0.5 font-body text-[11px] leading-none font-bold transition-colors ${
+                              active
+                                ? 'bg-[#00513D] text-white'
+                                : 'text-[#3F4944] hover:bg-[#DAE5DE]'
+                            }`}
+                          >
+                            L{lvl.id}
+                          </button>
+                        );
+                      });
+                  })()}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-4 gap-1.5">
+                <button
+                  type="button"
+                  disabled={gameplayTools.undoDepth === 0}
+                  onClick={() => {
+                    gameplayTools.onUndo();
+                    onClose();
+                  }}
+                  className="flex flex-col items-center gap-1 rounded-[10px] border border-[#BEC9C2] bg-white py-2 text-[#181C1A] transition-colors hover:bg-[#F1F4F0] disabled:opacity-45"
+                >
+                  <Undo2 className="h-4 w-4" strokeWidth={2.4} aria-hidden="true" />
+                  <span className="font-body text-[11px] leading-none font-bold">
+                    Undo{gameplayTools.undoDepth > 0 ? ` (${gameplayTools.undoDepth})` : ''}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    gameplayTools.onHint();
+                    onClose();
+                  }}
+                  className="flex flex-col items-center gap-1 rounded-[10px] border border-[#BEC9C2] bg-white py-2 text-[#D99B26] transition-colors hover:bg-[#F1F4F0]"
+                >
+                  <Lightbulb className="h-4 w-4" strokeWidth={2.4} aria-hidden="true" />
+                  <span className="font-body text-[11px] leading-none font-bold text-[#181C1A]">
+                    Hint
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    gameplayTools.onResetBoard();
+                    onClose();
+                  }}
+                  className="flex flex-col items-center gap-1 rounded-[10px] border border-[#BEC9C2] bg-white py-2 text-[#181C1A] transition-colors hover:bg-[#F1F4F0]"
+                >
+                  <RefreshCw className="h-4 w-4" strokeWidth={2.4} aria-hidden="true" />
+                  <span className="font-body text-[11px] leading-none font-bold">
+                    Reset
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    gameplayTools.onOpenGuide();
+                  }}
+                  className="flex flex-col items-center gap-1 rounded-[10px] border border-[#BEC9C2] bg-white py-2 text-[#00513D] transition-colors hover:bg-[#F1F4F0]"
+                >
+                  <HelpCircle className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
+                  <span className="font-body text-[11px] leading-none font-bold text-[#181C1A]">
+                    Guide
+                  </span>
+                </button>
+              </div>
+            </div>
+          )}
+
           <ToggleRow
             icon={
               meta.soundEnabled ? (

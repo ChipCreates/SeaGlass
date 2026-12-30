@@ -100,15 +100,15 @@ export function OutOfMovesModal({
 
           {/* Body */}
           <div className="flex flex-col gap-3 p-4">
-            {/* Captain Barnaby Quote */}
+            {/* Hollis Greer Quote */}
             <div className="flex items-center gap-2.5 rounded-[14px] border-2 border-[#BEC9C2] bg-[#F1F4F0] p-2.5">
               <img
-                src={STITCH_ASSETS.barnaby}
-                alt="Captain Barnaby"
+                src={STITCH_ASSETS.hollis}
+                alt="Hollis Greer"
                 className="h-12 w-12 shrink-0 rounded-full border-2 border-[#BEC9C2] object-cover"
               />
               <p className="font-body text-[12.5px] leading-snug font-medium text-[#181C1A] text-balance">
-                Barnaby says: “Only {totalLeft} {totalLeft === 1 ? 'target' : 'targets'} left! Grab 5 extra moves to clear the tide.”
+                Hollis says: “Only {totalLeft} {totalLeft === 1 ? 'target' : 'targets'} left! Grab 5 extra moves to clear the tide.”
               </p>
             </div>
 
@@ -125,7 +125,7 @@ export function OutOfMovesModal({
                     5 Extra Moves
                   </span>
                   <span className="truncate font-body text-[12px] font-medium text-[#3F4944]">
-                    Includes 1 free Anchor Bomb
+                    Includes 1 free Pearl Bomb
                   </span>
                 </div>
               </div>
