@@ -5,15 +5,11 @@
 <img src="docs/hero.png" alt="Sea Glass — Desktop and Mobile Gameplay Showcase" width="100%" />
 
 <p>
-  <a href="https://github.com/ChipCreates/SeaGlass/actions/workflows/ci.yml"><img src="https://github.com/ChipCreates/SeaGlass/actions/workflows/ci.yml/badge.svg" alt="CI Status" /></a>
-  <a href="https://github.com/ChipCreates/SeaGlass/actions/workflows/release.yml"><img src="https://github.com/ChipCreates/SeaGlass/actions/workflows/release.yml/badge.svg" alt="Release Status" /></a>
-  <a href="https://chipcreates.github.io/SeaGlass/"><img src="https://github.com/ChipCreates/SeaGlass/actions/workflows/pages.yml/badge.svg" alt="Pages Status" /></a>
-  <a href="https://github.com/ChipCreates/SeaGlass/releases"><img src="https://img.shields.io/github/v/release/ChipCreates/SeaGlass?include_prereleases&color=00513D&label=Release" alt="Latest Release" /></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-D99B26.svg" alt="MIT License" /></a>
-  <img src="https://img.shields.io/badge/Engine-Rust%20%2B%20WASM-00513D?logo=rust&logoColor=white" alt="Rust + WASM" />
-  <img src="https://img.shields.io/badge/Shell-Tauri%202-176B53?logo=tauri&logoColor=white" alt="Tauri 2" />
-  <img src="https://img.shields.io/badge/Storage-SQLite3-2474D6?logo=sqlite&logoColor=white" alt="SQLite3" />
-  <img src="https://img.shields.io/badge/Platforms-Windows%20%7C%20Linux%20%7C%20macOS%20%7C%20Android%20%7C%20Web-37846B" alt="Platforms" />
+  <a href="https://github.com/ChipCreates/SeaGlass/actions/workflows/ci.yml"><img src="https://github.com/ChipCreates/SeaGlass/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="https://chipcreates.github.io/SeaGlass/"><img src="https://img.shields.io/badge/Play_Online-Web%20%2F%20PWA-00513D?logo=googlechrome&logoColor=white" alt="Play Online" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-D99B26" alt="MIT License" /></a>
+  <img src="https://img.shields.io/badge/Rust-WASM-176B53?logo=rust&logoColor=white" alt="Rust + WASM" />
+  <img src="https://img.shields.io/badge/Tauri_2-SQLite3-2474D6?logo=tauri&logoColor=white" alt="Tauri 2 + SQLite3" />
 </p>
 
 **A sunlit coastal match-3 puzzle adventure built with tumbled frosted sea glass, illustrated harbor worlds, and zero ads.**
