@@ -101,7 +101,9 @@ export default function App() {
 
   const handleStateChange = useCallback((next: GemSnapshot) => {
     setSnap(next);
-    setActiveLevelIndex(next.levelIndex);
+    if (!next.isDaily && !dailyRef.current) {
+      setActiveLevelIndex(next.levelIndex);
+    }
     if (next.score - prevScoreRef.current >= 180) {
       setCrewBurst((n) => n + 1);
       setCheerIndex((i) => i + 1);
@@ -346,9 +348,9 @@ export default function App() {
   const unusedMoves = Math.max(0, snap.movesRemaining);
   const starsEarned = meta.unlimitedMoves
     ? 3
-    : unusedMoves >= 8
+    : unusedMoves >= 10
       ? 3
-      : unusedMoves >= 3
+      : unusedMoves >= 5
         ? 2
         : 1;
   const coinsEarned = 120 + unusedMoves * 20;

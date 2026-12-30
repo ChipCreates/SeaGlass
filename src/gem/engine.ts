@@ -824,11 +824,19 @@ export class GemEngine {
     return { valid: true, waves, shuffled, won: this.isWon() };
   }
 
+  private isSubmerged(r: number): boolean {
+    return this.tideHeight > 0 && r >= this.level.rows - this.tideHeight;
+  }
+
   attemptSwap(from: CellCoord, to: CellCoord): GemMoveResult {
     if (!this.inBounds(from.row, from.col) || !this.inBounds(to.row, to.col)) {
       return { valid: false, waves: [], shuffled: false, won: false };
     }
     if (Math.abs(from.row - to.row) + Math.abs(from.col - to.col) !== 1) {
+      return { valid: false, waves: [], shuffled: false, won: false };
+    }
+    // Submerged tiles under the Rising Tide cannot be directly swapped (match above them to recede!)
+    if (this.isSubmerged(from.row) || this.isSubmerged(to.row)) {
       return { valid: false, waves: [], shuffled: false, won: false };
     }
 
@@ -1304,7 +1312,7 @@ export class GemEngine {
         this.tideCounter += 1;
         if (this.tideCounter >= this.level.tideEvery) {
           this.tideCounter = 0;
-          this.tideHeight = Math.min(this.level.rows - 2, this.tideHeight + 1);
+          this.tideHeight = Math.min(4, this.level.rows - 2, this.tideHeight + 1);
         }
       }
     }
@@ -1568,6 +1576,7 @@ export class GemEngine {
     const moves: GemSwap[] = [];
     const test = (r1: number, c1: number, r2: number, c2: number) => {
       if (!this.inBounds(r1, c1) || !this.inBounds(r2, c2)) return;
+      if (this.isSubmerged(r1) || this.isSubmerged(r2)) return;
       const a = this.grid[r1][c1];
       const b = this.grid[r2][c2];
       if (a.crateHp > 0 || b.crateHp > 0 || !a.piece || !b.piece) return;
