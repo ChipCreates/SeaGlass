@@ -34,10 +34,13 @@ Whether you're taking five quiet minutes on your phone or settling in on a wides
 
 - **15 Unique Frosted Sea-Glass Pieces** — Three complete 5-color chapter sets (*Core Tidepool*, *Reef & Shore*, and *Deep Cove & Treasure*), each with distinct silhouettes for effortless colorblind readability and `1x` / `2x` / `3x` transparent sprite sheets.
 - **3 Illustrated Coastal Chapters (12 Handcrafted Levels)** — Journey from sunlit **Tidepool Cove** to **Lighthouse Lagoon** and twilight **Lantern Dusk Cove**, each with bespoke portrait *and* widescreen landscape maps and road-matched level trails.
-- **Tactile Audio & Feel** — Procedural pentatonic Web Audio chimes that climb in pitch with every cascade, paired with crisp squash-and-stretch animations and subtle screen shake.
-- **Responsive by Design** — Full 3-column widescreen stage on desktop/landscape with live score, objectives, boosters, and quick tools right at your fingertips—and a clean portrait layout locked comfortably for phones.
-- **Cross-Platform & Offline-First** — Pure **Rust** match-3 engine compiling natively via **Tauri 2** (Windows, Linux, macOS Universal, Android) and to **WebAssembly** for Web/PWA, backed by **SQLite3** persistence.
-- **Cozy-Friendly Controls** — Unlimited undo stack during a run, smart hint finder, keyboard shortcuts, and an optional **Unlimited Moves** relaxed mode in Settings.
+- **Daily Tide (Seeded Worldwide Board)** — One deterministic puzzle every day—the exact same board for every player with zero server needed. Tracks **total tides played** (no punishing consecutive streaks) and includes a one-click **Copy Result** card to share with friends.
+- **Rising Tide Mechanic** — In **Lighthouse Lagoon** and every **Daily Tide**, a luminous animated waterline creeps up the board every few moves—match at or below the foam crest to push the sea back down!
+- **Tactile Audio & Feel** — Procedural pentatonic Web Audio chimes that climb in pitch with every cascade, brief **combo hitstop** on big blasts and `3×+` chains, crisp squash-and-stretch animations, and `prefers-reduced-motion` support.
+- **True Free Play** — No hearts, no energy timers, no pay-to-continue pressure, and free retries anytime.
+- **Responsive by Design** — Full 3-column widescreen stage on desktop/landscape with live score, objectives, tide countdown, boosters, and quick tools right at your fingertips—and a clean portrait layout locked comfortably for phones.
+- **Cross-Platform & Offline-First** — Native **Tauri 2** desktop & mobile shells (Windows, Linux, macOS Universal, Android) alongside an installable **Web/PWA** with network-first updates and **Rust + WASM + SQLite3** architecture under the hood.
+- **Deterministic Undo & Cozy Controls** — Undo stack restores the exact board *and* RNG seed (no luck rerolls), paired with smart hints, keyboard shortcuts, and an optional **Unlimited Moves** relaxed mode in Settings.
 
 ---
 
@@ -61,9 +64,10 @@ Swap **any two adjacent special pieces** together to trigger big harbor combos:
 - **Bomb + Wave** — Sweeps 3 full rows and 3 full columns in a mega cross
 - **Whirl + Whirl** — Clears the entire board in one grand tidal wave
 
-### Board Objectives & Boosters
-- **Frosted Sea Glass Plates:** Match gems directly over the milky iridescent tiles to polish them clean.
-- **Wooden Crates (1–2 HP):** Match beside crates or hit them with power-ups to splinter them open.
+### Board Objectives, Tide & Boosters
+- **Frosted Sea Glass Plates:** Match gems directly over the bright, iridescent frosted tiles to polish them clean.
+- **Wooden Crates (1–2 HP):** Match beside crates or hit them with power-ups to splinter them open (sturdy 2-HP crates wear an iron band and gold `2` badge).
+- **Rising Tide:** On **Lighthouse Lagoon** and **Daily Tide** boards, clear a match at or below the animated waterline to push the incoming sea back down a row.
 - **Rescue Keepsakes:** Guide **Harbor Lanterns** and **Sunken Treasure Chests** down to the emerald exit dock at the bottom of the board.
 - **Ocean Boosters:** Tap **Driftwood Oar** (single tile), **Wave Dart** (row sweep), **Pearl Bomb** (3×3 burst), or **Tide Whirl** (fresh shuffle) to fire without spending a move.
 
@@ -77,11 +81,12 @@ Swap **any two adjacent special pieces** together to trigger big harbor combos:
 
 ---
 
-## Chapters
+## Chapters & Daily Tide
 
 1. **Ch. 1 · Tidepool Cove** *(Levels 1–4)* — Sunlit tidepools, driftwood piers, and the *Core Tidepool* sea-glass set.
-2. **Ch. 2 · Lighthouse Lagoon** *(Levels 5–8)* — Fishing docks, timber bridges, and the *Reef & Shore* set (Seahorse, Conch, Turtle, Urchin, Manta Ray).
+2. **Ch. 2 · Lighthouse Lagoon** *(Levels 5–8)* — Fishing docks, timber bridges, the **Rising Tide** mechanic, and the *Reef & Shore* set (Seahorse, Conch, Turtle, Urchin, Manta Ray).
 3. **Ch. 3 · Lantern Dusk Cove** *(Levels 9–12)* — Moored brigantine, glowing sea caves, and the *Deep Cove & Treasure* set (Cowrie, Anchor, Sea Leaf, Nautilus, Opal Crescent).
+4. **Daily Tide** — Tap the **Daily #** button on the map for today's shared seeded board (same for everyone, zero streaks lost if you miss a day) and paste your result card to friends!
 
 ---
 
