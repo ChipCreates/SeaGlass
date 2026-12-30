@@ -1,0 +1,364 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sea Glass — Crew Character Gallery</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#D99B26',
+        'seafoam': '#37846B',
+        'frost-glass': '#8CE0E8',
+        'board-frame': '#8B5E34',
+        'board-frame-light': '#C4925A',
+        'board-dark': '#1A2E35',
+        'board-cell': '#233C45',
+        'gem-ruby': '#D9383A',
+        'gem-amber': '#E5A01D',
+        'gem-amethyst': '#8B4FD9',
+        'gem-sapphire': '#2474D6',
+        'gem-emerald': '#22A05B',
+        'light-primary': '#00513D',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#176B53',
+        'light-on-primary-container': '#9BE9CA',
+        'light-secondary': '#7F5700',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FDBA45',
+        'light-on-secondary-container': '#6F4B00',
+        'light-tertiary': '#73342C',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#904B42',
+        'light-on-tertiary-container': '#FFCEC7',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F7FAF6',
+        'light-on-background': '#181C1A',
+        'light-surface': '#F7FAF6',
+        'light-surface-dim': '#D7DBD7',
+        'light-surface-bright': '#F7FAF6',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F4F0',
+        'light-surface-container': '#EBEFEB',
+        'light-surface-container-high': '#E6E9E5',
+        'light-surface-container-highest': '#E0E3E0',
+        'light-on-surface': '#181C1A',
+        'light-surface-variant': '#DAE5DE',
+        'light-on-surface-variant': '#3F4944',
+        'light-outline': '#6F7974',
+        'light-outline-variant': '#BEC9C2',
+        'light-inverse-surface': '#2D312F',
+        'light-inverse-on-surface': '#EEF2EE',
+        'light-inverse-primary': '#89D6B8',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#89D6B8',
+        'dark-on-primary': '#003829',
+        'dark-primary-container': '#176B53',
+        'dark-on-primary-container': '#9BE9CA',
+        'dark-secondary': '#FDBA45',
+        'dark-on-secondary': '#432C00',
+        'dark-secondary-container': '#C08508',
+        'dark-on-secondary-container': '#342100',
+        'dark-tertiary': '#FFB4A9',
+        'dark-on-tertiary': '#561E18',
+        'dark-tertiary-container': '#904B42',
+        'dark-on-tertiary-container': '#FFCEC7',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#101412',
+        'dark-on-background': '#E0E3E0',
+        'dark-surface': '#101412',
+        'dark-surface-dim': '#101412',
+        'dark-surface-bright': '#363A38',
+        'dark-surface-container-lowest': '#0B0F0D',
+        'dark-surface-container-low': '#181C1A',
+        'dark-surface-container': '#1C201E',
+        'dark-surface-container-high': '#272B29',
+        'dark-surface-container-highest': '#323633',
+        'dark-on-surface': '#E0E3E0',
+        'dark-surface-variant': '#3F4944',
+        'dark-on-surface-variant': '#BEC9C2',
+        'dark-outline': '#89938D',
+        'dark-outline-variant': '#3F4944',
+        'dark-inverse-surface': '#E0E3E0',
+        'dark-inverse-on-surface': '#2D312F',
+        'dark-inverse-primary': '#176B53',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '12px',
+      },
+      fontFamily: {
+        'display': ['"Outfit"', 'sans-serif'],
+        'headline': ['"Outfit"', 'sans-serif'],
+        'title': ['"Outfit"', 'sans-serif'],
+        'body': ['"DM Sans"', 'sans-serif'],
+        'label': ['"DM Sans"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['30px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '700' }],
+        'mono-lg': ['22px', { lineHeight: '26px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'mono-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+  <div class="relative min-h-[884px] w-full max-w-md mx-auto flex flex-col justify-between overflow-hidden bg-light-surface" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Illustrated Cove Map Backdrop -->
+    <div class="absolute inset-0 z-0 pointer-events-none">
+      <img src="images/image_1.png" alt="Sunlit coastal cove and island archipelago" class="w-full h-full object-cover opacity-90">
+      <div class="absolute inset-0 bg-gradient-to-b from-light-surface/85 via-light-surface/65 to-light-surface/95"></div>
+    </div>
+
+    <!-- Top Resource Bar (Shell Parity with Home Hub) -->
+    <header class="relative z-10 px-page-margin pt-gutter-lg pb-gutter-sm flex flex-col gap-gutter-sm">
+      <div class="flex items-center justify-between gap-gutter-sm">
+        <!-- Captain Avatar + Lives Pill -->
+        <div class="flex items-center gap-gutter-xs">
+          <div class="w-10 h-10 rounded-full border-2 border-light-surface-container-lowest shadow-sm overflow-hidden bg-light-primary-container shrink-0">
+            <img src="images/image_2.png" alt="Captain Barnaby" class="w-full h-full object-cover">
+          </div>
+          <div class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-lowest/95 border-2 border-light-outline-variant shadow-sm">
+            <span class="material-symbols-outlined text-gem-ruby text-title-md" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">favorite</span>
+            <span class="font-mono text-mono-md text-light-on-surface tabular-nums" data-design-text-token="mono-md">5</span>
+            <span class="font-label text-label-sm text-light-primary" data-design-text-token="label-sm">MAX</span>
+          </div>
+        </div>
+
+        <!-- Coins, Stars, Settings -->
+        <div class="flex items-center gap-gutter-xs">
+          <div class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-lowest/95 border-2 border-light-outline-variant shadow-sm">
+            <span class="material-symbols-outlined text-accent text-title-md" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">monetization_on</span>
+            <span class="font-mono text-mono-md text-light-on-surface tabular-nums" data-design-text-token="mono-md">2,480</span>
+          </div>
+          <div class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-lowest/95 border-2 border-light-outline-variant shadow-sm">
+            <span class="material-symbols-outlined text-accent text-title-md" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+            <span class="font-mono text-mono-md text-light-on-surface tabular-nums" data-design-text-token="mono-md">42</span>
+          </div>
+          <!-- COMPONENT: button-icon -->
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Settings" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container-lowest text-light-on-surface border-2 border-light-outline-variant shadow-sm hover:bg-light-surface-container-low active:translate-y-0.5 transition-transform duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">settings</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Crew Gallery Header Card -->
+      <!-- COMPONENT: card-elevated -->
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="rounded-md bg-light-surface-container-lowest/95 border-2 border-light-outline-variant px-gutter-md py-gutter-sm shadow-sm flex items-center justify-between gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs min-w-0">
+          <div class="flex items-center gap-gutter-xs">
+            <h1 class="font-headline text-title-md text-light-on-surface truncate" data-design-text-token="title-md">Tidepool Crew</h1>
+            <!-- COMPONENT: badge-status -->
+            <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center justify-center px-gutter-sm py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container shrink-0">
+              <span class="font-label text-label-sm tabular-nums" data-design-text-token="label-sm">3/3</span>
+            </span>
+          </div>
+          <p class="font-body text-body-sm text-light-on-surface-variant text-balance" data-design-text-token="body-sm">Choose a coastal companion to guide your next match-3 run.</p>
+        </div>
+        <span id="active-guide-pill" class="px-gutter-sm py-gutter-xs rounded-full bg-light-primary/10 text-light-primary border border-light-primary/20 font-label text-label-sm shrink-0" data-design-text-token="label-sm">Barnaby</span>
+      </article>
+    </header>
+
+    <!-- Crew Character Roster -->
+    <main class="relative z-10 flex-1 px-page-margin py-gutter-xs flex flex-col gap-gutter-md">
+      <!-- Character 1: Captain Barnaby (Active Guide) -->
+      <article class="crew-card rounded-md bg-light-surface-container-lowest/95 border-2 border-light-primary p-gutter-md shadow-sm flex flex-col gap-gutter-sm" data-crew-name="Barnaby">
+        <div class="flex items-start justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-md min-w-0">
+            <img src="images/image_2.png" alt="Captain Barnaby" class="w-16 h-16 rounded-md object-cover border-2 border-light-outline-variant shrink-0">
+            <div class="flex flex-col gap-gutter-xs min-w-0">
+              <h2 class="font-title text-title-md text-light-on-surface truncate" data-design-text-token="title-md">Captain Barnaby</h2>
+              <div class="flex items-center gap-gutter-xs">
+                <span class="px-gutter-sm py-gutter-xs rounded-full bg-light-surface-variant text-light-on-surface-variant font-label text-label-sm shrink-0" data-design-text-token="label-sm">Harbor Master</span>
+              </div>
+              <div class="flex items-center gap-gutter-sm">
+                <span class="font-label text-label-sm text-light-primary tabular-nums" data-design-text-token="label-sm">Bond Lv. 4</span>
+                <div class="w-20 h-2 rounded-full bg-light-surface-container-highest overflow-hidden">
+                  <div class="w-4/5 h-full rounded-full bg-light-primary"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <button type="button" class="crew-select-btn px-gutter-md py-gutter-xs rounded-full bg-light-primary text-light-on-primary font-label text-label-sm shrink-0 transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-sm">Active Guide</span>
+          </button>
+        </div>
+        <p class="font-body text-body-sm text-light-on-surface-variant text-balance" data-design-text-token="body-sm">Tip: Anchor Bombs clear a full 3×3 driftwood cluster in one blast.</p>
+      </article>
+
+      <!-- Character 2: Pip the Sea Otter -->
+      <article class="crew-card rounded-md bg-light-surface-container-lowest/95 border-2 border-light-outline-variant p-gutter-md shadow-sm flex flex-col gap-gutter-sm" data-crew-name="Pip">
+        <div class="flex items-start justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-md min-w-0">
+            <img src="images/image_3.png" alt="Pip the Sea Otter" class="w-16 h-16 rounded-md object-cover border-2 border-light-outline-variant shrink-0">
+            <div class="flex flex-col gap-gutter-xs min-w-0">
+              <div class="flex items-center gap-gutter-xs flex-wrap">
+                <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Pip</h2>
+                <span class="px-gutter-sm py-gutter-xs rounded-full bg-light-surface-variant text-light-on-surface-variant font-label text-label-sm" data-design-text-token="label-sm">Otter Scout</span>
+              </div>
+              <div class="flex items-center gap-gutter-sm">
+                <span class="font-label text-label-sm text-light-primary tabular-nums" data-design-text-token="label-sm">Bond Lv. 3</span>
+                <div class="w-24 h-2 rounded-full bg-light-surface-container-highest overflow-hidden">
+                  <div class="w-3/5 h-full rounded-full bg-light-primary"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <button type="button" class="crew-select-btn px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low text-light-on-surface border border-light-outline-variant font-label text-label-sm shrink-0 hover:bg-light-surface-container transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-sm">Set Guide</span>
+          </button>
+        </div>
+        <p class="font-body text-body-sm text-light-on-surface-variant text-balance" data-design-text-token="body-sm">Tip: Matching beside frosted sea glass thaws two ice tiles at once.</p>
+      </article>
+
+      <!-- Character 3: Marina the Tide Spirit -->
+      <article class="crew-card rounded-md bg-light-surface-container-lowest/95 border-2 border-light-outline-variant p-gutter-md shadow-sm flex flex-col gap-gutter-sm" data-crew-name="Marina">
+        <div class="flex items-start justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-md min-w-0">
+            <img src="images/image_4.png" alt="Marina the Tide Spirit" class="w-16 h-16 rounded-md object-cover border-2 border-light-outline-variant shrink-0">
+            <div class="flex flex-col gap-gutter-xs min-w-0">
+              <div class="flex items-center gap-gutter-xs flex-wrap">
+                <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Marina</h2>
+                <span class="px-gutter-sm py-gutter-xs rounded-full bg-light-surface-variant text-light-on-surface-variant font-label text-label-sm" data-design-text-token="label-sm">Tide Spirit</span>
+              </div>
+              <div class="flex items-center gap-gutter-sm">
+                <span class="font-label text-label-sm text-light-primary tabular-nums" data-design-text-token="label-sm">Bond Lv. 2</span>
+                <div class="w-24 h-2 rounded-full bg-light-surface-container-highest overflow-hidden">
+                  <div class="w-2/5 h-full rounded-full bg-light-primary"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <button type="button" class="crew-select-btn px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low text-light-on-surface border border-light-outline-variant font-label text-label-sm shrink-0 hover:bg-light-surface-container transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-sm">Set Guide</span>
+          </button>
+        </div>
+        <p class="font-body text-body-sm text-light-on-surface-variant text-balance" data-design-text-token="body-sm">Tip: Tide Whirls pair seashells with your rarest sea glass pieces.</p>
+      </article>
+    </main>
+
+    <!-- Hub Bottom Navigation (Shell Parity with Home Hub — Crew Active) -->
+    <footer class="relative z-10 px-page-margin pb-gutter-lg pt-gutter-sm">
+      <!-- COMPONENT: tabs-with-icon -->
+      <nav data-component-id="tabs-with-icon" data-component-type="tabs" data-component-variant="with-icon" aria-label="Main navigation" class="w-full">
+        <div role="tablist" aria-label="Hub navigation" class="grid grid-cols-4 gap-gutter-xs p-gutter-xs rounded-lg bg-light-surface-container-lowest border-2 border-light-outline-variant shadow-sm">
+          <a href="../home-hub/HomeHub.html" role="tab" id="nav-map" aria-selected="false" tabindex="-1" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs px-gutter-sm rounded-md text-light-on-surface-variant hover:bg-light-surface-container transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">map</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Map</span>
+          </a>
+          <a href="../cove-restoration/CoveRestoration.html" role="tab" id="nav-cove" aria-selected="false" tabindex="-1" class="relative flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs px-gutter-sm rounded-md text-light-on-surface-variant hover:bg-light-surface-container transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">sailing</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Cove</span>
+            <!-- COMPONENT: badge-dot -->
+            <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="New cove task available" class="absolute top-1.5 right-4 w-2.5 h-2.5 rounded-full bg-light-error ring-2 ring-light-surface-container-lowest"></span>
+          </a>
+          <a href="../power-up-shop/PowerUpShop.html" role="tab" id="nav-shop" aria-selected="false" tabindex="-1" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs px-gutter-sm rounded-md text-light-on-surface-variant hover:bg-light-surface-container transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">storefront</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Shop</span>
+          </a>
+          <button type="button" role="tab" id="nav-crew" aria-selected="true" tabindex="0" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs px-gutter-sm rounded-md bg-light-primary text-light-on-primary transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">groups</span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Crew</span>
+          </button>
+        </div>
+      </nav>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var activePill = document.getElementById('active-guide-pill');
+      var cards = document.querySelectorAll('.crew-card');
+
+      cards.forEach(function (card) {
+        var btn = card.querySelector('.crew-select-btn');
+        if (!btn) return;
+        btn.addEventListener('click', function () {
+          var name = card.getAttribute('data-crew-name') || 'Barnaby';
+          if (activePill) activePill.textContent = name;
+
+          cards.forEach(function (other) {
+            var otherBtn = other.querySelector('.crew-select-btn');
+            if (other === card) {
+              other.classList.remove('border-light-outline-variant');
+              other.classList.add('border-light-primary');
+              if (otherBtn) {
+                otherBtn.className = 'crew-select-btn px-gutter-md py-gutter-xs rounded-full bg-light-primary text-light-on-primary font-label text-label-sm shrink-0 transition-colors duration-state-change ease-state-change';
+                otherBtn.innerHTML = '<span data-design-text-token="label-sm">Active Guide</span>';
+              }
+            } else {
+              other.classList.remove('border-light-primary');
+              other.classList.add('border-light-outline-variant');
+              if (otherBtn) {
+                otherBtn.className = 'crew-select-btn px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low text-light-on-surface border border-light-outline-variant font-label text-label-sm shrink-0 hover:bg-light-surface-container transition-colors duration-state-change ease-state-change';
+                otherBtn.innerHTML = '<span data-design-text-token="label-sm">Set Guide</span>';
+              }
+            }
+          });
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

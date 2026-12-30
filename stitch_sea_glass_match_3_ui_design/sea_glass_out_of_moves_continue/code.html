@@ -1,0 +1,297 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sea Glass — Out of Moves &amp; Continue</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#D99B26',
+        'seafoam': '#37846B',
+        'frost-glass': '#8CE0E8',
+        'board-frame': '#8B5E34',
+        'board-frame-light': '#C4925A',
+        'board-dark': '#1A2E35',
+        'board-cell': '#233C45',
+        'gem-ruby': '#D9383A',
+        'gem-amber': '#E5A01D',
+        'gem-amethyst': '#8B4FD9',
+        'gem-sapphire': '#2474D6',
+        'gem-emerald': '#22A05B',
+        'light-primary': '#00513D',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#176B53',
+        'light-on-primary-container': '#9BE9CA',
+        'light-secondary': '#7F5700',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FDBA45',
+        'light-on-secondary-container': '#6F4B00',
+        'light-tertiary': '#73342C',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#904B42',
+        'light-on-tertiary-container': '#FFCEC7',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F7FAF6',
+        'light-on-background': '#181C1A',
+        'light-surface': '#F7FAF6',
+        'light-surface-dim': '#D7DBD7',
+        'light-surface-bright': '#F7FAF6',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F4F0',
+        'light-surface-container': '#EBEFEB',
+        'light-surface-container-high': '#E6E9E5',
+        'light-surface-container-highest': '#E0E3E0',
+        'light-on-surface': '#181C1A',
+        'light-surface-variant': '#DAE5DE',
+        'light-on-surface-variant': '#3F4944',
+        'light-outline': '#6F7974',
+        'light-outline-variant': '#BEC9C2',
+        'light-inverse-surface': '#2D312F',
+        'light-inverse-on-surface': '#EEF2EE',
+        'light-inverse-primary': '#89D6B8',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#89D6B8',
+        'dark-on-primary': '#003829',
+        'dark-primary-container': '#176B53',
+        'dark-on-primary-container': '#9BE9CA',
+        'dark-secondary': '#FDBA45',
+        'dark-on-secondary': '#432C00',
+        'dark-secondary-container': '#C08508',
+        'dark-on-secondary-container': '#342100',
+        'dark-tertiary': '#FFB4A9',
+        'dark-on-tertiary': '#561E18',
+        'dark-tertiary-container': '#904B42',
+        'dark-on-tertiary-container': '#FFCEC7',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#101412',
+        'dark-on-background': '#E0E3E0',
+        'dark-surface': '#101412',
+        'dark-surface-dim': '#101412',
+        'dark-surface-bright': '#363A38',
+        'dark-surface-container-lowest': '#0B0F0D',
+        'dark-surface-container-low': '#181C1A',
+        'dark-surface-container': '#1C201E',
+        'dark-surface-container-high': '#272B29',
+        'dark-surface-container-highest': '#323633',
+        'dark-on-surface': '#E0E3E0',
+        'dark-surface-variant': '#3F4944',
+        'dark-on-surface-variant': '#BEC9C2',
+        'dark-outline': '#89938D',
+        'dark-outline-variant': '#3F4944',
+        'dark-inverse-surface': '#E0E3E0',
+        'dark-inverse-on-surface': '#2D312F',
+        'dark-inverse-primary': '#176B53',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '12px',
+      },
+      fontFamily: {
+        'display': ['"Outfit"', 'sans-serif'],
+        'headline': ['"Outfit"', 'sans-serif'],
+        'title': ['"Outfit"', 'sans-serif'],
+        'body': ['"DM Sans"', 'sans-serif'],
+        'label': ['"DM Sans"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['30px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '700' }],
+        'mono-lg': ['22px', { lineHeight: '26px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'mono-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+  <div class="relative min-h-[884px] w-full max-w-md mx-auto flex flex-col justify-between overflow-hidden bg-board-dark" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Dimmed Gameplay Board Backdrop -->
+    <div class="absolute inset-0 z-0 pointer-events-none">
+      <img src="images/image_1.png" alt="Coastal cove backdrop" class="w-full h-full object-cover opacity-20">
+      <div class="absolute inset-0 bg-board-dark/80"></div>
+    </div>
+
+    <!-- Top HUD Context -->
+    <header class="relative z-10 px-page-margin pt-gutter-md flex items-center justify-between gap-gutter-sm">
+      <div class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-lowest border-2 border-light-outline-variant">
+        <span class="material-symbols-outlined text-accent text-title-md" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">monetization_on</span>
+        <span id="hud-coins" class="font-mono text-mono-md text-light-on-surface tabular-nums" data-design-text-token="mono-md">2,480</span>
+      </div>
+      <div class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest border-2 border-light-outline-variant">
+        <span class="font-title text-title-md text-light-primary" data-design-text-token="title-md">Level 14</span>
+      </div>
+      <div class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-lowest border-2 border-light-outline-variant">
+        <span class="material-symbols-outlined text-gem-ruby text-title-md" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">favorite</span>
+        <span id="hud-lives" class="font-mono text-mono-md text-light-on-surface tabular-nums" data-design-text-token="mono-md">5</span>
+      </div>
+    </header>
+
+    <!-- Centered Out of Moves & Continue Overlay Modal -->
+    <main class="relative z-10 flex-1 px-page-margin py-gutter-md flex flex-col justify-center">
+      <!-- COMPONENT: card-elevated -->
+      <section data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" aria-label="Out of moves continue prompt" class="rounded-xl bg-light-surface-container-lowest border-2 border-light-outline-variant shadow-lg overflow-hidden flex flex-col">
+        <!-- Twilight Cove Illustrated Banner & Remaining Goals -->
+        <div class="relative overflow-hidden bg-board-dark px-gutter-lg pt-gutter-lg pb-gutter-md flex flex-col items-center gap-gutter-sm text-center">
+          <img src="images/image_2.png" alt="Twilight coastal cove with glowing lantern and sea glass" class="absolute inset-0 w-full h-full object-cover">
+          <div class="absolute inset-0 bg-gradient-to-b from-board-dark/55 via-board-dark/45 to-board-dark/75"></div>
+
+          <!-- COMPONENT: badge-status -->
+          <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="relative z-10 inline-flex items-center justify-center px-gutter-md py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container border border-light-on-background/20 shadow-sm">
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Out of Moves</span>
+          </span>
+
+          <h1 class="relative z-10 font-display text-display-lg-mobile text-light-on-primary drop-shadow-sm" data-design-text-token="display-lg-mobile">So Close!</h1>
+
+          <!-- Remaining Objectives Pills (2D Comic SVG Icons) -->
+          <div class="relative z-10 flex items-center justify-center gap-gutter-sm pt-gutter-xs">
+            <div class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-lowest/95 border-2 border-light-outline-variant shadow-sm">
+              <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 14 C7 8, 13 4, 19 6 C21 12, 16 19, 9 19 C5 19, 4 17, 5 14 Z" fill="#8CE0E8" stroke="#181C1A" stroke-width="2.2" stroke-linejoin="round"></path>
+                <path d="M8 12 C9 9, 12 8, 14 8" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" fill="none"></path>
+              </svg>
+              <span class="font-mono text-mono-md text-light-on-surface tabular-nums" data-design-text-token="mono-md">2</span>
+              <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">left</span>
+            </div>
+
+            <div class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-lowest/95 border-2 border-light-outline-variant shadow-sm">
+              <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 2.5 L14.7 8.4 L21 9.1 L16.2 13.5 L17.6 19.8 L12 16.5 L6.4 19.8 L7.8 13.5 L3 9.1 L9.3 8.4 Z" fill="#D9383A" stroke="#181C1A" stroke-width="2.2" stroke-linejoin="round"></path>
+              </svg>
+              <span class="font-mono text-mono-md text-light-on-surface tabular-nums" data-design-text-token="mono-md">1</span>
+              <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">left</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Overlay Body -->
+        <div class="p-gutter-lg flex flex-col gap-gutter-md">
+          <!-- Captain Barnaby Encouragement Strip -->
+          <div class="rounded-md bg-light-surface-container-low border-2 border-light-outline-variant p-gutter-sm flex items-center gap-gutter-sm">
+            <img src="images/image_3.png" alt="Captain Barnaby" class="w-12 h-12 rounded-full object-cover border-2 border-light-outline-variant shrink-0">
+            <p class="font-body text-body-sm text-light-on-surface text-balance" data-design-text-token="body-sm">Barnaby says: “Only 3 pieces left! Grab 5 extra moves to clear the tide.”</p>
+          </div>
+
+          <!-- Continue Bundle Highlight -->
+          <div class="rounded-md bg-light-surface-container-low border-2 border-light-outline-variant p-gutter-md flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-sm min-w-0">
+              <div class="w-11 h-11 rounded-md bg-light-primary/10 border border-light-primary/20 flex items-center justify-center shrink-0">
+                <span class="font-mono text-mono-lg text-light-primary tabular-nums" data-design-text-token="mono-lg">+5</span>
+              </div>
+              <div class="flex flex-col min-w-0">
+                <span class="font-title text-title-md text-light-on-surface truncate" data-design-text-token="title-md">5 Extra Moves</span>
+                <span class="font-body text-body-sm text-light-on-surface-variant truncate" data-design-text-token="body-sm">Includes 1 free Anchor Bomb</span>
+              </div>
+            </div>
+            <div class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant shrink-0">
+              <span class="material-symbols-outlined text-accent text-title-md" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">monetization_on</span>
+              <span class="font-mono text-mono-md text-light-on-surface tabular-nums" data-design-text-token="mono-md">900</span>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="flex flex-col gap-gutter-sm pt-gutter-xs">
+            <button id="play-on-btn" type="button" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-full bg-light-primary text-light-on-primary border-2 border-light-primary-container shadow-md hover:bg-light-primary-container active:translate-y-0.5 transition-transform duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">play_arrow</span>
+              <span class="font-headline text-title-md" data-design-text-token="title-md">Play On · 900</span>
+            </button>
+
+            <div class="grid grid-cols-2 gap-gutter-sm">
+              <a href="../gameplay-board/GameplayBoard.html" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-light-surface-container-low text-light-on-surface border-2 border-light-outline-variant font-label text-label-sm hover:bg-light-surface-container transition-colors duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-title-md text-gem-ruby" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">refresh</span>
+                <span data-design-text-token="label-sm">Retry (-1)</span>
+              </a>
+              <a href="../home-hub/HomeHub.html" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-light-surface-container-low text-light-on-surface border-2 border-light-outline-variant font-label text-label-sm hover:bg-light-surface-container transition-colors duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">map</span>
+                <span data-design-text-token="label-sm">Give Up</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Helper Caption -->
+    <footer class="relative z-10 px-page-margin pb-gutter-lg pt-gutter-xs text-center">
+      <span class="font-label text-label-sm text-light-on-primary/80" data-design-text-token="label-sm">Keep your win streak alive</span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var continued = false;
+      var playOnBtn = document.getElementById('play-on-btn');
+      var coinsEl = document.getElementById('hud-coins');
+
+      if (playOnBtn) {
+        playOnBtn.addEventListener('click', function () {
+          if (continued) return;
+          continued = true;
+          if (coinsEl) coinsEl.textContent = '1,580';
+          playOnBtn.className = 'w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-full bg-light-surface-variant text-light-on-surface-variant border-2 border-light-outline-variant';
+          playOnBtn.innerHTML = '<span class="material-symbols-outlined text-title-md text-gem-emerald" aria-hidden="true" style="font-variation-settings: \'FILL\' 1;">check_circle</span><span class="font-headline text-title-md" data-design-text-token="title-md">+5 Moves Added!</span>';
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>
