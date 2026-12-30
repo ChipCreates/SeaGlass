@@ -5,6 +5,7 @@ members = [
   "crates/seaglass-db",
   "crates/seaglass-wasm",
 ]
+exclude = ["src-tauri"]
 
 [workspace.package]
 version = "0.1.0"

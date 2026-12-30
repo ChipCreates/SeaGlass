@@ -413,7 +413,7 @@ export default function App() {
       )}
 
       {screen === 'play' && (
-        <div className="relative flex h-full w-full flex-col overflow-hidden bg-[#F7FAF6] lg:flex-row lg:items-stretch lg:justify-center lg:gap-5 lg:px-6 lg:py-4">
+        <div className="relative flex h-full w-full flex-col overflow-hidden bg-[#F7FAF6] lg:flex-row lg:items-stretch lg:justify-between lg:gap-3 lg:px-3 lg:py-3 xl:gap-5 xl:px-5 xl:py-4">
           <BackdropLayers
             location={activeLocation.id}
             alt={`${activeLocation.name} backdrop`}
@@ -529,45 +529,45 @@ export default function App() {
           </header>
 
           {/* DESKTOP / LANDSCAPE LEFT SIDEBAR */}
-          <aside className="relative z-10 hidden w-[264px] shrink-0 flex-col justify-between gap-3 py-1 lg:flex">
-            <div className="flex flex-col gap-3">
+          <aside className="relative z-10 hidden w-[clamp(196px,22vw,264px)] min-w-0 shrink-0 flex-col justify-between gap-2.5 overflow-y-auto py-0.5 no-scrollbar lg:flex">
+            <div className="flex flex-col gap-2.5">
               {/* Nav + Level Badge */}
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center justify-between gap-1.5">
                 <button
                   type="button"
                   onClick={() => {
                     setArmedBooster(null);
                     setScreen('map');
                   }}
-                  className="stitch-btn-surface inline-flex items-center gap-1.5 rounded-full border-2 border-[#BEC9C2] bg-white/95 px-3.5 py-2 font-body text-[13px] font-bold text-[#181C1A] transition-colors hover:bg-[#F1F4F0]"
+                  className="stitch-btn-surface inline-flex items-center gap-1 rounded-full border-2 border-[#BEC9C2] bg-white/95 px-3 py-1.5 font-body text-[12px] font-bold text-[#181C1A] transition-colors hover:bg-[#F1F4F0]"
                 >
-                  <ArrowLeft className="h-4 w-4" strokeWidth={2.5} aria-hidden="true" />
+                  <ArrowLeft className="h-3.5 w-3.5" strokeWidth={2.5} aria-hidden="true" />
                   <span>Map</span>
                 </button>
-                <span className="inline-flex items-center rounded-full border border-[#BEC9C2] bg-[#FDBA45] px-2.5 py-1 font-body text-[11px] leading-none font-bold text-[#6F4B00] shadow-xs">
+                <span className="truncate rounded-full border border-[#BEC9C2] bg-[#FDBA45] px-2 py-1 font-body text-[10.5px] leading-none font-bold text-[#6F4B00] shadow-xs">
                   Ch. {activeLocation.chapter} · {activeLocation.shortName}
                 </span>
               </div>
 
-              <div className="rounded-[18px] border-2 border-[#BEC9C2] bg-white/95 p-3.5 shadow-md">
-                <div className="font-body text-[11px] font-bold tracking-[0.04em] text-[#00513D] uppercase">
+              <div className="rounded-[16px] border-2 border-[#BEC9C2] bg-white/95 p-3 shadow-md">
+                <div className="font-body text-[10.5px] font-bold tracking-[0.04em] text-[#00513D] uppercase">
                   Level {activeLevel.id}
                 </div>
-                <h1 className="font-display text-[21px] leading-tight font-bold text-[#181C1A]">
+                <h1 className="truncate font-display text-[19px] leading-tight font-bold text-[#181C1A]">
                   {activeLevel.title}
                 </h1>
-                <p className="mt-0.5 font-body text-[12px] leading-snug font-medium text-[#3F4944]">
+                <p className="mt-0.5 font-body text-[11.5px] leading-snug font-medium text-[#3F4944]">
                   {activeLevel.subtitle}
                 </p>
               </div>
 
               {/* Moves Counter */}
-              <div className="flex items-center justify-between rounded-[18px] border-2 border-[#BEC9C2] bg-white/95 px-4 py-3 shadow-md">
-                <span className="font-body text-[12px] font-bold tracking-[0.05em] text-[#3F4944] uppercase">
+              <div className="flex items-center justify-between gap-2 rounded-[16px] border-2 border-[#BEC9C2] bg-white/95 px-3.5 py-2.5 shadow-md">
+                <span className="truncate font-body text-[11px] font-bold tracking-[0.05em] text-[#3F4944] uppercase">
                   Moves Left
                 </span>
                 <span
-                  className={`font-mono text-[32px] leading-none font-bold tabular-nums ${
+                  className={`font-mono text-[28px] leading-none font-bold tabular-nums ${
                     movesLow ? 'text-[#BA1A1A]' : 'text-[#00513D]'
                   }`}
                 >
@@ -576,18 +576,18 @@ export default function App() {
               </div>
 
               {/* Goals Card */}
-              <div className="flex flex-col gap-2 rounded-[18px] border-2 border-[#BEC9C2] bg-white/95 p-3.5 shadow-md">
-                <span className="font-body text-[11px] font-bold tracking-[0.05em] text-[#3F4944] uppercase">
+              <div className="flex flex-col gap-2 rounded-[16px] border-2 border-[#BEC9C2] bg-white/95 p-3 shadow-md">
+                <span className="font-body text-[10.5px] font-bold tracking-[0.05em] text-[#3F4944] uppercase">
                   Objectives
                 </span>
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-2 gap-1.5">
                   {snap.goals.map((g) => {
                     const left = Math.max(0, g.target - g.current);
                     const done = left === 0;
                     return (
                       <div
                         key={g.kind}
-                        className={`flex items-center justify-between rounded-[12px] border px-2.5 py-2 ${
+                        className={`flex min-w-0 items-center justify-between rounded-[12px] border px-2 py-1.5 ${
                           done
                             ? 'border-[#22A05B]/40 bg-[#E8F7EE]'
                             : 'border-[#BEC9C2] bg-[#F7FAF6]'
@@ -596,14 +596,14 @@ export default function App() {
                         <GoalPieceIcon
                           kind={g.kind}
                           theme={activeLevel.theme ?? 'core'}
-                          className="h-8 w-8 shrink-0"
+                          className="h-7 w-7 shrink-0"
                         />
                         {done ? (
-                          <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#22A05B] text-white">
-                            <Check className="h-4 w-4" strokeWidth={3} aria-hidden="true" />
+                          <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#22A05B] text-white">
+                            <Check className="h-3.5 w-3.5" strokeWidth={3} aria-hidden="true" />
                           </span>
                         ) : (
-                          <span className="font-mono text-[19px] leading-none font-bold text-[#181C1A] tabular-nums">
+                          <span className="font-mono text-[17px] leading-none font-bold text-[#181C1A] tabular-nums">
                             {left}
                           </span>
                         )}
@@ -622,20 +622,20 @@ export default function App() {
                 setCheerIndex((i) => i + 1);
                 setCrewBurst((n) => n + 1);
               }}
-              className={`relative flex items-center gap-3 rounded-[18px] border-2 bg-white/95 p-3 text-left shadow-md transition-colors hover:bg-[#FFFDF5] ${
+              className={`relative flex min-w-0 items-center gap-2.5 rounded-[16px] border-2 bg-white/95 p-2.5 text-left shadow-md transition-colors hover:bg-[#FFFDF5] ${
                 crewBurst > 0 ? 'crew-combo-pop border-[#FDBA45]' : 'border-[#BEC9C2]'
               }`}
             >
               <img
                 src={activeCrew.avatar}
                 alt={activeCrew.name}
-                className="h-14 w-14 shrink-0 rounded-[12px] border-2 border-[#BEC9C2] object-cover"
+                className="h-12 w-12 shrink-0 rounded-[10px] border-2 border-[#BEC9C2] object-cover"
               />
               <div className="min-w-0 flex-1">
-                <div className="truncate font-display text-[15px] leading-tight font-bold text-[#181C1A]">
+                <div className="truncate font-display text-[14px] leading-tight font-bold text-[#181C1A]">
                   {activeCrew.name}
                 </div>
-                <div className="font-body text-[12px] font-bold text-[#00513D]">
+                <div className="truncate font-body text-[11.5px] font-bold text-[#00513D]">
                   “{cheerText}”
                 </div>
               </div>
@@ -650,8 +650,8 @@ export default function App() {
             </button>
           </aside>
 
-          {/* CENTER GAME BOARD STAGE (maximized full height on desktop/landscape!) */}
-          <main className="relative z-10 flex min-h-0 flex-1 items-center justify-center px-2 py-0.5 lg:max-w-[680px] lg:py-0">
+          {/* CENTER GAME BOARD STAGE (fluidly fills exact space between sidebars!) */}
+          <main className="relative z-10 flex min-h-0 min-w-0 flex-1 items-center justify-center px-1 py-0.5 lg:py-0">
             <canvas
               ref={canvasRef}
               className="block h-full w-full touch-none select-none"
@@ -666,24 +666,24 @@ export default function App() {
           </main>
 
           {/* DESKTOP / LANDSCAPE RIGHT SIDEBAR (Boosters + Quick Tools) */}
-          <aside className="relative z-10 hidden w-[252px] shrink-0 flex-col justify-between gap-3 py-1 lg:flex">
-            <div className="flex flex-col gap-3">
+          <aside className="relative z-10 hidden w-[clamp(188px,21vw,252px)] min-w-0 shrink-0 flex-col justify-between gap-2.5 overflow-y-auto py-0.5 no-scrollbar lg:flex">
+            <div className="flex flex-col gap-2.5">
               {/* Score Card */}
-              <div className="flex items-center justify-between rounded-[18px] border-2 border-[#BEC9C2] bg-white/95 px-4 py-3 shadow-md">
-                <span className="font-body text-[12px] font-bold tracking-[0.05em] text-[#3F4944] uppercase">
+              <div className="flex items-center justify-between gap-2 rounded-[16px] border-2 border-[#BEC9C2] bg-white/95 px-3.5 py-2.5 shadow-md">
+                <span className="font-body text-[11px] font-bold tracking-[0.05em] text-[#3F4944] uppercase">
                   Score
                 </span>
-                <span className="font-mono text-[22px] leading-none font-bold text-[#181C1A] tabular-nums">
+                <span className="font-mono text-[20px] leading-none font-bold text-[#181C1A] tabular-nums">
                   {snap.score.toLocaleString()}
                 </span>
               </div>
 
               {/* 2x2 Ocean Boosters */}
-              <div className="flex flex-col gap-2 rounded-[18px] border-2 border-[#BEC9C2] bg-white/95 p-3.5 shadow-md">
-                <span className="font-body text-[11px] font-bold tracking-[0.05em] text-[#3F4944] uppercase">
+              <div className="flex flex-col gap-2 rounded-[16px] border-2 border-[#BEC9C2] bg-white/95 p-3 shadow-md">
+                <span className="font-body text-[10.5px] font-bold tracking-[0.05em] text-[#3F4944] uppercase">
                   Ocean Boosters
                 </span>
-                <div className="grid grid-cols-2 gap-2.5">
+                <div className="grid grid-cols-2 gap-2">
                   {SHOP_BOOSTERS.map((item) => {
                     const owned = meta.boosters[item.id];
                     const isArmed = armedBooster === item.id;
@@ -692,7 +692,7 @@ export default function App() {
                         key={`desk-${item.id}`}
                         type="button"
                         onClick={() => handleTapBooster(item.id)}
-                        className={`relative flex flex-col items-center justify-center gap-1 rounded-[14px] border-2 py-2.5 transition-all active:translate-y-px ${
+                        className={`relative flex flex-col items-center justify-center gap-1 rounded-[12px] border-2 py-2 transition-all active:translate-y-px ${
                           isArmed
                             ? 'border-[#D99B26] bg-[#FFF4D6] shadow-sm ring-2 ring-[#FDBA45]/50'
                             : owned > 0
@@ -700,8 +700,8 @@ export default function App() {
                               : 'border-[#D7DBD7] bg-[#F7FAF6] opacity-60'
                         }`}
                       >
-                        <BoosterIcon kind={item.id} className="h-10 w-10" />
-                        <span className="font-body text-[12px] leading-none font-bold text-[#181C1A]">
+                        <BoosterIcon kind={item.id} className="h-9 w-9" />
+                        <span className="font-body text-[11.5px] leading-none font-bold text-[#181C1A]">
                           {item.shortName}
                         </span>
                         <span
@@ -719,7 +719,7 @@ export default function App() {
             </div>
 
             {/* Quick Tools + Settings */}
-            <div className="flex flex-col gap-2 rounded-[18px] border-2 border-[#BEC9C2] bg-white/95 p-3 shadow-md">
+            <div className="flex flex-col gap-2 rounded-[16px] border-2 border-[#BEC9C2] bg-white/95 p-2.5 shadow-md">
               <div className="grid grid-cols-3 gap-1.5">
                 <button
                   type="button"

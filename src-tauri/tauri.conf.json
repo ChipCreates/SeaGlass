@@ -13,10 +13,10 @@
     "windows": [
       {
         "title": "Sea Glass",
-        "width": 1200,
-        "height": 760,
-        "minWidth": 900,
-        "minHeight": 600,
+        "width": 1280,
+        "height": 840,
+        "minWidth": 1024,
+        "minHeight": 720,
         "resizable": true
       }
     ],
@@ -27,12 +27,22 @@
   "bundle": {
     "active": true,
     "targets": "all",
+    "category": "Game",
+    "shortDescription": "A sunlit coastal match-3 puzzle adventure.",
+    "longDescription": "Sea Glass is a cozy coastal match-3 adventure featuring tumbled frosted sea glass, 3 illustrated chapters, 6 charming harbor companions, cove restoration, and SQLite3 persistence.",
     "icon": [
       "icons/32x32.png",
+      "icons/64x64.png",
       "icons/128x128.png",
       "icons/128x128@2x.png",
+      "icons/icon.png",
       "icons/icon.icns",
       "icons/icon.ico"
-    ]
+    ],
+    "linux": {
+      "deb": {
+        "desktopTemplate": "linux/seaglass.desktop"
+      }
+    }
   }
 }

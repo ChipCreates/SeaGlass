@@ -64,7 +64,7 @@ export function LevelCompleteModal({
 
   return (
     <div
-      className="fixed inset-0 z-40 flex flex-col justify-between bg-[#1A2E35]/78 p-3 backdrop-blur-[2px]"
+      className="fixed inset-0 z-40 flex flex-col justify-between overflow-y-auto bg-[#1A2E35]/78 p-3 backdrop-blur-[2px] sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-label="Level complete rewards"
@@ -92,7 +92,7 @@ export function LevelCompleteModal({
 
       {/* Centered Card */}
       <div className="mx-auto flex w-full max-w-[390px] flex-1 flex-col justify-center py-2">
-        <section className="flex flex-col overflow-hidden rounded-[24px] border-2 border-[#BEC9C2] bg-white shadow-xl">
+        <section className="flex max-h-[calc(100dvh-6.5rem)] flex-col overflow-y-auto rounded-[24px] border-2 border-[#BEC9C2] bg-white shadow-xl no-scrollbar">
           {/* Victory Banner */}
           <div className="relative flex flex-col items-center gap-2 overflow-hidden bg-[#1A2E35] px-4 pt-5 pb-4 text-center">
             <img

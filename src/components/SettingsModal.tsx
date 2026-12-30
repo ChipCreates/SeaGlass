@@ -106,7 +106,7 @@ export function SettingsModal({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-[360px] overflow-hidden rounded-[24px] border-2 border-[#BEC9C2] bg-white shadow-xl"
+        className="max-h-[calc(100dvh-2rem)] w-full max-w-[380px] overflow-y-auto rounded-[24px] border-2 border-[#BEC9C2] bg-white shadow-xl no-scrollbar"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b-2 border-[#BEC9C2] bg-[#F7FAF6] px-4 py-3">

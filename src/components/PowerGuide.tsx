@@ -1,6 +1,8 @@
 import { X } from 'lucide-react';
 import { STITCH_ASSETS } from '../game/assets';
-import { OarIcon, PearlBombIcon, TideWhirlIcon, WaveDartIcon } from './StitchIcons';
+import { PearlBombIcon, TideWhirlIcon, WaveDartIcon } from './StitchIcons';
+
+const spriteBase = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
 
 interface PowerGuideProps {
   variant: 'panel' | 'modal';
@@ -16,8 +18,14 @@ const POWER_ROWS = [
     effect: 'Clears a full row or column',
   },
   {
-    id: 'oar',
-    icon: <OarIcon className="h-8 w-8 shrink-0" />,
+    id: 'scout',
+    icon: (
+      <img
+        src={`${spriteBase}sprites/powerups/2x/otter_scout.png`}
+        alt="Otter Scout"
+        className="h-8 w-8 shrink-0 object-contain"
+      />
+    ),
     name: 'Otter Scout',
     shape: '2×2 square',
     effect: 'Flies straight to a goal tile',
@@ -80,7 +88,7 @@ export function PowerGuide({ variant, onClose }: PowerGuideProps) {
         </p>
       </div>
 
-      <div className="flex flex-col gap-2">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         {POWER_ROWS.map((item) => (
           <div
             key={item.id}
@@ -132,7 +140,7 @@ export function PowerGuide({ variant, onClose }: PowerGuideProps) {
         onClick={onClose}
       >
         <div
-          className="max-h-[90vh] w-full max-w-[350px] overflow-y-auto rounded-[24px] border-2 border-[#BEC9C2] bg-white p-4 shadow-xl no-scrollbar"
+          className="max-h-[calc(100dvh-2rem)] w-full max-w-[380px] overflow-y-auto rounded-[24px] border-2 border-[#BEC9C2] bg-white p-4 shadow-xl no-scrollbar sm:max-w-[640px] sm:p-5"
           onClick={(e) => e.stopPropagation()}
         >
           {inner}

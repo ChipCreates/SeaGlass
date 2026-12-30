@@ -38,6 +38,33 @@ const LOCATION_GUIDES: Record<
   },
 };
 
+const DESKTOP_MAP_PATHS: Record<
+  LocationId,
+  Array<{ x: number; y: number; side: 'left' | 'right' }>
+> = {
+  // Matches the winding coastal roads & village in cove_map_land.webp
+  cove: [
+    { x: 24, y: 72, side: 'right' },
+    { x: 42, y: 78, side: 'right' },
+    { x: 56, y: 63, side: 'right' },
+    { x: 48, y: 34, side: 'right' },
+  ],
+  // Follows the golden dirt road, timber bridge & lighthouse in lighthouse_lagoon_land.webp
+  lagoon: [
+    { x: 55, y: 84, side: 'left' },
+    { x: 57, y: 61, side: 'left' },
+    { x: 63, y: 42, side: 'left' },
+    { x: 72, y: 24, side: 'left' },
+  ],
+  // Follows the lantern-lit boardwalk up to the sea-arch fortress in lantern_dusk_map_land.webp
+  dusk: [
+    { x: 56, y: 84, side: 'left' },
+    { x: 55, y: 63, side: 'left' },
+    { x: 61, y: 42, side: 'left' },
+    { x: 70, y: 20, side: 'left' },
+  ],
+};
+
 export function HomeHub({
   meta,
   activeLevelIndex,
@@ -214,7 +241,7 @@ export function HomeHub({
       </header>
 
       {/* Winding Level-Map Trail — Vertical on Mobile Portrait, Horizontal Across Map on Desktop */}
-      <main className="relative z-10 mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center px-3 py-1 md:px-6">
+      <main className="relative z-10 mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center px-3 py-1 md:px-6 lg:max-w-none lg:px-0">
         {/* Mobile Portrait Vertical Trail */}
         <div className="relative mx-auto flex w-full max-w-[320px] flex-col gap-6 py-2 lg:hidden">
           <svg
@@ -321,44 +348,61 @@ export function HomeHub({
           )}
         </div>
 
-        {/* Desktop / Landscape Horizontal Trail Across Widescreen Map */}
-        <div className="relative hidden w-full items-center justify-between px-10 py-10 lg:flex">
-          <svg
-            className="pointer-events-none absolute inset-x-12 top-1/2 h-40 -translate-y-1/2"
-            viewBox="0 0 900 160"
-            preserveAspectRatio="none"
-            fill="none"
-            aria-hidden="true"
-          >
-            <path
-              d="M 40 120 C 180 120, 210 35, 320 35 C 450 35, 470 125, 590 125 C 700 125, 740 40, 860 40"
-              stroke="#FFFFFF"
-              strokeWidth="10"
-              strokeLinecap="round"
-              strokeDasharray="16 14"
-              opacity="0.9"
-            />
-            <path
-              d="M 40 120 C 180 120, 210 35, 320 35 C 450 35, 470 125, 590 125 C 700 125, 740 40, 860 40"
-              stroke="#00513D"
-              strokeWidth="4.5"
-              strokeLinecap="round"
-              strokeDasharray="16 14"
-            />
-          </svg>
+        {/* Desktop / Landscape Map-Matched Trail Following Each Chapter's Actual Roads */}
+        <div className="relative hidden h-full min-h-[420px] w-full flex-1 lg:block">
+          {(() => {
+            const pts = DESKTOP_MAP_PATHS[selectedLoc];
+            const d = pts
+              .map((p, i) => {
+                if (i === 0) return `M ${p.x * 10} ${p.y * 10}`;
+                const prev = pts[i - 1];
+                const cx = (prev.x + p.x) * 5;
+                const cy = (prev.y + p.y) * 5;
+                return `Q ${cx} ${prev.y * 10} ${cx} ${cy} T ${p.x * 10} ${p.y * 10}`;
+              })
+              .join(' ');
+            return (
+              <svg
+                className="pointer-events-none absolute inset-0 h-full w-full"
+                viewBox="0 0 1000 1000"
+                preserveAspectRatio="none"
+                fill="none"
+                aria-hidden="true"
+              >
+                <path
+                  d={d}
+                  stroke="#FFFFFF"
+                  strokeWidth="12"
+                  strokeLinecap="round"
+                  strokeDasharray="18 18"
+                  opacity="0.88"
+                />
+                <path
+                  d={d}
+                  stroke="#00513D"
+                  strokeWidth="5"
+                  strokeLinecap="round"
+                  strokeDasharray="18 18"
+                />
+              </svg>
+            );
+          })()}
 
           {locEntries.map((entry, idx) => {
-            const isRaised = idx % 2 === 1;
+            const pt = DESKTOP_MAP_PATHS[selectedLoc][idx] ?? { x: 50, y: 50, side: 'right' as const };
             const guide = idx === 1 ? guides.low : idx === 3 ? guides.top : null;
             return (
               <div
                 key={entry.lvl.id}
-                className={`relative z-10 flex flex-col items-center gap-2 ${
-                  isRaised ? '-translate-y-10' : 'translate-y-10'
-                }`}
+                style={{ left: `${pt.x}%`, top: `${pt.y}%` }}
+                className="absolute z-10 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1"
               >
                 {guide && (
-                  <div className="mb-1 flex items-center gap-2 rounded-[14px] border-2 border-[#00513D] bg-white/96 px-2.5 py-1.5 shadow-md">
+                  <div
+                    className={`absolute top-1/2 hidden -translate-y-1/2 items-center gap-2 rounded-[14px] border-2 border-[#00513D] bg-white/96 px-2.5 py-1.5 shadow-md xl:flex ${
+                      pt.side === 'left' ? 'right-full mr-4' : 'left-full ml-4'
+                    }`}
+                  >
                     <img
                       src={guide.avatar}
                       alt={guide.name}
@@ -376,14 +420,14 @@ export function HomeHub({
                 )}
                 {renderStars(entry.lvl.id)}
                 <div className="relative">
-                  {renderNode(idx, 'h-16 w-16', idx === 3)}
+                  {renderNode(idx, 'h-14 w-14', idx === 3)}
                   {idx === 3 && (
                     <span className="absolute -top-2 -right-3 rounded-full border border-white bg-[#FDBA45] px-2 py-0.5 font-body text-[10px] leading-none font-bold text-[#6F4B00] shadow-sm">
                       Hard
                     </span>
                   )}
                 </div>
-                <span className="whitespace-nowrap rounded-full border border-[#BEC9C2] bg-white/94 px-3 py-1 font-body text-[12px] font-bold text-[#181C1A] shadow-sm">
+                <span className="whitespace-nowrap rounded-full border border-[#BEC9C2] bg-white/94 px-2.5 py-0.5 font-body text-[11.5px] font-bold text-[#181C1A] shadow-sm">
                   {entry.lvl.title}
                 </span>
               </div>

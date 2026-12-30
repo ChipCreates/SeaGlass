@@ -1,11 +1,45 @@
+# Dependencies
 node_modules/
-build/
+
+# Frontend builds & caches
 dist/
+build/
 coverage/
+.vite/
+*.tsbuildinfo
+
+# Rust & Tauri builds
 target/
 src-tauri/target/
 src-tauri/gen/schemas/
-.DS_Store
-*.log
-.env*
+src-tauri/gen/android/**/build/
+src-tauri/gen/android/.gradle/
+src/wasm/pkg/
+
+# Local SQLite databases
+*.sqlite
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+*.db
+
+# Environment & secrets
+.env
+.env.*
 !.env.example
+*.keystore
+*.jks
+
+# Logs & temp
+*.log
+npm-debug.log*
+yarn-error.log*
+tmp/
+scratch/
+
+# OS & editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
