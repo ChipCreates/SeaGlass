@@ -1,7 +1,8 @@
-import { Play, Star } from 'lucide-react';
+import { Play, Star, Waves } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { STITCH_ASSETS } from '../game/assets';
 import type { PlayerMetaState, ScreenId } from '../game/store';
+import { getDailyTideNumber, todayDateKey } from '../gem/daily';
 import { GAME_LOCATIONS, GEM_LEVELS, getLocation } from '../gem/levels';
 import type { LocationId } from '../gem/types';
 import { BackdropLayers } from './BackdropLayers';
@@ -13,6 +14,7 @@ interface HomeHubProps {
   activeLevelIndex: number;
   coveHasAffordable: boolean;
   onPlayLevel: (index: number) => void;
+  onPlayDaily: () => void;
   onNavigate: (screen: ScreenId) => void;
   onOpenSettings: () => void;
 }
@@ -70,9 +72,13 @@ export function HomeHub({
   activeLevelIndex,
   coveHasAffordable,
   onPlayLevel,
+  onPlayDaily,
   onNavigate,
   onOpenSettings,
 }: HomeHubProps) {
+  const todayKey = todayDateKey();
+  const dailyNumber = getDailyTideNumber(todayKey);
+  const dailyDone = meta.dailyCompletedDate === todayKey;
   const nextLevelIdx = Math.max(0, Math.min(GEM_LEVELS.length - 1, activeLevelIndex));
   const nextLevel = GEM_LEVELS[nextLevelIdx];
 
@@ -161,7 +167,6 @@ export function HomeHub({
       <header className="relative z-10 mx-auto flex w-full max-w-5xl flex-col gap-2 px-3 pt-4 pb-1 md:px-6 lg:flex-row lg:items-center lg:justify-between">
         <div className="lg:order-2 lg:min-w-[340px]">
           <ResourceBar
-            lives={meta.lives}
             coins={meta.coins}
             stars={meta.stars}
             onOpenSettings={onOpenSettings}
@@ -436,20 +441,36 @@ export function HomeHub({
         </div>
       </main>
 
-      {/* Primary Play CTA + Bottom Nav */}
-      <footer className="relative z-10 mx-auto flex w-full max-w-md flex-col gap-2.5 px-3 pt-1 pb-4 lg:max-w-3xl lg:flex-row lg:items-center lg:gap-4">
-        <button
-          type="button"
-          onClick={() => onPlayLevel(ctaTargetIdx)}
-          className="stitch-btn-primary inline-flex w-full items-center justify-center gap-2 rounded-full border-2 border-[#176B53] bg-[#00513D] px-6 py-3.5 font-display text-[19px] leading-tight font-bold text-white transition-colors hover:bg-[#176B53] lg:w-auto lg:min-w-[240px] lg:shrink-0"
-        >
-          <Play className="h-5 w-5 fill-current" aria-hidden="true" />
-          <span>
-            {nextLevel.location === selectedLoc
-              ? `Play Level ${nextLevel.id}`
-              : `Enter ${locDef.name}`}
-          </span>
-        </button>
+      {/* Primary Play CTA + Daily Tide + Bottom Nav */}
+      <footer className="relative z-10 mx-auto flex w-full max-w-md flex-col gap-2 px-3 pt-1 pb-4 lg:max-w-4xl lg:flex-row lg:items-center lg:gap-3">
+        <div className="flex items-center gap-2 lg:shrink-0">
+          <button
+            type="button"
+            onClick={() => onPlayLevel(ctaTargetIdx)}
+            className="stitch-btn-primary inline-flex flex-1 items-center justify-center gap-2 rounded-full border-2 border-[#176B53] bg-[#00513D] px-5 py-3 font-display text-[18px] leading-tight font-bold text-white transition-colors hover:bg-[#176B53] lg:flex-none lg:px-6"
+          >
+            <Play className="h-5 w-5 fill-current" aria-hidden="true" />
+            <span>
+              {nextLevel.location === selectedLoc
+                ? `Play Lv ${nextLevel.id}`
+                : `Enter ${locDef.shortName}`}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onPlayDaily}
+            className={`stitch-btn-surface inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full border-2 px-3.5 py-3 font-display text-[14px] leading-tight font-bold transition-colors ${
+              dailyDone
+                ? 'border-[#22A05B] bg-[#E8F7EE] text-[#0B542E]'
+                : 'border-[#2474D6] bg-white/95 text-[#103A76] hover:bg-[#EEF6FF]'
+            }`}
+            title={`Total Daily Tides played: ${meta.dailyTidesPlayed}`}
+          >
+            <Waves className="h-4 w-4 shrink-0" strokeWidth={2.4} aria-hidden="true" />
+            <span>Daily #{dailyNumber}</span>
+          </button>
+        </div>
 
         <div className="w-full lg:flex-1">
           <BottomNav active="map" coveHasAffordable={coveHasAffordable} onSelect={onNavigate} />

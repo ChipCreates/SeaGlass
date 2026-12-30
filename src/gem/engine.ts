@@ -1,4 +1,5 @@
 import { GEM_LEVELS } from './levels';
+import { mulberry32Next } from './rng';
 import {
   GEM_COLORS,
   type BlastEvent,
@@ -40,6 +41,9 @@ interface Snapshot {
   moves: number;
   maxCombo: number;
   nextId: number;
+  rngState: number;
+  tideHeight: number;
+  tideCounter: number;
 }
 
 const MAX_UNDO = 40;
@@ -69,6 +73,38 @@ export class GemEngine {
   private bonusMoves = 0;
   private maxCombo = 0;
   private undoStack: Snapshot[] = [];
+  private rngState = (Date.now() >>> 0) || 0x9e3779b9;
+  private customSeed: number | null = null;
+  private customLevel: LevelDef | null = null;
+  private tideHeight = 0;
+  private tideCounter = 0;
+
+  private rand(): number {
+    const r = mulberry32Next(this.rngState);
+    this.rngState = r.nextState;
+    return r.value;
+  }
+
+  getTideHeight(): number {
+    return this.tideHeight;
+  }
+
+  getTideCountdown(): number {
+    if (!this.level.tideEvery || this.level.tideEvery <= 0) return 0;
+    return Math.max(1, this.level.tideEvery - this.tideCounter);
+  }
+
+  isDailyLevel(): boolean {
+    return this.customLevel !== null;
+  }
+
+  loadCustomLevel(level: LevelDef, seed: number) {
+    this.customLevel = level;
+    this.customSeed = seed >>> 0;
+    this.level = level;
+    this.rngState = this.customSeed || 0x9e3779b9;
+    this.initBoard();
+  }
 
   constructor() {
     this.loadLevel(0);
@@ -91,8 +127,15 @@ export class GemEngine {
   }
 
   loadLevel(index: number) {
+    this.customLevel = null;
+    this.customSeed = null;
     this.levelIndex = Math.max(0, Math.min(GEM_LEVELS.length - 1, index));
     this.level = GEM_LEVELS[this.levelIndex];
+    this.rngState = ((Date.now() ^ Math.imul(this.levelIndex + 1, 2654435761)) >>> 0) || 0x9e3779b9;
+    this.initBoard();
+  }
+
+  private initBoard() {
     this.nextId = 1;
     this.score = 0;
     this.moves = 0;
@@ -100,6 +143,8 @@ export class GemEngine {
     this.maxCombo = 0;
     this.undoStack = [];
     this.counts = emptyCounts();
+    this.tideHeight = this.level.tideEvery ? 1 : 0;
+    this.tideCounter = 0;
 
     this.grid = Array.from({ length: this.level.rows }, (_, r) =>
       Array.from({ length: this.level.cols }, (_, c) => ({
@@ -144,7 +189,7 @@ export class GemEngine {
         if (l1 && u1 && ul && l1 === u1 && u1 === ul) forbidden.add(l1);
 
         const choices = GEM_COLORS.filter((color) => !forbidden.has(color));
-        const pick = choices[Math.floor(Math.random() * choices.length)] ?? GEM_COLORS[0];
+        const pick = choices[Math.floor(this.rand() * choices.length)] ?? GEM_COLORS[0];
         cell.piece = { id: this.nextId++, kind: 'gem', color: pick, power: null };
       }
     }
@@ -229,7 +274,11 @@ export class GemEngine {
   }
 
   reset() {
-    this.loadLevel(this.levelIndex);
+    if (this.customLevel && this.customSeed !== null) {
+      this.loadCustomLevel(this.customLevel, this.customSeed);
+    } else {
+      this.loadLevel(this.levelIndex);
+    }
   }
 
   getGrid(): BoardCell[][] {
@@ -264,7 +313,7 @@ export class GemEngine {
       }
     }
     if (candidates.length === 0) return null;
-    const pick = candidates[Math.floor(Math.random() * candidates.length)];
+    const pick = candidates[Math.floor(this.rand() * candidates.length)];
     const p = this.grid[pick.row][pick.col].piece;
     if (p?.kind === 'gem') {
       p.power = 'bomb';
@@ -417,6 +466,9 @@ export class GemEngine {
       moves: this.moves,
       maxCombo: this.maxCombo,
       nextId: this.nextId,
+      rngState: this.rngState,
+      tideHeight: this.tideHeight,
+      tideCounter: this.tideCounter,
     });
     if (this.undoStack.length > MAX_UNDO) {
       this.undoStack.shift();
@@ -432,6 +484,9 @@ export class GemEngine {
     this.moves = snap.moves;
     this.maxCombo = snap.maxCombo;
     this.nextId = snap.nextId;
+    this.rngState = snap.rngState;
+    this.tideHeight = snap.tideHeight;
+    this.tideCounter = snap.tideCounter;
     return true;
   }
 
@@ -608,7 +663,7 @@ export class GemEngine {
     }
 
     const pickFrom = (arr: CellCoord[]) =>
-      arr.length > 0 ? arr[Math.floor(Math.random() * arr.length)] : null;
+      arr.length > 0 ? arr[Math.floor(this.rand() * arr.length)] : null;
     return pickFrom(crates) ?? pickFrom(plates) ?? pickFrom(goalGems) ?? pickFrom(anyGems);
   }
 
@@ -959,7 +1014,7 @@ export class GemEngine {
         }
       } else if (other.power === 'row' || other.power === 'col') {
         for (const p of targets) {
-          const orient = Math.random() < 0.5 ? 'row' : 'col';
+          const orient = this.rand() < 0.5 ? 'row' : 'col';
           blasts.push({ kind: orient, row: p.row, col: p.col });
           if (orient === 'row') {
             for (let x = 0; x < this.level.cols; x++) hit(p.row, x);
@@ -1239,6 +1294,20 @@ export class GemEngine {
     });
 
     this.score += points;
+    if (this.level.tideEvery && this.level.tideEvery > 0 && combo === 1) {
+      const waterlineRow = this.level.rows - this.tideHeight;
+      const hitTide = cleared.some((ev) => ev.row >= waterlineRow);
+      if (hitTide) {
+        if (this.tideHeight > 1) this.tideHeight -= 1;
+        this.tideCounter = 0;
+      } else {
+        this.tideCounter += 1;
+        if (this.tideCounter >= this.level.tideEvery) {
+          this.tideCounter = 0;
+          this.tideHeight = Math.min(this.level.rows - 2, this.tideHeight + 1);
+        }
+      }
+    }
     const rescued: Array<{ id: number; row: number; col: number; drop: DropKind }> = [];
     this.collectBottomDrops(rescued);
     const falls = this.applyGravityAndRefill();
@@ -1381,7 +1450,7 @@ export class GemEngine {
         for (let r = top - 1; r >= 0; r--) {
           const cell = this.grid[r][c];
           if (cell.piece === null) {
-            const color = GEM_COLORS[Math.floor(Math.random() * GEM_COLORS.length)];
+            const color = GEM_COLORS[Math.floor(this.rand() * GEM_COLORS.length)];
             const piece: CellPiece = { id: this.nextId++, kind: 'gem', color, power: null };
             cell.piece = piece;
             falls.push({
@@ -1575,7 +1644,7 @@ export class GemEngine {
     const colors = slots.map((s) => s.color);
     for (let attempt = 0; attempt < 25; attempt++) {
       for (let i = colors.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
+        const j = Math.floor(this.rand() * (i + 1));
         [colors[i], colors[j]] = [colors[j], colors[i]];
       }
       slots.forEach((s, idx) => {

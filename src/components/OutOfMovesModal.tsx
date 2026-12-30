@@ -1,4 +1,4 @@
-import { Coins, Heart, Map, Play, RefreshCw } from 'lucide-react';
+import { Coins, Map, Play, RefreshCw } from 'lucide-react';
 import { STITCH_ASSETS } from '../game/assets';
 import type { PlayerMetaState } from '../game/store';
 import type { GoalState } from '../gem/types';
@@ -49,10 +49,9 @@ export function OutOfMovesModal({
             Level {levelId}
           </span>
         </div>
-        <div className="inline-flex items-center gap-1 rounded-full border-2 border-[#BEC9C2] bg-white px-2.5 py-1">
-          <Heart className="h-4 w-4 fill-[#D9383A] text-[#D9383A]" aria-hidden="true" />
-          <span className="font-mono text-[15px] leading-none font-bold text-[#181C1A] tabular-nums">
-            {meta.lives}
+        <div className="inline-flex items-center rounded-full border-2 border-[#BEC9C2] bg-white px-2.5 py-1">
+          <span className="font-body text-[11px] leading-none font-bold text-[#00513D]">
+            Free Retry
           </span>
         </div>
       </div>

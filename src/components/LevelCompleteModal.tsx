@@ -1,6 +1,8 @@
-import { CheckCircle2, Coins, Map, Play, Sailboat, Star, Trophy } from 'lucide-react';
+import { CheckCircle2, Coins, Copy, Map, Play, Sailboat, Star, Trophy } from 'lucide-react';
+import { useState } from 'react';
 import { STITCH_ASSETS } from '../game/assets';
 import type { PlayerMetaState } from '../game/store';
+import { formatDailyShareText } from '../gem/daily';
 import { GEM_LEVELS } from '../gem/levels';
 
 interface LevelCompleteModalProps {
@@ -13,6 +15,10 @@ interface LevelCompleteModalProps {
   claimed: boolean;
   meta: PlayerMetaState;
   unlimitedMoves: boolean;
+  isDaily?: boolean;
+  dailyTideNumber?: number;
+  movesUsed?: number;
+  movesLimit?: number;
   onClaim: () => void;
   onNextLevel: () => void;
   onGoCove: () => void;
@@ -50,12 +56,32 @@ export function LevelCompleteModal({
   claimed,
   meta,
   unlimitedMoves,
+  isDaily = false,
+  dailyTideNumber = 1,
+  movesUsed = 0,
+  movesLimit = 20,
   onClaim,
   onNextLevel,
   onGoCove,
   onGoMap,
 }: LevelCompleteModalProps) {
-  const hasNext = levelIndex < GEM_LEVELS.length - 1;
+  const [copied, setCopied] = useState(false);
+  const hasNext = !isDaily && levelIndex < GEM_LEVELS.length - 1;
+
+  const handleCopyShare = () => {
+    const text = formatDailyShareText(
+      dailyTideNumber,
+      true,
+      starsEarned,
+      movesUsed,
+      movesLimit,
+      score,
+      Math.max(1, meta.dailyTidesPlayed),
+    );
+    void navigator.clipboard?.writeText(text).catch(() => {});
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 1800);
+  };
   const projectedChapterStars = Math.min(
     meta.chapterStarGoal,
     claimed ? meta.chapterStars : meta.chapterStars + starsEarned,
@@ -110,7 +136,7 @@ export function LevelCompleteModal({
             </span>
 
             <h1 className="relative z-10 font-display text-[30px] leading-[34px] font-extrabold tracking-[-0.015em] text-white drop-shadow-sm">
-              Level {levelId} Clear
+              {isDaily ? `Daily Tide #${dailyTideNumber}` : `Level ${levelId} Clear`}
             </h1>
 
             <div className="relative z-10 flex items-end justify-center gap-2 pt-1" aria-label={`${starsEarned} out of 3 stars earned`}>
@@ -207,6 +233,15 @@ export function LevelCompleteModal({
                 >
                   <Play className="h-5 w-5 fill-white text-white" aria-hidden="true" />
                   <span>Next Level ({GEM_LEVELS[levelIndex + 1].id})</span>
+                </button>
+              ) : isDaily ? (
+                <button
+                  type="button"
+                  onClick={handleCopyShare}
+                  className="stitch-btn-primary inline-flex w-full items-center justify-center gap-2 rounded-full border-2 border-[#176B53] bg-[#00513D] px-6 py-3 font-display text-[17px] leading-tight font-bold text-white transition-all hover:bg-[#176B53]"
+                >
+                  <Copy className="h-4 w-4" aria-hidden="true" />
+                  <span>{copied ? 'Copied to Clipboard!' : 'Copy Daily Tide Result'}</span>
                 </button>
               ) : (
                 <div className="inline-flex w-full items-center justify-center gap-2 rounded-full border-2 border-[#BEC9C2] bg-[#DAE5DE] px-6 py-3 font-display text-[17px] leading-tight font-bold text-[#3F4944]">

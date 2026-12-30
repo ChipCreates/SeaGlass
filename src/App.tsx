@@ -8,6 +8,7 @@ import {
   Undo2,
   Volume2,
   VolumeX,
+  Waves,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BackdropLayers } from './components/BackdropLayers';
@@ -35,6 +36,7 @@ import {
   type ScreenId,
   type ShopBoosterItem,
 } from './game/store';
+import { buildDailyTide, todayDateKey, type DailyTideLevel } from './gem/daily';
 import { GEM_LEVELS, getLocation } from './gem/levels';
 import { GemViewport } from './gem/renderer';
 import type { BoosterKind, GemSnapshot } from './gem/types';
@@ -80,6 +82,8 @@ export default function App() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const vpRef = useRef<GemViewport | null>(null);
   const initialLevelRef = useRef<number>(activeLevelIndex);
+  const dailyRef = useRef<DailyTideLevel | null>(null);
+  const [activeDaily, setActiveDaily] = useState<DailyTideLevel | null>(null);
   const metaRef = useRef(meta);
   metaRef.current = meta;
 
@@ -142,7 +146,9 @@ export default function App() {
     );
     vpRef.current = vp;
     vp.start();
-    if (initialLevelRef.current !== 0) {
+    if (dailyRef.current) {
+      vp.loadCustomLevel(dailyRef.current.level, dailyRef.current.seed);
+    } else if (initialLevelRef.current !== 0) {
       vp.loadLevel(initialLevelRef.current);
     }
 
@@ -206,9 +212,41 @@ export default function App() {
 
   const handlePlayLevel = useCallback((idx: number) => {
     const clamped = Math.max(0, Math.min(GEM_LEVELS.length - 1, idx));
+    dailyRef.current = null;
+    setActiveDaily(null);
     initialLevelRef.current = clamped;
     setActiveLevelIndex(clamped);
     setSnap(makeInitialSnapshot(clamped));
+    setArmedBooster(null);
+    setWinClaimed(false);
+    setShowOutOfMoves(false);
+    setFeedback(null);
+    setScreen('play');
+  }, []);
+
+  const handlePlayDaily = useCallback(() => {
+    const daily = buildDailyTide(todayDateKey());
+    dailyRef.current = daily;
+    setActiveDaily(daily);
+    setSnap({
+      levelIndex: 0,
+      levelTitle: daily.level.title,
+      levelSubtitle: daily.level.subtitle,
+      score: 0,
+      bestScore: 0,
+      moves: 0,
+      movesRemaining: daily.level.movesLimit,
+      movesLimit: daily.level.movesLimit,
+      maxCombo: 0,
+      undoDepth: 0,
+      goals: daily.level.goals.map((g) => ({ ...g, current: 0 })),
+      won: false,
+      completedLevels: [],
+      tideHeight: 1,
+      tideCountdown: daily.level.tideEvery ?? 3,
+      isDaily: true,
+      dailyTideNumber: daily.tideNumber,
+    });
     setArmedBooster(null);
     setWinClaimed(false);
     setShowOutOfMoves(false);
@@ -303,7 +341,7 @@ export default function App() {
     setCheerIndex(0);
   }, []);
 
-  const activeLevel = GEM_LEVELS[snap.levelIndex] ?? GEM_LEVELS[0];
+  const activeLevel = activeDaily ? activeDaily.level : (GEM_LEVELS[snap.levelIndex] ?? GEM_LEVELS[0]);
   const activeLocation = getLocation(activeLevel.location);
   const unusedMoves = Math.max(0, snap.movesRemaining);
   const starsEarned = meta.unlimitedMoves
@@ -319,6 +357,19 @@ export default function App() {
     if (winClaimed) return;
     setWinClaimed(true);
     setMeta((prev) => {
+      if (activeDaily) {
+        const alreadyToday = prev.dailyCompletedDate === activeDaily.dateKey;
+        const deltaStars = alreadyToday ? 0 : starsEarned;
+        return {
+          ...prev,
+          coins: prev.coins + (alreadyToday ? 40 : coinsEarned + 60),
+          stars: prev.stars + deltaStars,
+          chapterStars: Math.min(prev.chapterStarGoal, prev.chapterStars + deltaStars),
+          dailyCompletedDate: activeDaily.dateKey,
+          dailyTidesPlayed: alreadyToday ? prev.dailyTidesPlayed : prev.dailyTidesPlayed + 1,
+          dailyBestScore: Math.max(prev.dailyBestScore, snap.score),
+        };
+      }
       const prevStars = prev.levelStars[activeLevel.id] ?? 0;
       const prevBest = prev.levelBest[activeLevel.id] ?? 0;
       const starDelta = Math.max(0, starsEarned - prevStars);
@@ -337,7 +388,7 @@ export default function App() {
         },
       };
     });
-  }, [activeLevel.id, coinsEarned, snap.score, starsEarned, winClaimed]);
+  }, [activeDaily, activeLevel.id, coinsEarned, snap.score, starsEarned, winClaimed]);
 
   const handlePlayOn = useCallback(() => {
     if (meta.coins < CONTINUE_COST) return;
@@ -376,6 +427,7 @@ export default function App() {
           activeLevelIndex={activeLevelIndex}
           coveHasAffordable={coveHasAffordable}
           onPlayLevel={handlePlayLevel}
+          onPlayDaily={handlePlayDaily}
           onNavigate={setScreen}
           onOpenSettings={() => setSettingsOpen(true)}
         />
@@ -679,6 +731,18 @@ export default function App() {
                 </span>
               </div>
 
+              {(snap.tideHeight ?? 0) > 0 && (
+                <div className="flex items-center justify-between gap-2 rounded-[16px] border-2 border-[#2474D6]/60 bg-[#EEF6FF]/95 px-3.5 py-2 shadow-md">
+                  <span className="inline-flex items-center gap-1.5 font-body text-[11px] font-bold text-[#103A76]">
+                    <Waves className="h-4 w-4 text-[#2474D6]" aria-hidden="true" />
+                    Tide Row {snap.tideHeight}
+                  </span>
+                  <span className="rounded-full bg-[#2474D6] px-2 py-0.5 font-mono text-[11px] leading-none font-bold text-white tabular-nums">
+                    +{snap.tideCountdown}m
+                  </span>
+                </div>
+              )}
+
               {/* 2x2 Ocean Boosters */}
               <div className="flex flex-col gap-2 rounded-[16px] border-2 border-[#BEC9C2] bg-white/95 p-3 shadow-md">
                 <span className="font-body text-[10.5px] font-bold tracking-[0.05em] text-[#3F4944] uppercase">
@@ -861,6 +925,10 @@ export default function App() {
           claimed={winClaimed}
           meta={meta}
           unlimitedMoves={meta.unlimitedMoves}
+          isDaily={Boolean(activeDaily)}
+          dailyTideNumber={activeDaily?.tideNumber}
+          movesUsed={snap.moves}
+          movesLimit={snap.movesLimit}
           onClaim={bankWinReward}
           onNextLevel={() => {
             bankWinReward();

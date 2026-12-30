@@ -34,7 +34,6 @@ export function CrewGallery({
       {/* Header */}
       <header className="relative z-10 mx-auto flex w-full max-w-5xl flex-col gap-2 px-3 pt-4 pb-2 md:px-6">
         <ResourceBar
-          lives={meta.lives}
           coins={meta.coins}
           stars={meta.stars}
           onOpenSettings={onOpenSettings}

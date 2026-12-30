@@ -185,6 +185,9 @@ export interface PlayerMetaState {
   levelStars: Record<number, number>;
   levelBest: Record<number, number>;
   dailyGiftDate: string | null;
+  dailyCompletedDate: string | null;
+  dailyTidesPlayed: number;
+  dailyBestScore: number;
   soundEnabled: boolean;
   shakeEnabled: boolean;
   unlimitedMoves: boolean;
@@ -214,6 +217,9 @@ export function createDefaultMeta(): PlayerMetaState {
     levelStars: {},
     levelBest: {},
     dailyGiftDate: null,
+    dailyCompletedDate: null,
+    dailyTidesPlayed: 0,
+    dailyBestScore: 0,
     soundEnabled: true,
     shakeEnabled: true,
     unlimitedMoves: false,

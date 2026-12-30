@@ -731,6 +731,7 @@ export class GemViewport {
   private busy = false;
   private waveQueue: GemWave[] = [];
   private waveTimer = 0;
+  private hitstopTimer = 0;
   private pendingShuffled = false;
   private pendingWon = false;
   private activeSwap: {
@@ -832,6 +833,16 @@ export class GemViewport {
   loadLevel(index: number) {
     this.engine.loadLevel(index);
     spriteBank.setTheme(this.engine.getLevel().theme ?? 'core');
+    this.clearTransient();
+    this.handleResize();
+    this.syncBoardExact();
+    this.emitState();
+    this.callbacks.onFeedback(null);
+  }
+
+  loadCustomLevel(level: import('./types').LevelDef, seed: number) {
+    this.engine.loadCustomLevel(level, seed);
+    spriteBank.setTheme(level.theme ?? 'core');
     this.clearTransient();
     this.handleResize();
     this.syncBoardExact();
@@ -1009,6 +1020,9 @@ export class GemViewport {
       goals: this.engine.getGoals(),
       won,
       completedLevels: this.completedLevels,
+      tideHeight: this.engine.getTideHeight(),
+      tideCountdown: this.engine.getTideCountdown(),
+      isDaily: this.engine.isDailyLevel(),
     });
   }
 
@@ -1352,10 +1366,15 @@ export class GemViewport {
 
     if (wave.blasts.length > 0) {
       const heavy = wave.blasts.some(
-        (b) => b.kind === 'megacross' || b.kind === 'superbomb' || b.kind === 'sweep',
+        (b) =>
+          b.kind === 'megacross' ||
+          b.kind === 'superbomb' ||
+          b.kind === 'sweep' ||
+          b.kind === 'prism',
       );
       this.audio.playBlast(heavy);
       this.triggerShake(heavy ? 9 : 5, heavy ? 0.3 : 0.22);
+      if (heavy) this.hitstopTimer = Math.max(this.hitstopTimer, 0.075);
       for (const b of wave.blasts) {
         this.beams.push({
           kind: b.kind,
@@ -1369,6 +1388,7 @@ export class GemViewport {
       }
     } else if (wave.cleared.length > 0) {
       this.audio.playMatch(wave.combo, wave.cleared.length);
+      if (wave.combo >= 3) this.hitstopTimer = Math.max(this.hitstopTimer, 0.06);
     }
 
     if (wave.cratesDamaged.length > 0) {
@@ -1524,6 +1544,11 @@ export class GemViewport {
 
   private update(dt: number) {
     this.clockTime += dt;
+
+    if (this.hitstopTimer > 0) {
+      this.hitstopTimer = Math.max(0, this.hitstopTimer - dt);
+      return;
+    }
 
     if (this.feedbackTimer > 0) {
       this.feedbackTimer -= dt;
@@ -1898,6 +1923,45 @@ export class GemViewport {
       ctx.scale(1.09, 1.09);
       if (v.piece.kind === 'drop') drawDropItem(ctx, gemRadius, v.piece.drop, this.clockTime);
       else drawGem(ctx, gemRadius, v.piece.color, v.piece.power, this.clockTime);
+      ctx.restore();
+    }
+
+    // Rising Tide animated sea waterline (Chapter 2 & Daily Tide)
+    const tideH = this.engine.getTideHeight();
+    if (tideH > 0) {
+      const topY = y + (this.engine.rows - tideH) * cell;
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(x, y + height);
+      ctx.lineTo(x, topY);
+      const segments = 24;
+      for (let i = 0; i <= segments; i++) {
+        const wx = x + (width * i) / segments;
+        const wy =
+          topY + Math.sin(this.clockTime * 3.1 + i * 0.65) * Math.min(4.5, cell * 0.08);
+        ctx.lineTo(wx, wy);
+      }
+      ctx.lineTo(x + width, y + height);
+      ctx.closePath();
+
+      const waterGrad = ctx.createLinearGradient(0, topY, 0, y + height);
+      waterGrad.addColorStop(0, 'rgba(140, 224, 232, 0.34)');
+      waterGrad.addColorStop(0.28, 'rgba(36, 116, 214, 0.22)');
+      waterGrad.addColorStop(1, 'rgba(0, 81, 61, 0.28)');
+      ctx.fillStyle = waterGrad;
+      ctx.fill();
+
+      ctx.beginPath();
+      for (let i = 0; i <= segments; i++) {
+        const wx = x + (width * i) / segments;
+        const wy =
+          topY + Math.sin(this.clockTime * 3.1 + i * 0.65) * Math.min(4.5, cell * 0.08);
+        if (i === 0) ctx.moveTo(wx, wy);
+        else ctx.lineTo(wx, wy);
+      }
+      ctx.strokeStyle = 'rgba(235, 252, 255, 0.88)';
+      ctx.lineWidth = Math.max(2, cell * 0.055);
+      ctx.stroke();
       ctx.restore();
     }
 

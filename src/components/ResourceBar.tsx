@@ -1,8 +1,7 @@
-import { Coins, Heart, Settings, Star } from 'lucide-react';
+import { Coins, Settings, Star } from 'lucide-react';
 import { STITCH_ASSETS } from '../game/assets';
 
 interface ResourceBarProps {
-  lives: number;
   coins: number;
   stars: number;
   onOpenSettings: () => void;
@@ -12,7 +11,6 @@ interface ResourceBarProps {
 }
 
 export function ResourceBar({
-  lives,
   coins,
   stars,
   onOpenSettings,
@@ -22,7 +20,7 @@ export function ResourceBar({
 }: ResourceBarProps) {
   return (
     <div className="flex items-center justify-between gap-2">
-      {/* Captain Avatar + Lives Pill */}
+      {/* Crew Avatar + Cozy Badge */}
       <div className="flex items-center gap-1.5">
         <button
           type="button"
@@ -37,15 +35,9 @@ export function ResourceBar({
           />
         </button>
 
-        <div className="inline-flex items-center gap-1 rounded-full border-2 border-[#BEC9C2] bg-white/95 px-2.5 py-1 shadow-sm">
-          <Heart className="h-4 w-4 shrink-0 fill-[#D9383A] text-[#D9383A]" aria-hidden="true" />
-          <span className="font-mono text-[15px] leading-none font-bold text-[#181C1A] tabular-nums">
-            {lives}
-          </span>
-          <span className="font-body text-[11px] leading-none font-bold tracking-[0.02em] text-[#00513D]">
-            MAX
-          </span>
-        </div>
+        <span className="inline-flex items-center rounded-full border-2 border-[#BEC9C2] bg-white/95 px-2.5 py-1 font-body text-[11px] leading-none font-bold text-[#00513D] shadow-sm">
+          Free Play
+        </span>
       </div>
 
       {/* Coins, Stars, Settings */}
