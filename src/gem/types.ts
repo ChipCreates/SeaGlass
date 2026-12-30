@@ -4,6 +4,8 @@ export type GemPower = 'row' | 'col' | 'scout' | 'bomb' | 'prism';
 
 export type DropKind = 'lantern' | 'treasure';
 
+export type BoosterKind = 'oar' | 'wave' | 'pearl' | 'whirl';
+
 export type GoalKind = GemColor | 'crate' | 'plate' | 'lantern' | 'treasure';
 
 export interface GemTile {
@@ -56,6 +58,7 @@ export interface LevelDef {
   subtitle: string;
   rows: number;
   cols: number;
+  movesLimit: number;
   goals: GoalSpec[];
   /** Bottom row columns marked as emerald rescue exits for lantern/treasure drops */
   exitCols: number[];
@@ -142,6 +145,8 @@ export interface GemSnapshot {
   score: number;
   bestScore: number;
   moves: number;
+  movesRemaining: number;
+  movesLimit: number;
   maxCombo: number;
   undoDepth: number;
   goals: GoalState[];
@@ -152,31 +157,31 @@ export interface GemSnapshot {
 export const GEM_COLORS: GemColor[] = ['ruby', 'sapphire', 'emerald', 'topaz', 'amethyst'];
 
 export const GOAL_LABEL: Record<GoalKind, string> = {
-  ruby: 'Ruby',
-  sapphire: 'Sapphire',
-  emerald: 'Emerald',
-  topaz: 'Topaz',
-  amethyst: 'Amethyst',
+  ruby: 'Starfish',
+  sapphire: 'Sea Glass',
+  emerald: 'Sand Dollar',
+  topaz: 'Scallop',
+  amethyst: 'Jellyfish',
   crate: 'Crates',
-  plate: 'Plates',
+  plate: 'Frosted',
   lantern: 'Lantern',
   treasure: 'Chest',
 };
 
 export const POWER_LABEL: Record<GemPower, string> = {
-  row: 'Row Arrow',
-  col: 'Column Arrow',
-  scout: 'Homing Scout',
-  bomb: 'Lantern Bomb',
-  prism: 'Prism Star',
+  row: 'Wave Dart',
+  col: 'Tide Column',
+  scout: 'Otter Scout',
+  bomb: 'Pearl Bomb',
+  prism: 'Tide Whirl',
 };
 
 export const GEM_HEX: Record<GemColor, { base: string; light: string; dark: string; rim: string }> = {
-  ruby: { base: '#d93848', light: '#ff96a1', dark: '#7e1624', rim: '#ff4d5f' },
-  sapphire: { base: '#2772dc', light: '#8ecbff', dark: '#113a7c', rim: '#4d98ff' },
-  emerald: { base: '#1da662', light: '#85f2ba', dark: '#0b5832', rim: '#38cc81' },
-  topaz: { base: '#e59d1a', light: '#ffe685', dark: '#8c5506', rim: '#ffbc38' },
-  amethyst: { base: '#8c44d6', light: '#d6b0ff', dark: '#4a1b7d', rim: '#aa66ee' },
+  ruby: { base: '#D9383A', light: '#FF897D', dark: '#7E161E', rim: '#FF5B5D' },
+  sapphire: { base: '#2474D6', light: '#8CE0E8', dark: '#103A76', rim: '#4D98FF' },
+  emerald: { base: '#22A05B', light: '#BBFFE3', dark: '#0B542E', rim: '#38CC81' },
+  topaz: { base: '#E5A01D', light: '#FFEEDA', dark: '#8A5804', rim: '#FDBA45' },
+  amethyst: { base: '#8B4FD9', light: '#E0D0FF', dark: '#4A1B7D', rim: '#B482F5' },
 };
 
 export const STORAGE_KEY_GEM_BEST = 'tumble-rescue.gem2d.best.v2';

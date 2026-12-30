@@ -3,6 +3,7 @@ import {
   GEM_COLORS,
   type BlastEvent,
   type BoardCell,
+  type BoosterKind,
   type CellCoord,
   type CellPiece,
   type ClearedGemEvent,
@@ -65,6 +66,7 @@ export class GemEngine {
   private nextId = 1;
   private score = 0;
   private moves = 0;
+  private bonusMoves = 0;
   private maxCombo = 0;
   private undoStack: Snapshot[] = [];
 
@@ -94,6 +96,7 @@ export class GemEngine {
     this.nextId = 1;
     this.score = 0;
     this.moves = 0;
+    this.bonusMoves = 0;
     this.maxCombo = 0;
     this.undoStack = [];
     this.counts = emptyCounts();
@@ -239,6 +242,124 @@ export class GemEngine {
 
   getMoves(): number {
     return this.moves;
+  }
+
+  getMovesLimit(): number {
+    return this.level.movesLimit + this.bonusMoves;
+  }
+
+  getMovesRemaining(): number {
+    return Math.max(0, this.getMovesLimit() - this.moves);
+  }
+
+  addBonusMovesAndBomb(extraMoves = 5): CellCoord | null {
+    this.bonusMoves += extraMoves;
+    const candidates: CellCoord[] = [];
+    for (let r = 0; r < this.level.rows; r++) {
+      for (let c = 0; c < this.level.cols; c++) {
+        const cell = this.grid[r][c];
+        if (cell.crateHp === 0 && cell.piece?.kind === 'gem' && !cell.piece.power) {
+          candidates.push({ row: r, col: c });
+        }
+      }
+    }
+    if (candidates.length === 0) return null;
+    const pick = candidates[Math.floor(Math.random() * candidates.length)];
+    const p = this.grid[pick.row][pick.col].piece;
+    if (p?.kind === 'gem') {
+      p.power = 'bomb';
+    }
+    return pick;
+  }
+
+  applyBooster(kind: BoosterKind, target?: CellCoord): GemMoveResult {
+    if (kind === 'whirl') {
+      this.pushUndo();
+      this.shuffle();
+      return { valid: true, waves: [], shuffled: true, won: this.isWon() };
+    }
+
+    if (!target || !this.inBounds(target.row, target.col)) {
+      return { valid: false, waves: [], shuffled: false, won: false };
+    }
+
+    const cell = this.grid[target.row][target.col];
+    if (kind === 'oar' && cell.crateHp === 0 && !cell.piece) {
+      return { valid: false, waves: [], shuffled: false, won: false };
+    }
+
+    this.pushUndo();
+    const toClear = new Set<string>();
+    const blasts: BlastEvent[] = [];
+    const scouts: ScoutFlightEvent[] = [];
+    const cratesDamaged: Array<{ row: number; col: number; remainingHp: number }> = [];
+    const platesCleared: CellCoord[] = [];
+    const cleared: ClearedGemEvent[] = [];
+    const crateSeen = new Set<string>();
+    const triggered = new Set<string>();
+    const scoutExclude = new Set<string>();
+
+    const hitBoosterCell = (nr: number, nc: number) => {
+      if (!this.inBounds(nr, nc)) return;
+      const cc = this.grid[nr][nc];
+      if (cc.crateHp > 0) {
+        this.damageCrate(nr, nc, cratesDamaged, cleared, crateSeen);
+        return;
+      }
+      if (!cc.piece || cc.piece.kind !== 'gem') return;
+      const nk = this.key(nr, nc);
+      toClear.add(nk);
+      if (cc.piece.power && !triggered.has(nk)) {
+        this.expandPower(
+          nr,
+          nc,
+          cc.piece.power,
+          cc.piece.color,
+          toClear,
+          blasts,
+          scouts,
+          cratesDamaged,
+          platesCleared,
+          cleared,
+          crateSeen,
+          triggered,
+          scoutExclude,
+        );
+      }
+    };
+
+    if (kind === 'oar') {
+      if (cell.crateHp > 0) {
+        this.damageCrate(target.row, target.col, cratesDamaged, cleared, crateSeen);
+      } else {
+        hitBoosterCell(target.row, target.col);
+        this.clearPlate(target.row, target.col, platesCleared);
+      }
+    } else if (kind === 'wave') {
+      blasts.push({ kind: 'row', row: target.row, col: target.col });
+      for (let x = 0; x < this.level.cols; x++) {
+        hitBoosterCell(target.row, x);
+      }
+    } else if (kind === 'pearl') {
+      blasts.push({ kind: 'bomb', row: target.row, col: target.col });
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          hitBoosterCell(target.row + dy, target.col + dx);
+        }
+      }
+    }
+
+    const waves: GemWave[] = [
+      this.finishClearWave(toClear, blasts, scouts, cratesDamaged, platesCleared, cleared, [], 1),
+      ...this.resolveCascades(2),
+    ];
+
+    let shuffled = false;
+    if (!this.isWon() && this.findValidMoves().length === 0) {
+      this.shuffle();
+      shuffled = true;
+    }
+    return { valid: true, waves, shuffled, won: this.isWon() };
   }
 
   getMaxCombo(): number {

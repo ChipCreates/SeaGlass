@@ -1,20 +1,56 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
-}
+  --color-accent: #D99B26;
+  --color-seafoam: #37846B;
+  --color-frost-glass: #8CE0E8;
+  --color-board-frame: #8B5E34;
+  --color-board-frame-light: #C4925A;
+  --color-board-dark: #1A2E35;
+  --color-board-cell: #233C45;
+  --color-gem-ruby: #D9383A;
+  --color-gem-amber: #E5A01D;
+  --color-gem-amethyst: #8B4FD9;
+  --color-gem-sapphire: #2474D6;
+  --color-gem-emerald: #22A05B;
 
-:root {
-  --color-canvas: #dce4ea;
-  --color-surface: rgba(248, 250, 251, 0.9);
-  --color-surface-solid: #f4f6f8;
-  --color-ink: #162026;
-  --color-ink-muted: #52616b;
-  --color-border: rgba(22, 32, 38, 0.14);
-  --color-accent: #1f5c4e;
-  --color-accent-hover: #184a3f;
+  --color-light-primary: #00513D;
+  --color-light-on-primary: #FFFFFF;
+  --color-light-primary-container: #176B53;
+  --color-light-on-primary-container: #9BE9CA;
+  --color-light-secondary: #7F5700;
+  --color-light-on-secondary: #FFFFFF;
+  --color-light-secondary-container: #FDBA45;
+  --color-light-on-secondary-container: #6F4B00;
+  --color-light-tertiary: #73342C;
+  --color-light-on-tertiary: #FFFFFF;
+  --color-light-error: #BA1A1A;
+  --color-light-background: #F7FAF6;
+  --color-light-on-background: #181C1A;
+  --color-light-surface: #F7FAF6;
+  --color-light-surface-container-lowest: #FFFFFF;
+  --color-light-surface-container-low: #F1F4F0;
+  --color-light-surface-container: #EBEFEB;
+  --color-light-surface-container-high: #E6E9E5;
+  --color-light-surface-container-highest: #E0E3E0;
+  --color-light-on-surface: #181C1A;
+  --color-light-surface-variant: #DAE5DE;
+  --color-light-on-surface-variant: #3F4944;
+  --color-light-outline: #6F7974;
+  --color-light-outline-variant: #BEC9C2;
+
+  --font-display: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-headline: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-title: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-label: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --radius-sm: 6px;
+  --radius-default: 12px;
+  --radius-md: 16px;
+  --radius-lg: 20px;
+  --radius-xl: 24px;
 }
 
 html,
@@ -25,14 +61,11 @@ body,
   margin: 0;
   padding: 0;
   overflow: hidden;
-  background-color: var(--color-canvas);
-  color: var(--color-ink);
-  font-family: var(--font-sans);
+  background-color: #F7FAF6;
+  color: #181C1A;
+  font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  user-select: none;
-  -webkit-user-select: none;
-  touch-action: none;
 }
 
 canvas {
@@ -42,6 +75,32 @@ canvas {
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+/* Tactile bottom-lip button shadow from Tidepool Emerald & Shell design system */
+.stitch-btn-primary {
+  box-shadow: 0 3px 0 0 #003829, 0 6px 14px rgba(0, 81, 61, 0.22);
+}
+.stitch-btn-primary:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 0 #003829, 0 2px 6px rgba(0, 81, 61, 0.18);
+}
+
+.stitch-btn-surface {
+  box-shadow: 0 2px 0 0 #BEC9C2;
+}
+.stitch-btn-surface:active {
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 0 #BEC9C2;
+}
+
+/* Hide scrollbars cleanly inside scrollable app views */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

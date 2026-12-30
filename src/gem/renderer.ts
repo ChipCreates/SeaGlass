@@ -7,6 +7,7 @@ import {
   STORAGE_KEY_GEM_BEST,
   STORAGE_KEY_GEM_PROGRESS,
   type BlastEvent,
+  type BoosterKind,
   type CellCoord,
   type CellPiece,
   type DropKind,
@@ -97,6 +98,7 @@ interface FloatingText {
 export interface GemViewportCallbacks {
   onStateChange: (snapshot: GemSnapshot) => void;
   onFeedback: (message: string | null) => void;
+  onBoosterUsed?: (kind: BoosterKind) => void;
 }
 
 function easeOutBack(t: number): number {
@@ -107,52 +109,6 @@ function easeOutBack(t: number): number {
 
 function easeInOutQuad(t: number): number {
   return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-}
-
-function traceGemShape(ctx: CanvasRenderingContext2D, color: GemColor, r: number) {
-  ctx.beginPath();
-  if (color === 'ruby') {
-    const s = r * 0.44;
-    ctx.moveTo(-s, -r);
-    ctx.lineTo(s, -r);
-    ctx.lineTo(r, -s);
-    ctx.lineTo(r, s);
-    ctx.lineTo(s, r);
-    ctx.lineTo(-s, r);
-    ctx.lineTo(-r, s);
-    ctx.lineTo(-r, -s);
-  } else if (color === 'sapphire') {
-    ctx.moveTo(0, -r * 1.06);
-    ctx.lineTo(r * 0.96, 0);
-    ctx.lineTo(0, r * 1.06);
-    ctx.lineTo(-r * 0.96, 0);
-  } else if (color === 'emerald') {
-    const s = r * 0.88;
-    const ch = r * 0.24;
-    ctx.moveTo(-s + ch, -s);
-    ctx.lineTo(s - ch, -s);
-    ctx.lineTo(s, -s + ch);
-    ctx.lineTo(s, s - ch);
-    ctx.lineTo(s - ch, s);
-    ctx.lineTo(-s + ch, s);
-    ctx.lineTo(-s, s - ch);
-    ctx.lineTo(-s, -s + ch);
-  } else if (color === 'topaz') {
-    for (let i = 0; i < 6; i++) {
-      const a = (Math.PI / 3) * i - Math.PI / 2;
-      const px = Math.cos(a) * r * 1.02;
-      const py = Math.sin(a) * r * 1.02;
-      if (i === 0) ctx.moveTo(px, py);
-      else ctx.lineTo(px, py);
-    }
-  } else {
-    ctx.moveTo(0, -r * 1.04);
-    ctx.lineTo(r * 0.98, -r * 0.24);
-    ctx.lineTo(r * 0.62, r * 0.96);
-    ctx.lineTo(-r * 0.62, r * 0.96);
-    ctx.lineTo(-r * 0.98, -r * 0.24);
-  }
-  ctx.closePath();
 }
 
 function drawScoutSpinner(
@@ -326,75 +282,224 @@ export function drawGem(
     return;
   }
 
-  const pal = GEM_HEX[color];
+  // Comic beach & ocean pieces matching Stitch Sea Glass design system
+  const s = r / 12.2;
   ctx.save();
-  ctx.translate(0, r * 0.12);
-  traceGemShape(ctx, color, r * 0.98);
-  ctx.fillStyle = 'rgba(0,0,0,0.34)';
-  ctx.fill();
+  ctx.scale(s, s);
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+
+  if (color === 'ruby') {
+    // Coral Starfish
+    ctx.beginPath();
+    ctx.moveTo(0, -13.5);
+    ctx.lineTo(4, -5);
+    ctx.lineTo(13, -4.2);
+    ctx.lineTo(6, 2);
+    ctx.lineTo(8.2, 11.5);
+    ctx.lineTo(0, 6.5);
+    ctx.lineTo(-8.2, 11.5);
+    ctx.lineTo(-6, 2);
+    ctx.lineTo(-13, -4.2);
+    ctx.lineTo(-4, -5);
+    ctx.closePath();
+    ctx.fillStyle = '#D9383A';
+    ctx.fill();
+    ctx.strokeStyle = '#181C1A';
+    ctx.lineWidth = 2.3;
+    ctx.stroke();
+    // Highlight
+    ctx.beginPath();
+    ctx.moveTo(0, -10);
+    ctx.lineTo(2, -5);
+    ctx.lineTo(-2.5, -4.5);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(255,137,125,0.72)';
+    ctx.fill();
+    // Cheerful eyes & smile
+    ctx.fillStyle = '#181C1A';
+    ctx.beginPath();
+    ctx.arc(-2.3, -0.4, 1.25, 0, Math.PI * 2);
+    ctx.arc(2.3, -0.4, 1.25, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(-2.2, 2.5);
+    ctx.quadraticCurveTo(0, 4.1, 2.2, 2.5);
+    ctx.strokeStyle = '#181C1A';
+    ctx.lineWidth = 1.35;
+    ctx.stroke();
+  } else if (color === 'topaz') {
+    // Golden Scallop Shell
+    ctx.beginPath();
+    ctx.moveTo(0, -11.5);
+    ctx.bezierCurveTo(-7.5, -11.5, -12.5, -5.5, -11.2, 3);
+    ctx.lineTo(-5, 10);
+    ctx.lineTo(5, 10);
+    ctx.lineTo(11.2, 3);
+    ctx.bezierCurveTo(12.5, -5.5, 7.5, -11.5, 0, -11.5);
+    ctx.closePath();
+    ctx.fillStyle = '#E5A01D';
+    ctx.fill();
+    ctx.strokeStyle = '#181C1A';
+    ctx.lineWidth = 2.3;
+    ctx.stroke();
+    // Shell ribs
+    ctx.strokeStyle = 'rgba(24,28,26,0.62)';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(0, 8.5);
+    ctx.lineTo(0, -9);
+    ctx.moveTo(-3.2, 8.5);
+    ctx.lineTo(-6.2, -7);
+    ctx.moveTo(3.2, 8.5);
+    ctx.lineTo(6.2, -7);
+    ctx.stroke();
+    // Crest highlight
+    ctx.strokeStyle = '#FFEEDA';
+    ctx.lineWidth = 1.9;
+    ctx.beginPath();
+    ctx.moveTo(-7, -5);
+    ctx.quadraticCurveTo(-2, -9, 3, -7.5);
+    ctx.stroke();
+    // Hinge base
+    ctx.beginPath();
+    ctx.roundRect(-5.5, 8, 11, 4, 1.8);
+    ctx.fillStyle = '#FDBA45';
+    ctx.fill();
+    ctx.strokeStyle = '#181C1A';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  } else if (color === 'amethyst') {
+    // Amethyst Jellyfish tentacles
+    const tent = () => {
+      ctx.beginPath();
+      ctx.moveTo(-5, 1);
+      ctx.bezierCurveTo(-6.5, 5, -4, 8, -6.5, 11.5);
+      ctx.moveTo(0, 1);
+      ctx.bezierCurveTo(0, 5, -1.5, 8, 0, 12.5);
+      ctx.moveTo(5, 1);
+      ctx.bezierCurveTo(6.5, 5, 4, 8, 6.5, 11.5);
+    };
+    tent();
+    ctx.strokeStyle = '#181C1A';
+    ctx.lineWidth = 3.4;
+    ctx.stroke();
+    tent();
+    ctx.strokeStyle = '#E0D0FF';
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+    // Bell
+    ctx.beginPath();
+    ctx.moveTo(-10.5, 0.5);
+    ctx.bezierCurveTo(-10.5, -7.5, -6.2, -11.5, 0, -11.5);
+    ctx.bezierCurveTo(6.2, -11.5, 10.5, -7.5, 10.5, 0.5);
+    ctx.bezierCurveTo(7, 2, 3, 0.5, 0, 2);
+    ctx.bezierCurveTo(-3, 0.5, -7, 2, -10.5, 0.5);
+    ctx.closePath();
+    ctx.fillStyle = '#8B4FD9';
+    ctx.fill();
+    ctx.strokeStyle = '#181C1A';
+    ctx.lineWidth = 2.3;
+    ctx.stroke();
+    // Highlight
+    ctx.beginPath();
+    ctx.ellipse(-3.5, -6.4, 3.2, 1.6, -0.2, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255,255,255,0.52)';
+    ctx.fill();
+  } else if (color === 'sapphire') {
+    // Sapphire Sea Glass Drop
+    ctx.beginPath();
+    ctx.moveTo(0, -12.5);
+    ctx.bezierCurveTo(5.5, -6, 10.5, -1, 9.5, 5.5);
+    ctx.bezierCurveTo(8.5, 10.5, 4.5, 12.5, 0, 12.5);
+    ctx.bezierCurveTo(-4.5, 12.5, -8.5, 10.5, -9.5, 5.5);
+    ctx.bezierCurveTo(-10.5, -1, -5.5, -6, 0, -12.5);
+    ctx.closePath();
+    ctx.fillStyle = '#2474D6';
+    ctx.fill();
+    ctx.strokeStyle = '#181C1A';
+    ctx.lineWidth = 2.3;
+    ctx.stroke();
+    // Frost highlight arc
+    ctx.beginPath();
+    ctx.moveTo(-3.5, -3.5);
+    ctx.bezierCurveTo(-5.5, 0, -5.5, 4.5, -3.5, 7);
+    ctx.strokeStyle = '#8CE0E8';
+    ctx.lineWidth = 2.3;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(3, -2, 1.5, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255,255,255,0.75)';
+    ctx.fill();
+  } else {
+    // Emerald Sand Dollar
+    ctx.beginPath();
+    ctx.arc(0, 0, 11.8, 0, Math.PI * 2);
+    ctx.fillStyle = '#22A05B';
+    ctx.fill();
+    ctx.strokeStyle = '#181C1A';
+    ctx.lineWidth = 2.3;
+    ctx.stroke();
+    // Inner 5-point sea star pattern
+    ctx.beginPath();
+    ctx.moveTo(0, -7.5);
+    ctx.lineTo(1.8, -2.5);
+    ctx.lineTo(7, -2.5);
+    ctx.lineTo(2.8, 0.8);
+    ctx.lineTo(4.4, 6);
+    ctx.lineTo(0, 2.8);
+    ctx.lineTo(-4.4, 6);
+    ctx.lineTo(-2.8, 0.8);
+    ctx.lineTo(-7, -2.5);
+    ctx.lineTo(-1.8, -2.5);
+    ctx.closePath();
+    ctx.fillStyle = '#BBFFE3';
+    ctx.fill();
+    ctx.strokeStyle = '#181C1A';
+    ctx.lineWidth = 1.45;
+    ctx.stroke();
+  }
+
   ctx.restore();
-
-  traceGemShape(ctx, color, r);
-  const bg = ctx.createLinearGradient(-r, -r, r, r);
-  bg.addColorStop(0, pal.light);
-  bg.addColorStop(0.42, pal.base);
-  bg.addColorStop(1, pal.dark);
-  ctx.fillStyle = bg;
-  ctx.fill();
-  ctx.lineWidth = Math.max(1.4, r * 0.075);
-  ctx.strokeStyle = pal.dark;
-  ctx.stroke();
-
-  ctx.save();
-  traceGemShape(ctx, color, r * 0.58);
-  const tableGrd = ctx.createLinearGradient(-r * 0.5, -r * 0.5, r * 0.5, r * 0.5);
-  tableGrd.addColorStop(0, 'rgba(255,255,255,0.68)');
-  tableGrd.addColorStop(0.5, pal.base);
-  tableGrd.addColorStop(1, 'rgba(0,0,0,0.22)');
-  ctx.fillStyle = tableGrd;
-  ctx.fill();
-  ctx.lineWidth = Math.max(1, r * 0.045);
-  ctx.strokeStyle = 'rgba(255,255,255,0.45)';
-  ctx.stroke();
-  ctx.restore();
-
-  ctx.beginPath();
-  ctx.ellipse(-r * 0.24, -r * 0.32, r * 0.24, r * 0.12, -0.55, 0, Math.PI * 2);
-  ctx.fillStyle = 'rgba(255,255,255,0.72)';
-  ctx.fill();
 
   if (power === 'row' || power === 'col') {
     ctx.save();
     if (power === 'col') ctx.rotate(Math.PI / 2);
-    const pulse = 0.86 + Math.sin(time * 7) * 0.14;
+    const pulse = 0.88 + Math.sin(time * 7) * 0.12;
     ctx.strokeStyle = `rgba(255,248,200,${pulse})`;
     ctx.fillStyle = '#fff5bd';
-    ctx.lineWidth = Math.max(2, r * 0.12);
+    ctx.lineWidth = Math.max(2, r * 0.14);
     ctx.beginPath();
-    ctx.moveTo(-r * 0.62, 0);
-    ctx.lineTo(r * 0.62, 0);
+    ctx.moveTo(-r * 0.65, 0);
+    ctx.lineTo(r * 0.65, 0);
     ctx.stroke();
     for (const dir of [-1, 1]) {
       ctx.beginPath();
-      ctx.moveTo(dir * r * 0.92, 0);
-      ctx.lineTo(dir * r * 0.5, -r * 0.28);
-      ctx.lineTo(dir * r * 0.5, r * 0.28);
+      ctx.moveTo(dir * r * 0.96, 0);
+      ctx.lineTo(dir * r * 0.5, -r * 0.3);
+      ctx.lineTo(dir * r * 0.5, r * 0.3);
       ctx.closePath();
       ctx.fill();
+      ctx.strokeStyle = '#181C1A';
+      ctx.lineWidth = 1.1;
+      ctx.stroke();
     }
     ctx.restore();
   } else if (power === 'bomb') {
     ctx.save();
     const rs = 0.92 + Math.sin(time * 8) * 0.08;
     ctx.beginPath();
-    ctx.arc(0, 0, r * 0.66 * rs, 0, Math.PI * 2);
-    ctx.strokeStyle = '#ffe582';
-    ctx.lineWidth = Math.max(2.2, r * 0.12);
+    ctx.arc(0, 0, r * 0.78 * rs, 0, Math.PI * 2);
+    ctx.strokeStyle = '#FDBA45';
+    ctx.lineWidth = Math.max(2.6, r * 0.15);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(0, 0, r * 0.22, 0, Math.PI * 2);
-    ctx.fillStyle = '#fff6cf';
+    ctx.arc(0, 0, r * 0.28, 0, Math.PI * 2);
+    ctx.fillStyle = '#FFF6CF';
     ctx.fill();
+    ctx.strokeStyle = '#181C1A';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
     ctx.restore();
   }
 }
@@ -501,6 +606,7 @@ export class GemViewport {
   private dragStart = { x: 0, y: 0 };
   private dragOffset = { x: 0, y: 0 };
   private isDragging = false;
+  private armedBooster: BoosterKind | null = null;
 
   private busy = false;
   private waveQueue: GemWave[] = [];
@@ -597,6 +703,10 @@ export class GemViewport {
     this.audio.setEnabled(this.settings.soundEnabled);
   }
 
+  isBusy(): boolean {
+    return this.busy;
+  }
+
   loadLevel(index: number) {
     this.engine.loadLevel(index);
     this.clearTransient();
@@ -631,6 +741,56 @@ export class GemViewport {
     this.hintPair = [hint.from, hint.to];
     this.idleTime = 3.2;
     this.postFeedback('Try swapping the glowing pair', 2.0);
+  }
+
+  setArmedBooster(kind: BoosterKind | null) {
+    this.armedBooster = kind;
+    this.selected = null;
+    if (kind === 'whirl') {
+      this.armedBooster = null;
+      this.fireBooster('whirl');
+      return;
+    }
+    if (kind) {
+      const label =
+        kind === 'oar'
+          ? 'Tap any tile to clear'
+          : kind === 'wave'
+            ? 'Tap any row to sweep'
+            : 'Tap any tile for a 3×3 burst';
+      this.postFeedback(label, 2.4);
+    }
+  }
+
+  addBonusMovesAndBomb(extraMoves = 5) {
+    const coord = this.engine.addBonusMovesAndBomb(extraMoves);
+    this.syncBoardExact();
+    if (coord) {
+      this.spawnBurst(coord.col, coord.row, '#FDBA45', 18);
+    }
+    this.audio.playPowerSpawn();
+    this.emitState();
+    this.postFeedback(`+${extraMoves} moves + Anchor Bomb!`, 2.2);
+  }
+
+  private fireBooster(kind: BoosterKind, target?: CellCoord) {
+    if (this.busy || this.engine.isWon()) return;
+    const res = this.engine.applyBooster(kind, target);
+    if (!res.valid) return;
+    this.armedBooster = null;
+    this.callbacks.onBoosterUsed?.(kind);
+    if (kind === 'whirl') {
+      this.syncBoardExact();
+      this.audio.playScoutLaunch();
+      this.emitState();
+      this.postFeedback('Tide Whirl reshuffled!', 1.6);
+      return;
+    }
+    this.busy = true;
+    this.waveQueue = res.waves;
+    this.pendingShuffled = res.shuffled;
+    this.pendingWon = res.won;
+    this.waveTimer = 0;
   }
 
   private clearTransient() {
@@ -719,6 +879,8 @@ export class GemViewport {
       score,
       bestScore: this.bestScore,
       moves: this.engine.getMoves(),
+      movesRemaining: this.engine.getMovesRemaining(),
+      movesLimit: this.engine.getMovesLimit(),
       maxCombo: this.engine.getMaxCombo(),
       undoDepth: this.engine.getUndoDepth(),
       goals: this.engine.getGoals(),
@@ -745,17 +907,14 @@ export class GemViewport {
 
     const cols = this.engine.cols;
     const rows = this.engine.rows;
-    const padTop = h < 760 ? 60 : 72;
-    const padBottom = h < 760 ? 66 : 76;
-    const padSide = w < 640 ? 12 : 24;
-    const frameAllowance = 26;
-    const availW = Math.max(180, w - padSide * 2 - frameAllowance);
-    const availH = Math.max(260, h - padTop - padBottom - frameAllowance);
-    const cell = Math.max(18, Math.floor(Math.min(availW / cols, availH / rows, 62)));
+    const frameAllowance = 18;
+    const availW = Math.max(180, w - 10 - frameAllowance);
+    const availH = Math.max(240, h - 8 - frameAllowance);
+    const cell = Math.max(24, Math.floor(Math.min(availW / cols, availH / rows, 64)));
     const boardW = cell * cols;
     const boardH = cell * rows;
     const x = Math.round((w - boardW) / 2);
-    const y = Math.round(padTop + frameAllowance * 0.45 + (availH - boardH) / 2);
+    const y = Math.round((h - boardH) / 2);
     this.boardRect = { x, y, width: boardW, height: boardH, cell };
   }
 
@@ -782,6 +941,11 @@ export class GemViewport {
     const coord = this.pointToCell(e.clientX, e.clientY);
     if (!coord) {
       this.selected = null;
+      return;
+    }
+
+    if (this.armedBooster) {
+      this.fireBooster(this.armedBooster, coord);
       return;
     }
 
@@ -1407,114 +1571,122 @@ export class GemViewport {
     }
 
     const { x, y, width, height, cell } = this.boardRect;
-    const framePad = Math.max(8, Math.round(cell * 0.2));
+    const framePad = Math.max(7, Math.round(cell * 0.17));
     const exitCols = this.engine.getLevel().exitCols;
 
-    // Subtle luminous harbor halo behind the board so the walnut frame lifts off the cove
+    // Exact Stitch driftwood frame (#8B5E34 fill + #C4925A warm light border)
     ctx.save();
-    ctx.shadowColor = 'rgba(12, 26, 36, 0.42)';
-    ctx.shadowBlur = 34;
-    ctx.shadowOffsetY = 14;
-    ctx.fillStyle = '#5c3c24';
+    ctx.shadowColor = 'rgba(24, 28, 26, 0.28)';
+    ctx.shadowBlur = 22;
+    ctx.shadowOffsetY = 8;
+    ctx.fillStyle = '#8B5E34';
     ctx.beginPath();
     ctx.roundRect(x - framePad, y - framePad, width + framePad * 2, height + framePad * 2, 16);
     ctx.fill();
     ctx.restore();
 
-    // Inner bevel highlight along top & left of walnut frame
-    ctx.strokeStyle = 'rgba(255, 224, 170, 0.28)';
-    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = '#C4925A';
+    ctx.lineWidth = 2.5;
     ctx.beginPath();
     ctx.roundRect(
-      x - framePad + 1.5,
-      y - framePad + 1.5,
-      width + framePad * 2 - 3,
-      height + framePad * 2 - 3,
+      x - framePad + 1,
+      y - framePad + 1,
+      width + framePad * 2 - 2,
+      height + framePad * 2 - 2,
       15,
     );
     ctx.stroke();
 
-    // Brass inner bezel + corner rivets
-    ctx.strokeStyle = '#d4a64a';
-    ctx.lineWidth = 2.5;
+    // Inner subtle edge around dark board grid
+    ctx.strokeStyle = 'rgba(196, 146, 90, 0.45)';
+    ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.roundRect(x - 3, y - 3, width + 6, height + 6, 10);
+    ctx.roundRect(x - 1, y - 1, width + 2, height + 2, 8);
     ctx.stroke();
 
-    ctx.fillStyle = '#e8c15e';
-    for (const rx of [x - framePad * 0.5, x + width + framePad * 0.5]) {
-      for (const ry of [y - framePad * 0.5, y + height + framePad * 0.5]) {
-        ctx.beginPath();
-        ctx.arc(rx, ry, Math.max(2.2, Math.min(3.2, cell * 0.075)), 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-
-    // Bottom emerald dock exit markers when level has rescue drops!
+    // Bottom emerald dock exit markers when level has rescue drops
     if (exitCols.length > 0) {
-      const bob = Math.sin(this.clockTime * 4.5) * Math.min(2.6, cell * 0.06);
-      const triW = Math.max(4.5, Math.min(7, cell * 0.16));
-      const triH = Math.max(6, Math.min(9, cell * 0.2));
+      const bob = Math.sin(this.clockTime * 4.5) * Math.min(2.4, cell * 0.055);
+      const triW = Math.max(4, Math.min(6.5, cell * 0.15));
+      const triH = Math.max(5.5, Math.min(8.5, cell * 0.19));
       for (const ec of exitCols) {
         const cx = x + (ec + 0.5) * cell;
-        const ey = y + height + 3;
-        ctx.fillStyle = '#248358';
+        const ey = y + height + 2;
+        ctx.fillStyle = '#00513D';
         ctx.beginPath();
-        ctx.roundRect(x + ec * cell + 3, ey - 1, cell - 6, framePad + 3, [0, 0, 5, 5]);
+        ctx.roundRect(x + ec * cell + 3, ey - 1, cell - 6, framePad + 2, [0, 0, 5, 5]);
         ctx.fill();
-        ctx.fillStyle = '#ffe582';
+        ctx.fillStyle = '#FDBA45';
         ctx.beginPath();
-        ctx.moveTo(cx, ey + 2 + triH + bob);
-        ctx.lineTo(cx - triW, ey + 2 + bob);
-        ctx.lineTo(cx + triW, ey + 2 + bob);
+        ctx.moveTo(cx, ey + 1.5 + triH + bob);
+        ctx.lineTo(cx - triW, ey + 1.5 + bob);
+        ctx.lineTo(cx + triW, ey + 1.5 + bob);
         ctx.closePath();
         ctx.fill();
       }
     }
 
-    // Clip to velvet board interior
+    // Clip to board interior (#1A2E35 / #233C45 Stitch checkerboard)
     ctx.save();
     ctx.beginPath();
-    ctx.roundRect(x, y, width, height, 8);
+    ctx.roundRect(x, y, width, height, 7);
     ctx.clip();
 
-    // Checkerboard dark slate velvet slots + frosted sea-glass plates
     for (let r = 0; r < this.engine.rows; r++) {
       for (let c = 0; c < this.engine.cols; c++) {
         const tx = x + c * cell;
         const ty = y + r * cell;
-        ctx.fillStyle = (r + c) % 2 === 0 ? '#22313e' : '#2a3c4b';
+        ctx.fillStyle = (r + c) % 2 === 0 ? '#1A2E35' : '#233C45';
         ctx.fillRect(tx, ty, cell + 0.5, cell + 0.5);
 
         if (this.plateDisplayHp.has(`${r},${c}`)) {
-          const pad = 3;
-          const pg = ctx.createLinearGradient(tx, ty, tx + cell, ty + cell);
-          pg.addColorStop(0, 'rgba(130, 224, 232, 0.72)');
-          pg.addColorStop(1, 'rgba(42, 146, 158, 0.78)');
-          ctx.fillStyle = pg;
-          ctx.beginPath();
-          ctx.roundRect(tx + pad, ty + pad, cell - pad * 2, cell - pad * 2, 7);
-          ctx.fill();
-          ctx.strokeStyle = 'rgba(218, 250, 255, 0.8)';
-          ctx.lineWidth = 1.6;
-          ctx.stroke();
+          ctx.fillStyle = 'rgba(140, 224, 232, 0.28)';
+          ctx.fillRect(tx, ty, cell + 0.5, cell + 0.5);
+          ctx.strokeStyle = '#8CE0E8';
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(tx + 0.75, ty + 0.75, cell - 1.5, cell - 1.5);
         }
       }
     }
 
-    // Hover highlight
-    if (this.hoverCell && !this.busy && !this.engine.isWon()) {
+    // Armed booster target preview
+    if (this.armedBooster && this.hoverCell && !this.busy && !this.engine.isWon()) {
+      ctx.fillStyle = 'rgba(253, 186, 69, 0.26)';
+      ctx.strokeStyle = '#FDBA45';
+      ctx.lineWidth = 2.5;
+      if (this.armedBooster === 'oar') {
+        ctx.fillRect(x + this.hoverCell.col * cell, y + this.hoverCell.row * cell, cell, cell);
+        ctx.strokeRect(
+          x + this.hoverCell.col * cell + 1.5,
+          y + this.hoverCell.row * cell + 1.5,
+          cell - 3,
+          cell - 3,
+        );
+      } else if (this.armedBooster === 'wave') {
+        ctx.fillRect(x, y + this.hoverCell.row * cell, width, cell);
+        ctx.strokeRect(x + 1.5, y + this.hoverCell.row * cell + 1.5, width - 3, cell - 3);
+      } else if (this.armedBooster === 'pearl') {
+        const c0 = Math.max(0, this.hoverCell.col - 1);
+        const r0 = Math.max(0, this.hoverCell.row - 1);
+        const c1 = Math.min(this.engine.cols - 1, this.hoverCell.col + 1);
+        const r1 = Math.min(this.engine.rows - 1, this.hoverCell.row + 1);
+        const bw = (c1 - c0 + 1) * cell;
+        const bh = (r1 - r0 + 1) * cell;
+        ctx.fillRect(x + c0 * cell, y + r0 * cell, bw, bh);
+        ctx.strokeRect(x + c0 * cell + 1.5, y + r0 * cell + 1.5, bw - 3, bh - 3);
+      }
+    } else if (this.hoverCell && !this.busy && !this.engine.isWon()) {
       ctx.fillStyle = 'rgba(255,255,255,0.08)';
       ctx.fillRect(x + this.hoverCell.col * cell, y + this.hoverCell.row * cell, cell, cell);
     }
 
-    // Hint glow
+    // Hint glow (accent #D99B26)
     if (this.hintPair && !this.busy && !this.engine.isWon()) {
-      const pulse = 0.45 + Math.abs(Math.sin(this.clockTime * 4.8)) * 0.5;
-      ctx.strokeStyle = `rgba(255, 214, 92, ${pulse})`;
-      ctx.lineWidth = 3.5;
+      const pulse = 0.55 + Math.abs(Math.sin(this.clockTime * 4.8)) * 0.45;
+      ctx.strokeStyle = `rgba(253, 186, 69, ${pulse})`;
+      ctx.lineWidth = 3;
       for (const p of this.hintPair) {
-        ctx.strokeRect(x + p.col * cell + 3, y + p.row * cell + 3, cell - 6, cell - 6);
+        ctx.strokeRect(x + p.col * cell + 2, y + p.row * cell + 2, cell - 4, cell - 4);
       }
     }
 
@@ -1541,7 +1713,7 @@ export class GemViewport {
       drawCrate(ctx, x + c * cell + ox, y + r * cell, cell, hp);
     });
 
-    const gemRadius = cell * 0.37;
+    const gemRadius = cell * 0.42;
     const draggedId =
       this.isDragging && this.dragCell
         ? this.engine.getGrid()[this.dragCell.row]?.[this.dragCell.col]?.piece?.id ?? -1
