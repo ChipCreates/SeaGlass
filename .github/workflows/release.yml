@@ -122,12 +122,7 @@ jobs:
           if [ ! -d "src-tauri/gen/android" ]; then
             cargo tauri android init --ci
           fi
-          # Apply Sea Glass Android launcher icons over Tauri's default init template icons
-          rm -f src-tauri/gen/android/app/src/main/res/drawable*/ic_launcher_foreground.xml \
-                src-tauri/gen/android/app/src/main/res/drawable*/ic_launcher_background.xml
-          cp -rf src-tauri/icons/android/* src-tauri/gen/android/app/src/main/res/
-          cp -f src-tauri/icons/android/mipmap-anydpi-v26/ic_launcher.xml \
-                src-tauri/gen/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+          bash scripts/patch-android-project.sh
           cargo tauri android build --apk --aab
 
           # Use repository keystore secrets when provided; otherwise generate a self-signed keystore
