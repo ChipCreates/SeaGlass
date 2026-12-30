@@ -192,5 +192,5 @@ jobs:
           TAG="${GITHUB_REF_NAME}"
           FILES=$(find android-artifacts/dist-android -maxdepth 1 \( -name "*-signed.apk" -o -name "*.aab" \) | sort -u)
           if [ -n "$FILES" ]; then
-            gh release upload "$TAG" $FILES --clobber
+            gh release upload "$TAG" $FILES --repo "${{ github.repository }}" --clobber
           fi
