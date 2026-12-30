@@ -6,9 +6,9 @@ use rand::{Rng, SeedableRng};
 use crate::levels::levels;
 use crate::types::{
     BlastEvent, BlastKind, BoardCell, BoosterKind, CellCoord, CellPiece, ClearedColor,
-    ClearedGemEvent, CrateDamageEvent, EngineSnapshot, FallEvent, GemColor,
-    GemMoveResult, GemPower, GemSwap, GemWave, GoalKind, GoalState, LevelDef, RescuedDropEvent,
-    ScoutFlightEvent, ScoutPayload, SpawnedPowerEvent,
+    ClearedGemEvent, CrateDamageEvent, EngineSnapshot, FallEvent, GemColor, GemMoveResult,
+    GemPower, GemSwap, GemWave, GoalKind, GoalState, LevelDef, RescuedDropEvent, ScoutFlightEvent,
+    ScoutPayload, SpawnedPowerEvent,
 };
 
 const MAX_UNDO: usize = 40;
@@ -494,7 +494,10 @@ impl GemEngine {
                             CellCoord { row: r, col: c },
                             CellCoord { row: r, col: c + 1 },
                             CellCoord { row: r + 1, col: c },
-                            CellCoord { row: r + 1, col: c + 1 },
+                            CellCoord {
+                                row: r + 1,
+                                col: c + 1,
+                            },
                         ],
                     });
                 }
@@ -511,12 +514,7 @@ impl GemEngine {
         let mut freq = [0u32; 5];
         for row in &self.grid {
             for cell in row {
-                if let Some(CellPiece::Gem {
-                    color,
-                    power,
-                    ..
-                }) = cell.piece
-                {
+                if let Some(CellPiece::Gem { color, power, .. }) = cell.piece {
                     if power != Some(GemPower::Prism) {
                         let idx = GemColor::ALL.iter().position(|c| *c == color).unwrap_or(0);
                         freq[idx] += 1;
@@ -524,7 +522,11 @@ impl GemEngine {
                 }
             }
         }
-        let (best_idx, _) = freq.iter().enumerate().max_by_key(|(_, v)| *v).unwrap_or((0, &0));
+        let (best_idx, _) = freq
+            .iter()
+            .enumerate()
+            .max_by_key(|(_, v)| *v)
+            .unwrap_or((0, &0));
         GemColor::ALL[best_idx]
     }
 
@@ -674,8 +676,19 @@ impl GemEngine {
         if let Some(p) = maybe_pow {
             if !triggered.contains(&(nru, ncu)) {
                 self.expand_power(
-                    nru, ncu, p, Some(col), to_clear, blasts, scouts, crates_damaged,
-                    plates_cleared, cleared, crate_seen, triggered, scout_exclude,
+                    nru,
+                    ncu,
+                    p,
+                    Some(col),
+                    to_clear,
+                    blasts,
+                    scouts,
+                    crates_damaged,
+                    plates_cleared,
+                    cleared,
+                    crate_seen,
+                    triggered,
+                    scout_exclude,
                 );
             }
         }
@@ -712,7 +725,19 @@ impl GemEngine {
                     targets: None,
                 });
                 for x in 0..self.cols() {
-                    self.hit_power_cell(r as isize, x as isize, to_clear, blasts, scouts, crates_damaged, plates_cleared, cleared, crate_seen, triggered, scout_exclude);
+                    self.hit_power_cell(
+                        r as isize,
+                        x as isize,
+                        to_clear,
+                        blasts,
+                        scouts,
+                        crates_damaged,
+                        plates_cleared,
+                        cleared,
+                        crate_seen,
+                        triggered,
+                        scout_exclude,
+                    );
                 }
             }
             GemPower::Col => {
@@ -724,7 +749,19 @@ impl GemEngine {
                     targets: None,
                 });
                 for y in 0..self.rows() {
-                    self.hit_power_cell(y as isize, c as isize, to_clear, blasts, scouts, crates_damaged, plates_cleared, cleared, crate_seen, triggered, scout_exclude);
+                    self.hit_power_cell(
+                        y as isize,
+                        c as isize,
+                        to_clear,
+                        blasts,
+                        scouts,
+                        crates_damaged,
+                        plates_cleared,
+                        cleared,
+                        crate_seen,
+                        triggered,
+                        scout_exclude,
+                    );
                 }
             }
             GemPower::Bomb => {
@@ -737,13 +774,37 @@ impl GemEngine {
                 });
                 for dy in -1..=1 {
                     for dx in -1..=1 {
-                        self.hit_power_cell(r as isize + dy, c as isize + dx, to_clear, blasts, scouts, crates_damaged, plates_cleared, cleared, crate_seen, triggered, scout_exclude);
+                        self.hit_power_cell(
+                            r as isize + dy,
+                            c as isize + dx,
+                            to_clear,
+                            blasts,
+                            scouts,
+                            crates_damaged,
+                            plates_cleared,
+                            cleared,
+                            crate_seen,
+                            triggered,
+                            scout_exclude,
+                        );
                     }
                 }
             }
             GemPower::Scout => {
                 for (dr, dc) in [(-1, 0), (1, 0), (0, -1), (0, 1)] {
-                    self.hit_power_cell(r as isize + dr, c as isize + dc, to_clear, blasts, scouts, crates_damaged, plates_cleared, cleared, crate_seen, triggered, scout_exclude);
+                    self.hit_power_cell(
+                        r as isize + dr,
+                        c as isize + dc,
+                        to_clear,
+                        blasts,
+                        scouts,
+                        crates_damaged,
+                        plates_cleared,
+                        cleared,
+                        crate_seen,
+                        triggered,
+                        scout_exclude,
+                    );
                 }
                 if let Some(target) = self.choose_scout_target(scout_exclude) {
                     scout_exclude.insert((target.row, target.col));
@@ -755,7 +816,19 @@ impl GemEngine {
                         color: target_color.unwrap_or(GemColor::Topaz),
                         payload: ScoutPayload::None,
                     });
-                    self.hit_power_cell(target.row as isize, target.col as isize, to_clear, blasts, scouts, crates_damaged, plates_cleared, cleared, crate_seen, triggered, scout_exclude);
+                    self.hit_power_cell(
+                        target.row as isize,
+                        target.col as isize,
+                        to_clear,
+                        blasts,
+                        scouts,
+                        crates_damaged,
+                        plates_cleared,
+                        cleared,
+                        crate_seen,
+                        triggered,
+                        scout_exclude,
+                    );
                     self.clear_plate(target.row, target.col, plates_cleared);
                 }
             }
@@ -784,7 +857,19 @@ impl GemEngine {
                     targets: Some(targets.clone()),
                 });
                 for p in targets {
-                    self.hit_power_cell(p.row as isize, p.col as isize, to_clear, blasts, scouts, crates_damaged, plates_cleared, cleared, crate_seen, triggered, scout_exclude);
+                    self.hit_power_cell(
+                        p.row as isize,
+                        p.col as isize,
+                        to_clear,
+                        blasts,
+                        scouts,
+                        crates_damaged,
+                        plates_cleared,
+                        cleared,
+                        crate_seen,
+                        triggered,
+                        scout_exclude,
+                    );
                     for (dr, dc) in [(-1, 0), (1, 0), (0, -1), (0, 1)] {
                         self.damage_crate(
                             p.row as isize + dr,
@@ -849,7 +934,18 @@ impl GemEngine {
         let mut triggered = HashSet::new();
         let mut scout_exclude = HashSet::new();
 
-        let hit = |this: &mut Self, nr: isize, nc: isize, to_clear: &mut HashSet<_>, blasts: &mut Vec<_>, scouts: &mut Vec<_>, cd: &mut Vec<_>, pc: &mut Vec<_>, cl: &mut Vec<_>, cs: &mut HashSet<_>, tr: &mut HashSet<_>, se: &mut HashSet<_>| {
+        let hit = |this: &mut Self,
+                   nr: isize,
+                   nc: isize,
+                   to_clear: &mut HashSet<_>,
+                   blasts: &mut Vec<_>,
+                   scouts: &mut Vec<_>,
+                   cd: &mut Vec<_>,
+                   pc: &mut Vec<_>,
+                   cl: &mut Vec<_>,
+                   cs: &mut HashSet<_>,
+                   tr: &mut HashSet<_>,
+                   se: &mut HashSet<_>| {
             if !this.in_bounds(nr, nc) {
                 return;
             }
@@ -862,7 +958,21 @@ impl GemEngine {
                 to_clear.insert((nru, ncu));
                 if let Some(p) = power {
                     if !tr.contains(&(nru, ncu)) {
-                        this.expand_power(nru, ncu, p, Some(color), to_clear, blasts, scouts, cd, pc, cl, cs, tr, se);
+                        this.expand_power(
+                            nru,
+                            ncu,
+                            p,
+                            Some(color),
+                            to_clear,
+                            blasts,
+                            scouts,
+                            cd,
+                            pc,
+                            cl,
+                            cs,
+                            tr,
+                            se,
+                        );
                     }
                 }
             }
@@ -871,30 +981,96 @@ impl GemEngine {
         match kind {
             BoosterKind::Oar => {
                 if self.grid[t.row][t.col].crate_hp > 0 {
-                    self.damage_crate(t.row as isize, t.col as isize, &mut crates_damaged, &mut cleared, &mut crate_seen);
+                    self.damage_crate(
+                        t.row as isize,
+                        t.col as isize,
+                        &mut crates_damaged,
+                        &mut cleared,
+                        &mut crate_seen,
+                    );
                 } else {
-                    hit(self, t.row as isize, t.col as isize, &mut to_clear, &mut blasts, &mut scouts, &mut crates_damaged, &mut plates_cleared, &mut cleared, &mut crate_seen, &mut triggered, &mut scout_exclude);
+                    hit(
+                        self,
+                        t.row as isize,
+                        t.col as isize,
+                        &mut to_clear,
+                        &mut blasts,
+                        &mut scouts,
+                        &mut crates_damaged,
+                        &mut plates_cleared,
+                        &mut cleared,
+                        &mut crate_seen,
+                        &mut triggered,
+                        &mut scout_exclude,
+                    );
                     self.clear_plate(t.row, t.col, &mut plates_cleared);
                 }
             }
             BoosterKind::Wave => {
-                blasts.push(BlastEvent { kind: BlastKind::Row, row: t.row, col: t.col, target_color: None, targets: None });
+                blasts.push(BlastEvent {
+                    kind: BlastKind::Row,
+                    row: t.row,
+                    col: t.col,
+                    target_color: None,
+                    targets: None,
+                });
                 for x in 0..self.cols() {
-                    hit(self, t.row as isize, x as isize, &mut to_clear, &mut blasts, &mut scouts, &mut crates_damaged, &mut plates_cleared, &mut cleared, &mut crate_seen, &mut triggered, &mut scout_exclude);
+                    hit(
+                        self,
+                        t.row as isize,
+                        x as isize,
+                        &mut to_clear,
+                        &mut blasts,
+                        &mut scouts,
+                        &mut crates_damaged,
+                        &mut plates_cleared,
+                        &mut cleared,
+                        &mut crate_seen,
+                        &mut triggered,
+                        &mut scout_exclude,
+                    );
                 }
             }
             BoosterKind::Pearl => {
-                blasts.push(BlastEvent { kind: BlastKind::Bomb, row: t.row, col: t.col, target_color: None, targets: None });
+                blasts.push(BlastEvent {
+                    kind: BlastKind::Bomb,
+                    row: t.row,
+                    col: t.col,
+                    target_color: None,
+                    targets: None,
+                });
                 for dy in -1..=1 {
                     for dx in -1..=1 {
-                        hit(self, t.row as isize + dy, t.col as isize + dx, &mut to_clear, &mut blasts, &mut scouts, &mut crates_damaged, &mut plates_cleared, &mut cleared, &mut crate_seen, &mut triggered, &mut scout_exclude);
+                        hit(
+                            self,
+                            t.row as isize + dy,
+                            t.col as isize + dx,
+                            &mut to_clear,
+                            &mut blasts,
+                            &mut scouts,
+                            &mut crates_damaged,
+                            &mut plates_cleared,
+                            &mut cleared,
+                            &mut crate_seen,
+                            &mut triggered,
+                            &mut scout_exclude,
+                        );
                     }
                 }
             }
             BoosterKind::Whirl => unreachable!(),
         }
 
-        let mut waves = vec![self.finish_clear_wave(to_clear, blasts, scouts, crates_damaged, plates_cleared, cleared, vec![], 1)];
+        let mut waves = vec![self.finish_clear_wave(
+            to_clear,
+            blasts,
+            scouts,
+            crates_damaged,
+            plates_cleared,
+            cleared,
+            vec![],
+            1,
+        )];
         waves.extend(self.resolve_cascades(2));
 
         let mut shuffled = false;
@@ -902,31 +1078,62 @@ impl GemEngine {
             self.shuffle();
             shuffled = true;
         }
-        GemMoveResult { valid: true, waves, shuffled, won: self.is_won() }
+        GemMoveResult {
+            valid: true,
+            waves,
+            shuffled,
+            won: self.is_won(),
+        }
     }
 
     pub fn attempt_swap(&mut self, from: CellCoord, to: CellCoord) -> GemMoveResult {
         if !self.in_bounds(from.row as isize, from.col as isize)
             || !self.in_bounds(to.row as isize, to.col as isize)
         {
-            return GemMoveResult { valid: false, waves: vec![], shuffled: false, won: false };
+            return GemMoveResult {
+                valid: false,
+                waves: vec![],
+                shuffled: false,
+                won: false,
+            };
         }
         let dist = from.row.abs_diff(to.row) + from.col.abs_diff(to.col);
         if dist != 1 {
-            return GemMoveResult { valid: false, waves: vec![], shuffled: false, won: false };
+            return GemMoveResult {
+                valid: false,
+                waves: vec![],
+                shuffled: false,
+                won: false,
+            };
         }
         if self.grid[from.row][from.col].crate_hp > 0 || self.grid[to.row][to.col].crate_hp > 0 {
-            return GemMoveResult { valid: false, waves: vec![], shuffled: false, won: false };
+            return GemMoveResult {
+                valid: false,
+                waves: vec![],
+                shuffled: false,
+                won: false,
+            };
         }
         let (Some(pa), Some(pb)) = (
             self.grid[from.row][from.col].piece.clone(),
             self.grid[to.row][to.col].piece.clone(),
         ) else {
-            return GemMoveResult { valid: false, waves: vec![], shuffled: false, won: false };
+            return GemMoveResult {
+                valid: false,
+                waves: vec![],
+                shuffled: false,
+                won: false,
+            };
         };
 
-        let pow_a = match &pa { CellPiece::Gem { power, .. } => *power, _ => None };
-        let pow_b = match &pb { CellPiece::Gem { power, .. } => *power, _ => None };
+        let pow_a = match &pa {
+            CellPiece::Gem { power, .. } => *power,
+            _ => None,
+        };
+        let pow_b = match &pb {
+            CellPiece::Gem { power, .. } => *power,
+            _ => None,
+        };
         let is_prism = (pow_a == Some(GemPower::Prism) && matches!(pb, CellPiece::Gem { .. }))
             || (pow_b == Some(GemPower::Prism) && matches!(pa, CellPiece::Gem { .. }));
         let is_double = pow_a.is_some() && pow_b.is_some();
@@ -941,7 +1148,12 @@ impl GemEngine {
                 self.shuffle();
                 shuffled = true;
             }
-            return GemMoveResult { valid: true, waves, shuffled, won: self.is_won() };
+            return GemMoveResult {
+                valid: true,
+                waves,
+                shuffled,
+                won: self.is_won(),
+            };
         }
 
         // Tentative swap
@@ -951,13 +1163,22 @@ impl GemEngine {
         let squares = self.find_squares();
         let exit_cols = &self.all_levels[self.level_index].exit_cols;
         let last_row = self.rows() - 1;
-        let direct_exit = (matches!(pa, CellPiece::Drop { .. }) && to.row == last_row && exit_cols.contains(&to.col))
-            || (matches!(pb, CellPiece::Drop { .. }) && from.row == last_row && exit_cols.contains(&from.col));
+        let direct_exit = (matches!(pa, CellPiece::Drop { .. })
+            && to.row == last_row
+            && exit_cols.contains(&to.col))
+            || (matches!(pb, CellPiece::Drop { .. })
+                && from.row == last_row
+                && exit_cols.contains(&from.col));
 
         if runs.is_empty() && squares.is_empty() && !direct_exit {
             self.grid[from.row][from.col].piece = Some(pa);
             self.grid[to.row][to.col].piece = Some(pb);
-            return GemMoveResult { valid: false, waves: vec![], shuffled: false, won: false };
+            return GemMoveResult {
+                valid: false,
+                waves: vec![],
+                shuffled: false,
+                won: false,
+            };
         }
 
         // Push clean pre-swap snapshot
@@ -997,25 +1218,59 @@ impl GemEngine {
             self.shuffle();
             shuffled = true;
         }
-        GemMoveResult { valid: true, waves, shuffled, won: self.is_won() }
+        GemMoveResult {
+            valid: true,
+            waves,
+            shuffled,
+            won: self.is_won(),
+        }
     }
 
-    fn execute_combo_swap(&mut self, from: CellCoord, to: CellCoord, a: &CellPiece, b: &CellPiece) -> GemWave {
-        let mut to_clear: HashSet<(usize, usize)> = [(from.row, from.col), (to.row, to.col)].into_iter().collect();
+    fn execute_combo_swap(
+        &mut self,
+        from: CellCoord,
+        to: CellCoord,
+        a: &CellPiece,
+        b: &CellPiece,
+    ) -> GemWave {
+        let mut to_clear: HashSet<(usize, usize)> = [(from.row, from.col), (to.row, to.col)]
+            .into_iter()
+            .collect();
         let mut blasts = Vec::new();
         let mut scouts = Vec::new();
         let mut crates_damaged = Vec::new();
         let mut plates_cleared = Vec::new();
         let mut cleared = Vec::new();
         let mut crate_seen = HashSet::new();
-        let mut triggered: HashSet<(usize, usize)> = [(from.row, from.col), (to.row, to.col)].into_iter().collect();
+        let mut triggered: HashSet<(usize, usize)> = [(from.row, from.col), (to.row, to.col)]
+            .into_iter()
+            .collect();
         let mut scout_exclude = triggered.clone();
 
-        let (col_a, pow_a) = match a { CellPiece::Gem { color, power, .. } => (*color, *power), _ => (GemColor::Ruby, None) };
-        let (col_b, pow_b) = match b { CellPiece::Gem { color, power, .. } => (*color, *power), _ => (GemColor::Ruby, None) };
+        let (col_a, pow_a) = match a {
+            CellPiece::Gem { color, power, .. } => (*color, *power),
+            _ => (GemColor::Ruby, None),
+        };
+        let (col_b, pow_b) = match b {
+            CellPiece::Gem { color, power, .. } => (*color, *power),
+            _ => (GemColor::Ruby, None),
+        };
 
-        let hit = |this: &mut Self, nr: isize, nc: isize, to_clear: &mut HashSet<_>, blasts: &mut Vec<_>, scouts: &mut Vec<_>, cd: &mut Vec<_>, pc: &mut Vec<_>, cl: &mut Vec<_>, cs: &mut HashSet<_>, tr: &mut HashSet<_>, se: &mut HashSet<_>| {
-            if !this.in_bounds(nr, nc) { return; }
+        let hit = |this: &mut Self,
+                   nr: isize,
+                   nc: isize,
+                   to_clear: &mut HashSet<_>,
+                   blasts: &mut Vec<_>,
+                   scouts: &mut Vec<_>,
+                   cd: &mut Vec<_>,
+                   pc: &mut Vec<_>,
+                   cl: &mut Vec<_>,
+                   cs: &mut HashSet<_>,
+                   tr: &mut HashSet<_>,
+                   se: &mut HashSet<_>| {
+            if !this.in_bounds(nr, nc) {
+                return;
+            }
             let (nru, ncu) = (nr as usize, nc as usize);
             if this.grid[nru][ncu].crate_hp > 0 {
                 this.damage_crate(nr, nc, cd, cl, cs);
@@ -1025,25 +1280,55 @@ impl GemEngine {
                 to_clear.insert((nru, ncu));
                 if let Some(p) = power {
                     if !tr.contains(&(nru, ncu)) {
-                        this.expand_power(nru, ncu, p, Some(color), to_clear, blasts, scouts, cd, pc, cl, cs, tr, se);
+                        this.expand_power(
+                            nru,
+                            ncu,
+                            p,
+                            Some(color),
+                            to_clear,
+                            blasts,
+                            scouts,
+                            cd,
+                            pc,
+                            cl,
+                            cs,
+                            tr,
+                            se,
+                        );
                     }
                 }
             }
         };
 
         if pow_a == Some(GemPower::Prism) && pow_b == Some(GemPower::Prism) {
-            blasts.push(BlastEvent { kind: BlastKind::Sweep, row: to.row, col: to.col, target_color: None, targets: None });
+            blasts.push(BlastEvent {
+                kind: BlastKind::Sweep,
+                row: to.row,
+                col: to.col,
+                target_color: None,
+                targets: None,
+            });
             for r in 0..self.rows() {
                 for c in 0..self.cols() {
                     if self.grid[r][c].crate_hp > 0 {
-                        self.damage_crate(r as isize, c as isize, &mut crates_damaged, &mut cleared, &mut crate_seen);
+                        self.damage_crate(
+                            r as isize,
+                            c as isize,
+                            &mut crates_damaged,
+                            &mut cleared,
+                            &mut crate_seen,
+                        );
                     } else if matches!(self.grid[r][c].piece, Some(CellPiece::Gem { .. })) {
                         to_clear.insert((r, c));
                     }
                 }
             }
         } else if pow_a == Some(GemPower::Prism) || pow_b == Some(GemPower::Prism) {
-            let (target_color, other_pow) = if pow_a == Some(GemPower::Prism) { (col_b, pow_b) } else { (col_a, pow_a) };
+            let (target_color, other_pow) = if pow_a == Some(GemPower::Prism) {
+                (col_b, pow_b)
+            } else {
+                (col_a, pow_a)
+            };
             let mut targets = Vec::new();
             for r in 0..self.rows() {
                 for c in 0..self.cols() {
@@ -1054,50 +1339,258 @@ impl GemEngine {
                     }
                 }
             }
-            blasts.push(BlastEvent { kind: BlastKind::Prism, row: to.row, col: to.col, target_color: Some(target_color), targets: Some(targets.clone()) });
+            blasts.push(BlastEvent {
+                kind: BlastKind::Prism,
+                row: to.row,
+                col: to.col,
+                target_color: Some(target_color),
+                targets: Some(targets.clone()),
+            });
             for p in targets {
                 match other_pow {
                     Some(GemPower::Row | GemPower::Col) => {
                         let horiz = self.rng.gen_bool(0.5);
-                        blasts.push(BlastEvent { kind: if horiz { BlastKind::Row } else { BlastKind::Col }, row: p.row, col: p.col, target_color: None, targets: None });
+                        blasts.push(BlastEvent {
+                            kind: if horiz {
+                                BlastKind::Row
+                            } else {
+                                BlastKind::Col
+                            },
+                            row: p.row,
+                            col: p.col,
+                            target_color: None,
+                            targets: None,
+                        });
                         if horiz {
-                            for x in 0..self.cols() { hit(self, p.row as isize, x as isize, &mut to_clear, &mut blasts, &mut scouts, &mut crates_damaged, &mut plates_cleared, &mut cleared, &mut crate_seen, &mut triggered, &mut scout_exclude); }
+                            for x in 0..self.cols() {
+                                hit(
+                                    self,
+                                    p.row as isize,
+                                    x as isize,
+                                    &mut to_clear,
+                                    &mut blasts,
+                                    &mut scouts,
+                                    &mut crates_damaged,
+                                    &mut plates_cleared,
+                                    &mut cleared,
+                                    &mut crate_seen,
+                                    &mut triggered,
+                                    &mut scout_exclude,
+                                );
+                            }
                         } else {
-                            for y in 0..self.rows() { hit(self, y as isize, p.col as isize, &mut to_clear, &mut blasts, &mut scouts, &mut crates_damaged, &mut plates_cleared, &mut cleared, &mut crate_seen, &mut triggered, &mut scout_exclude); }
+                            for y in 0..self.rows() {
+                                hit(
+                                    self,
+                                    y as isize,
+                                    p.col as isize,
+                                    &mut to_clear,
+                                    &mut blasts,
+                                    &mut scouts,
+                                    &mut crates_damaged,
+                                    &mut plates_cleared,
+                                    &mut cleared,
+                                    &mut crate_seen,
+                                    &mut triggered,
+                                    &mut scout_exclude,
+                                );
+                            }
                         }
                     }
                     Some(GemPower::Bomb) => {
-                        blasts.push(BlastEvent { kind: BlastKind::Bomb, row: p.row, col: p.col, target_color: None, targets: None });
-                        for dy in -1..=1 { for dx in -1..=1 { hit(self, p.row as isize + dy, p.col as isize + dx, &mut to_clear, &mut blasts, &mut scouts, &mut crates_damaged, &mut plates_cleared, &mut cleared, &mut crate_seen, &mut triggered, &mut scout_exclude); } }
+                        blasts.push(BlastEvent {
+                            kind: BlastKind::Bomb,
+                            row: p.row,
+                            col: p.col,
+                            target_color: None,
+                            targets: None,
+                        });
+                        for dy in -1..=1 {
+                            for dx in -1..=1 {
+                                hit(
+                                    self,
+                                    p.row as isize + dy,
+                                    p.col as isize + dx,
+                                    &mut to_clear,
+                                    &mut blasts,
+                                    &mut scouts,
+                                    &mut crates_damaged,
+                                    &mut plates_cleared,
+                                    &mut cleared,
+                                    &mut crate_seen,
+                                    &mut triggered,
+                                    &mut scout_exclude,
+                                );
+                            }
+                        }
                     }
                     _ => {
-                        hit(self, p.row as isize, p.col as isize, &mut to_clear, &mut blasts, &mut scouts, &mut crates_damaged, &mut plates_cleared, &mut cleared, &mut crate_seen, &mut triggered, &mut scout_exclude);
+                        hit(
+                            self,
+                            p.row as isize,
+                            p.col as isize,
+                            &mut to_clear,
+                            &mut blasts,
+                            &mut scouts,
+                            &mut crates_damaged,
+                            &mut plates_cleared,
+                            &mut cleared,
+                            &mut crate_seen,
+                            &mut triggered,
+                            &mut scout_exclude,
+                        );
                     }
                 }
             }
         } else if pow_a == Some(GemPower::Bomb) && pow_b == Some(GemPower::Bomb) {
-            blasts.push(BlastEvent { kind: BlastKind::SuperBomb, row: to.row, col: to.col, target_color: None, targets: None });
-            for dy in -2..=2 { for dx in -2..=2 { hit(self, to.row as isize + dy, to.col as isize + dx, &mut to_clear, &mut blasts, &mut scouts, &mut crates_damaged, &mut plates_cleared, &mut cleared, &mut crate_seen, &mut triggered, &mut scout_exclude); } }
+            blasts.push(BlastEvent {
+                kind: BlastKind::SuperBomb,
+                row: to.row,
+                col: to.col,
+                target_color: None,
+                targets: None,
+            });
+            for dy in -2..=2 {
+                for dx in -2..=2 {
+                    hit(
+                        self,
+                        to.row as isize + dy,
+                        to.col as isize + dx,
+                        &mut to_clear,
+                        &mut blasts,
+                        &mut scouts,
+                        &mut crates_damaged,
+                        &mut plates_cleared,
+                        &mut cleared,
+                        &mut crate_seen,
+                        &mut triggered,
+                        &mut scout_exclude,
+                    );
+                }
+            }
         } else if pow_a == Some(GemPower::Bomb) || pow_b == Some(GemPower::Bomb) {
-            blasts.push(BlastEvent { kind: BlastKind::MegaCross, row: to.row, col: to.col, target_color: None, targets: None });
+            blasts.push(BlastEvent {
+                kind: BlastKind::MegaCross,
+                row: to.row,
+                col: to.col,
+                target_color: None,
+                targets: None,
+            });
             for off in -1..=1isize {
-                for x in 0..self.cols() { hit(self, to.row as isize + off, x as isize, &mut to_clear, &mut blasts, &mut scouts, &mut crates_damaged, &mut plates_cleared, &mut cleared, &mut crate_seen, &mut triggered, &mut scout_exclude); }
-                for y in 0..self.rows() { hit(self, y as isize, to.col as isize + off, &mut to_clear, &mut blasts, &mut scouts, &mut crates_damaged, &mut plates_cleared, &mut cleared, &mut crate_seen, &mut triggered, &mut scout_exclude); }
+                for x in 0..self.cols() {
+                    hit(
+                        self,
+                        to.row as isize + off,
+                        x as isize,
+                        &mut to_clear,
+                        &mut blasts,
+                        &mut scouts,
+                        &mut crates_damaged,
+                        &mut plates_cleared,
+                        &mut cleared,
+                        &mut crate_seen,
+                        &mut triggered,
+                        &mut scout_exclude,
+                    );
+                }
+                for y in 0..self.rows() {
+                    hit(
+                        self,
+                        y as isize,
+                        to.col as isize + off,
+                        &mut to_clear,
+                        &mut blasts,
+                        &mut scouts,
+                        &mut crates_damaged,
+                        &mut plates_cleared,
+                        &mut cleared,
+                        &mut crate_seen,
+                        &mut triggered,
+                        &mut scout_exclude,
+                    );
+                }
             }
         } else if pow_a == Some(GemPower::Scout) && pow_b == Some(GemPower::Scout) {
             for _ in 0..3 {
-                let Some(tgt) = self.choose_scout_target(&scout_exclude) else { break };
+                let Some(tgt) = self.choose_scout_target(&scout_exclude) else {
+                    break;
+                };
                 scout_exclude.insert((tgt.row, tgt.col));
-                scouts.push(ScoutFlightEvent { from_row: to.row, from_col: to.col, to_row: tgt.row, to_col: tgt.col, color: col_a, payload: ScoutPayload::None });
-                hit(self, tgt.row as isize, tgt.col as isize, &mut to_clear, &mut blasts, &mut scouts, &mut crates_damaged, &mut plates_cleared, &mut cleared, &mut crate_seen, &mut triggered, &mut scout_exclude);
+                scouts.push(ScoutFlightEvent {
+                    from_row: to.row,
+                    from_col: to.col,
+                    to_row: tgt.row,
+                    to_col: tgt.col,
+                    color: col_a,
+                    payload: ScoutPayload::None,
+                });
+                hit(
+                    self,
+                    tgt.row as isize,
+                    tgt.col as isize,
+                    &mut to_clear,
+                    &mut blasts,
+                    &mut scouts,
+                    &mut crates_damaged,
+                    &mut plates_cleared,
+                    &mut cleared,
+                    &mut crate_seen,
+                    &mut triggered,
+                    &mut scout_exclude,
+                );
             }
         } else {
-            blasts.push(BlastEvent { kind: BlastKind::Cross, row: to.row, col: to.col, target_color: None, targets: None });
-            for x in 0..self.cols() { hit(self, to.row as isize, x as isize, &mut to_clear, &mut blasts, &mut scouts, &mut crates_damaged, &mut plates_cleared, &mut cleared, &mut crate_seen, &mut triggered, &mut scout_exclude); }
-            for y in 0..self.rows() { hit(self, y as isize, to.col as isize, &mut to_clear, &mut blasts, &mut scouts, &mut crates_damaged, &mut plates_cleared, &mut cleared, &mut crate_seen, &mut triggered, &mut scout_exclude); }
+            blasts.push(BlastEvent {
+                kind: BlastKind::Cross,
+                row: to.row,
+                col: to.col,
+                target_color: None,
+                targets: None,
+            });
+            for x in 0..self.cols() {
+                hit(
+                    self,
+                    to.row as isize,
+                    x as isize,
+                    &mut to_clear,
+                    &mut blasts,
+                    &mut scouts,
+                    &mut crates_damaged,
+                    &mut plates_cleared,
+                    &mut cleared,
+                    &mut crate_seen,
+                    &mut triggered,
+                    &mut scout_exclude,
+                );
+            }
+            for y in 0..self.rows() {
+                hit(
+                    self,
+                    y as isize,
+                    to.col as isize,
+                    &mut to_clear,
+                    &mut blasts,
+                    &mut scouts,
+                    &mut crates_damaged,
+                    &mut plates_cleared,
+                    &mut cleared,
+                    &mut crate_seen,
+                    &mut triggered,
+                    &mut scout_exclude,
+                );
+            }
         }
 
-        self.finish_clear_wave(to_clear, blasts, scouts, crates_damaged, plates_cleared, cleared, vec![], 1)
+        self.finish_clear_wave(
+            to_clear,
+            blasts,
+            scouts,
+            crates_damaged,
+            plates_cleared,
+            cleared,
+            vec![],
+            1,
+        )
     }
 
     fn resolve_matches_wave(
@@ -1120,24 +1613,37 @@ impl GemEngine {
 
         let mut used = vec![false; runs.len()];
         for i in 0..runs.len() {
-            if used[i] { continue; }
+            if used[i] {
+                continue;
+            }
             used[i] = true;
             let mut group = vec![runs[i].clone()];
-            let mut cells: HashSet<(usize, usize)> = runs[i].cells.iter().map(|p| (p.row, p.col)).collect();
+            let mut cells: HashSet<(usize, usize)> =
+                runs[i].cells.iter().map(|p| (p.row, p.col)).collect();
             let mut expanded = true;
             while expanded {
                 expanded = false;
                 for j in 0..runs.len() {
-                    if used[j] || runs[j].color != runs[i].color { continue; }
-                    if runs[j].cells.iter().any(|p| cells.contains(&(p.row, p.col))) {
+                    if used[j] || runs[j].color != runs[i].color {
+                        continue;
+                    }
+                    if runs[j]
+                        .cells
+                        .iter()
+                        .any(|p| cells.contains(&(p.row, p.col)))
+                    {
                         used[j] = true;
-                        for p in &runs[j].cells { cells.insert((p.row, p.col)); }
+                        for p in &runs[j].cells {
+                            cells.insert((p.row, p.col));
+                        }
                         group.push(runs[j].clone());
                         expanded = true;
                     }
                 }
             }
-            for k in &cells { to_clear.insert(*k); }
+            for k in &cells {
+                to_clear.insert(*k);
+            }
             let longest = group.iter().map(|g| g.cells.len()).max().unwrap_or(0);
             let has_h = group.iter().any(|g| g.orientation == b'h');
             let has_v = group.iter().any(|g| g.orientation == b'v');
@@ -1146,7 +1652,11 @@ impl GemEngine {
             } else if has_h && has_v {
                 Some(GemPower::Bomb)
             } else if longest == 4 {
-                Some(if group[0].orientation == b'h' { GemPower::Row } else { GemPower::Col })
+                Some(if group[0].orientation == b'h' {
+                    GemPower::Row
+                } else {
+                    GemPower::Col
+                })
             } else {
                 None
             };
@@ -1166,8 +1676,12 @@ impl GemEngine {
 
         for sq in squares {
             let keys: Vec<_> = sq.cells.iter().map(|p| (p.row, p.col)).collect();
-            for k in &keys { to_clear.insert(*k); }
-            if keys.iter().any(|k| spawns.contains_key(k)) { continue; }
+            for k in &keys {
+                to_clear.insert(*k);
+            }
+            if keys.iter().any(|k| spawns.contains_key(k)) {
+                continue;
+            }
             let mut chosen = keys[0];
             for pref in preferred {
                 if keys.contains(&(pref.row, pref.col)) {
@@ -1181,18 +1695,57 @@ impl GemEngine {
         let initial_clear: Vec<_> = to_clear.iter().copied().collect();
         for (r, c) in &initial_clear {
             for (dr, dc) in [(-1, 0), (1, 0), (0, -1), (0, 1)] {
-                self.damage_crate(*r as isize + dr, *c as isize + dc, &mut crates_damaged, &mut cleared, &mut crate_seen);
+                self.damage_crate(
+                    *r as isize + dr,
+                    *c as isize + dc,
+                    &mut crates_damaged,
+                    &mut cleared,
+                    &mut crate_seen,
+                );
             }
         }
         for (r, c) in initial_clear {
-            if spawns.contains_key(&(r, c)) { continue; }
-            if let Some(CellPiece::Gem { color, power: Some(p), .. }) = self.grid[r][c].piece {
-                self.expand_power(r, c, p, Some(color), &mut to_clear, &mut blasts, &mut scouts, &mut crates_damaged, &mut plates_cleared, &mut cleared, &mut crate_seen, &mut triggered, &mut scout_exclude);
+            if spawns.contains_key(&(r, c)) {
+                continue;
+            }
+            if let Some(CellPiece::Gem {
+                color,
+                power: Some(p),
+                ..
+            }) = self.grid[r][c].piece
+            {
+                self.expand_power(
+                    r,
+                    c,
+                    p,
+                    Some(color),
+                    &mut to_clear,
+                    &mut blasts,
+                    &mut scouts,
+                    &mut crates_damaged,
+                    &mut plates_cleared,
+                    &mut cleared,
+                    &mut crate_seen,
+                    &mut triggered,
+                    &mut scout_exclude,
+                );
             }
         }
 
-        let spawn_plans = spawns.into_iter().map(|((r, c), (col, p))| (r, c, col, p)).collect();
-        self.finish_clear_wave(to_clear, blasts, scouts, crates_damaged, plates_cleared, cleared, spawn_plans, combo)
+        let spawn_plans = spawns
+            .into_iter()
+            .map(|((r, c), (col, p))| (r, c, col, p))
+            .collect();
+        self.finish_clear_wave(
+            to_clear,
+            blasts,
+            scouts,
+            crates_damaged,
+            plates_cleared,
+            cleared,
+            spawn_plans,
+            combo,
+        )
     }
 
     #[allow(clippy::too_many_arguments)]
@@ -1207,7 +1760,9 @@ impl GemEngine {
         spawn_plans: Vec<(usize, usize, GemColor, GemPower)>,
         combo: u32,
     ) -> GemWave {
-        if combo > self.max_combo { self.max_combo = combo; }
+        if combo > self.max_combo {
+            self.max_combo = combo;
+        }
         let spawn_map: HashMap<(usize, usize), (GemColor, GemPower)> = spawn_plans
             .into_iter()
             .map(|(r, c, col, p)| ((r, c), (col, p)))
@@ -1218,17 +1773,35 @@ impl GemEngine {
         let mut coords: Vec<_> = to_clear.into_iter().collect();
         coords.sort();
         for (r, c) in coords {
-            let Some(CellPiece::Gem { id, color, power }) = self.grid[r][c].piece.clone() else { continue; };
+            let Some(CellPiece::Gem { id, color, power }) = self.grid[r][c].piece.clone() else {
+                continue;
+            };
             if power != Some(GemPower::Prism) {
                 self.count_add(color.as_goal_kind(), 1);
             }
             self.clear_plate(r, c, &mut plates_cleared);
-            cleared.push(ClearedGemEvent { id: id as i64, row: r, col: c, color: color.into(), power });
+            cleared.push(ClearedGemEvent {
+                id: id as i64,
+                row: r,
+                col: c,
+                color: color.into(),
+                power,
+            });
             if let Some(&(sc, sp)) = spawn_map.get(&(r, c)) {
                 let new_id = self.next_id;
                 self.next_id += 1;
-                self.grid[r][c].piece = Some(CellPiece::Gem { id: new_id, color: sc, power: Some(sp) });
-                spawned.push(SpawnedPowerEvent { id: new_id, row: r, col: c, color: sc, power: sp });
+                self.grid[r][c].piece = Some(CellPiece::Gem {
+                    id: new_id,
+                    color: sc,
+                    power: Some(sp),
+                });
+                spawned.push(SpawnedPowerEvent {
+                    id: new_id,
+                    row: r,
+                    col: c,
+                    color: sc,
+                    power: sp,
+                });
                 points += 140 * combo;
             } else {
                 self.grid[r][c].piece = None;
@@ -1241,17 +1814,35 @@ impl GemEngine {
         self.collect_bottom_drops(&mut rescued);
         let falls = self.apply_gravity_and_refill();
 
-        GemWave { combo, points, cleared, crates_damaged, plates_cleared, rescued, spawned, blasts, scouts, falls }
+        GemWave {
+            combo,
+            points,
+            cleared,
+            crates_damaged,
+            plates_cleared,
+            rescued,
+            spawned,
+            blasts,
+            scouts,
+            falls,
+        }
     }
 
     fn collect_bottom_drops(&mut self, rescued: &mut Vec<RescuedDropEvent>) {
         let exits = self.all_levels[self.level_index].exit_cols.clone();
-        if exits.is_empty() { return; }
+        if exits.is_empty() {
+            return;
+        }
         let bottom = self.rows() - 1;
         for c in exits {
             if let Some(CellPiece::Drop { id, drop }) = self.grid[bottom][c].piece {
                 self.count_add(drop.as_goal_kind(), 1);
-                rescued.push(RescuedDropEvent { id, row: bottom, col: c, drop });
+                rescued.push(RescuedDropEvent {
+                    id,
+                    row: bottom,
+                    col: c,
+                    drop,
+                });
                 self.grid[bottom][c].piece = None;
                 self.score += 500;
             }
@@ -1265,11 +1856,23 @@ impl GemEngine {
         let drop_vertical = |this: &mut Self, falls: &mut Vec<FallEvent>| {
             for c in 0..cols {
                 for r in (0..rows).rev() {
-                    if this.grid[r][c].crate_hp > 0 || this.grid[r][c].piece.is_some() { continue; }
+                    if this.grid[r][c].crate_hp > 0 || this.grid[r][c].piece.is_some() {
+                        continue;
+                    }
                     for sr in (0..r).rev() {
-                        if this.grid[sr][c].crate_hp > 0 { break; }
+                        if this.grid[sr][c].crate_hp > 0 {
+                            break;
+                        }
                         if let Some(piece) = this.grid[sr][c].piece.take() {
-                            falls.push(FallEvent { id: piece.id(), from_row: sr as i32, from_col: c, to_row: r, to_col: c, piece: piece.clone(), is_new: false });
+                            falls.push(FallEvent {
+                                id: piece.id(),
+                                from_row: sr as i32,
+                                from_col: c,
+                                to_row: r,
+                                to_col: c,
+                                piece: piece.clone(),
+                                is_new: false,
+                            });
                             this.grid[r][c].piece = Some(piece);
                             break;
                         }
@@ -1285,15 +1888,29 @@ impl GemEngine {
             moved = false;
             for r in (1..rows).rev() {
                 for c in 0..cols {
-                    if self.grid[r][c].crate_hp > 0 || self.grid[r][c].piece.is_some() { continue; }
-                    if self.grid[r - 1][c].crate_hp == 0 { continue; }
+                    if self.grid[r][c].crate_hp > 0 || self.grid[r][c].piece.is_some() {
+                        continue;
+                    }
+                    if self.grid[r - 1][c].crate_hp == 0 {
+                        continue;
+                    }
                     for dc in [-1isize, 1isize] {
                         let sc = c as isize + dc;
-                        if !self.in_bounds(r as isize - 1, sc) { continue; }
+                        if !self.in_bounds(r as isize - 1, sc) {
+                            continue;
+                        }
                         let scu = sc as usize;
                         if self.grid[r - 1][scu].crate_hp == 0 {
                             if let Some(piece) = self.grid[r - 1][scu].piece.take() {
-                                falls.push(FallEvent { id: piece.id(), from_row: (r - 1) as i32, from_col: scu, to_row: r, to_col: c, piece: piece.clone(), is_new: false });
+                                falls.push(FallEvent {
+                                    id: piece.id(),
+                                    from_row: (r - 1) as i32,
+                                    from_col: scu,
+                                    to_row: r,
+                                    to_col: c,
+                                    piece: piece.clone(),
+                                    is_new: false,
+                                });
                                 self.grid[r][c].piece = Some(piece);
                                 moved = true;
                                 break;
@@ -1309,13 +1926,27 @@ impl GemEngine {
         for c in 0..cols {
             let mut spawn_idx = 1i32;
             for r in (0..rows).rev() {
-                if self.grid[r][c].crate_hp > 0 { break; }
+                if self.grid[r][c].crate_hp > 0 {
+                    break;
+                }
                 if self.grid[r][c].piece.is_none() {
                     let color = GemColor::ALL[self.rng.gen_range(0..GemColor::ALL.len())];
                     let id = self.next_id;
                     self.next_id += 1;
-                    let piece = CellPiece::Gem { id, color, power: None };
-                    falls.push(FallEvent { id, from_row: -spawn_idx, from_col: c, to_row: r, to_col: c, piece: piece.clone(), is_new: true });
+                    let piece = CellPiece::Gem {
+                        id,
+                        color,
+                        power: None,
+                    };
+                    falls.push(FallEvent {
+                        id,
+                        from_row: -spawn_idx,
+                        from_col: c,
+                        to_row: r,
+                        to_col: c,
+                        piece: piece.clone(),
+                        is_new: true,
+                    });
                     self.grid[r][c].piece = Some(piece);
                     spawn_idx += 1;
                 }
@@ -1332,12 +1963,25 @@ impl GemEngine {
             self.collect_bottom_drops(&mut rescued);
             if !rescued.is_empty() {
                 let falls = self.apply_gravity_and_refill();
-                waves.push(GemWave { combo, points: 500, cleared: vec![], crates_damaged: vec![], plates_cleared: vec![], rescued, spawned: vec![], blasts: vec![], scouts: vec![], falls });
+                waves.push(GemWave {
+                    combo,
+                    points: 500,
+                    cleared: vec![],
+                    crates_damaged: vec![],
+                    plates_cleared: vec![],
+                    rescued,
+                    spawned: vec![],
+                    blasts: vec![],
+                    scouts: vec![],
+                    falls,
+                });
                 continue;
             }
             let runs = self.find_runs();
             let squares = self.find_squares();
-            if runs.is_empty() && squares.is_empty() { break; }
+            if runs.is_empty() && squares.is_empty() {
+                break;
+            }
             waves.push(self.resolve_matches_wave(runs, squares, combo, &[]));
             combo += 1;
         }
@@ -1350,16 +1994,34 @@ impl GemEngine {
         for r in 0..rows {
             for c in 0..cols {
                 for (r2, c2) in [(r, c + 1), (r + 1, c)] {
-                    if !self.in_bounds(r2 as isize, c2 as isize) { continue; }
-                    if self.grid[r][c].crate_hp > 0 || self.grid[r2][c2].crate_hp > 0 { continue; }
-                    let (Some(a), Some(b)) = (self.grid[r][c].piece.clone(), self.grid[r2][c2].piece.clone()) else { continue; };
-                    let pa = match &a { CellPiece::Gem { power, .. } => *power, _ => None };
-                    let pb = match &b { CellPiece::Gem { power, .. } => *power, _ => None };
+                    if !self.in_bounds(r2 as isize, c2 as isize) {
+                        continue;
+                    }
+                    if self.grid[r][c].crate_hp > 0 || self.grid[r2][c2].crate_hp > 0 {
+                        continue;
+                    }
+                    let (Some(a), Some(b)) = (
+                        self.grid[r][c].piece.clone(),
+                        self.grid[r2][c2].piece.clone(),
+                    ) else {
+                        continue;
+                    };
+                    let pa = match &a {
+                        CellPiece::Gem { power, .. } => *power,
+                        _ => None,
+                    };
+                    let pb = match &b {
+                        CellPiece::Gem { power, .. } => *power,
+                        _ => None,
+                    };
                     if (pa == Some(GemPower::Prism) && matches!(b, CellPiece::Gem { .. }))
                         || (pb == Some(GemPower::Prism) && matches!(a, CellPiece::Gem { .. }))
                         || (pa.is_some() && pb.is_some())
                     {
-                        moves.push(GemSwap { from: CellCoord { row: r, col: c }, to: CellCoord { row: r2, col: c2 } });
+                        moves.push(GemSwap {
+                            from: CellCoord { row: r, col: c },
+                            to: CellCoord { row: r2, col: c2 },
+                        });
                         continue;
                     }
                     self.grid[r][c].piece = Some(b.clone());
@@ -1368,7 +2030,10 @@ impl GemEngine {
                     self.grid[r][c].piece = Some(a);
                     self.grid[r2][c2].piece = Some(b);
                     if ok {
-                        moves.push(GemSwap { from: CellCoord { row: r, col: c }, to: CellCoord { row: r2, col: c2 } });
+                        moves.push(GemSwap {
+                            from: CellCoord { row: r, col: c },
+                            to: CellCoord { row: r2, col: c2 },
+                        });
                     }
                 }
             }
@@ -1378,7 +2043,9 @@ impl GemEngine {
 
     pub fn find_best_hint(&mut self) -> Option<GemSwap> {
         let moves = self.find_valid_moves();
-        if moves.is_empty() { return None; }
+        if moves.is_empty() {
+            return None;
+        }
         for m in &moves {
             let a = self.grid[m.from.row][m.from.col].piece.as_ref();
             let b = self.grid[m.to.row][m.to.col].piece.as_ref();
@@ -1440,13 +2107,26 @@ mod tests {
         for lvl in levels() {
             let crate_set: HashSet<_> = lvl.crates.iter().map(|(r, c, _)| (*r, *c)).collect();
             let plate_set: HashSet<_> = lvl.plates.iter().copied().collect();
-            assert_eq!(crate_set.intersection(&plate_set).count(), 0, "overlap on level {}", lvl.id);
+            assert_eq!(
+                crate_set.intersection(&plate_set).count(),
+                0,
+                "overlap on level {}",
+                lvl.id
+            );
             for g in &lvl.goals {
                 if g.kind == GoalKind::Crate {
-                    assert!(lvl.crates.len() as u32 >= g.target, "crate goal on level {}", lvl.id);
+                    assert!(
+                        lvl.crates.len() as u32 >= g.target,
+                        "crate goal on level {}",
+                        lvl.id
+                    );
                 }
                 if g.kind == GoalKind::Plate {
-                    assert!(lvl.plates.len() as u32 >= g.target, "plate goal on level {}", lvl.id);
+                    assert!(
+                        lvl.plates.len() as u32 >= g.target,
+                        "plate goal on level {}",
+                        lvl.id
+                    );
                 }
             }
         }

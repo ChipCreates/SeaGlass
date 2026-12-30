@@ -50,10 +50,8 @@ impl SeaGlassDb {
             )
             .unwrap_or(0);
         if version < 1 {
-            self.conn.execute(
-                "INSERT OR IGNORE INTO schema_meta (version) VALUES (1)",
-                [],
-            )?;
+            self.conn
+                .execute("INSERT OR IGNORE INTO schema_meta (version) VALUES (1)", [])?;
         }
         Ok(())
     }
@@ -115,7 +113,9 @@ impl SeaGlassDb {
 
         let mut completed_tasks = Vec::new();
         {
-            let mut stmt = self.conn.prepare("SELECT task_id FROM cove_tasks ORDER BY task_id")?;
+            let mut stmt = self
+                .conn
+                .prepare("SELECT task_id FROM cove_tasks ORDER BY task_id")?;
             let rows = stmt.query_map([], |row| row.get::<_, String>(0))?;
             for r in rows {
                 completed_tasks.push(r?);
