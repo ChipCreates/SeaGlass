@@ -1,6 +1,7 @@
 import hollisImg from '../assets/stitch/barnaby.webp';
 import coveMapImg from '../assets/stitch/cove_map.webp';
 import ginaImg from '../assets/stitch/gina.webp';
+import lanternDuskMapImg from '../assets/stitch/lantern_dusk_map.webp';
 import lighthouseLagoonImg from '../assets/stitch/lighthouse_lagoon.webp';
 import marenImg from '../assets/stitch/maren.webp';
 import soraiaImg from '../assets/stitch/marina.webp';
@@ -15,6 +16,7 @@ import type { LocationId } from '../gem/types';
 export const STITCH_ASSETS = {
   coveMap: coveMapImg,
   lighthouseLagoon: lighthouseLagoonImg,
+  lanternDuskMap: lanternDuskMapImg,
   hollis: hollisImg,
   soraia: soraiaImg,
   noodle: noodleImg,
@@ -29,5 +31,5 @@ export const STITCH_ASSETS = {
 export const LOCATION_BACKDROPS: Record<LocationId, string> = {
   cove: STITCH_ASSETS.coveMap,
   lagoon: STITCH_ASSETS.lighthouseLagoon,
-  dusk: STITCH_ASSETS.twilightBanner,
+  dusk: STITCH_ASSETS.lanternDuskMap,
 };
