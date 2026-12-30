@@ -307,6 +307,7 @@ export default function App() {
           wave: prev.boosters.wave + 1,
           pearl: prev.boosters.pearl + 1,
           whirl: prev.boosters.whirl + 1,
+          spyglass: prev.boosters.spyglass + 1,
         },
       };
     });

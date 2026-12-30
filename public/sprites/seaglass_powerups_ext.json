@@ -1,0 +1,176 @@
+{
+  "sheet": "seaglass_powerups_ext",
+  "cols": 3,
+  "rows": 2,
+  "count": 6,
+  "scales": {
+    "1x": {
+      "image": "seaglass_powerups_ext@1x.png",
+      "tileSize": 64,
+      "width": 192,
+      "height": 128,
+      "frames": {
+        "riptide_cross": {
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "row": 0,
+          "col": 0
+        },
+        "harbor_flare": {
+          "x": 64,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "row": 0,
+          "col": 1
+        },
+        "siren_conch": {
+          "x": 128,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "row": 0,
+          "col": 2
+        },
+        "message_bottle": {
+          "x": 0,
+          "y": 64,
+          "w": 64,
+          "h": 64,
+          "row": 1,
+          "col": 0
+        },
+        "brass_spyglass": {
+          "x": 64,
+          "y": 64,
+          "w": 64,
+          "h": 64,
+          "row": 1,
+          "col": 1
+        },
+        "barnacle_lock": {
+          "x": 128,
+          "y": 64,
+          "w": 64,
+          "h": 64,
+          "row": 1,
+          "col": 2
+        }
+      }
+    },
+    "2x": {
+      "image": "seaglass_powerups_ext@2x.png",
+      "tileSize": 128,
+      "width": 384,
+      "height": 256,
+      "frames": {
+        "riptide_cross": {
+          "x": 0,
+          "y": 0,
+          "w": 128,
+          "h": 128,
+          "row": 0,
+          "col": 0
+        },
+        "harbor_flare": {
+          "x": 128,
+          "y": 0,
+          "w": 128,
+          "h": 128,
+          "row": 0,
+          "col": 1
+        },
+        "siren_conch": {
+          "x": 256,
+          "y": 0,
+          "w": 128,
+          "h": 128,
+          "row": 0,
+          "col": 2
+        },
+        "message_bottle": {
+          "x": 0,
+          "y": 128,
+          "w": 128,
+          "h": 128,
+          "row": 1,
+          "col": 0
+        },
+        "brass_spyglass": {
+          "x": 128,
+          "y": 128,
+          "w": 128,
+          "h": 128,
+          "row": 1,
+          "col": 1
+        },
+        "barnacle_lock": {
+          "x": 256,
+          "y": 128,
+          "w": 128,
+          "h": 128,
+          "row": 1,
+          "col": 2
+        }
+      }
+    },
+    "3x": {
+      "image": "seaglass_powerups_ext@3x.png",
+      "tileSize": 192,
+      "width": 576,
+      "height": 384,
+      "frames": {
+        "riptide_cross": {
+          "x": 0,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "row": 0,
+          "col": 0
+        },
+        "harbor_flare": {
+          "x": 192,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "row": 0,
+          "col": 1
+        },
+        "siren_conch": {
+          "x": 384,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "row": 0,
+          "col": 2
+        },
+        "message_bottle": {
+          "x": 0,
+          "y": 192,
+          "w": 192,
+          "h": 192,
+          "row": 1,
+          "col": 0
+        },
+        "brass_spyglass": {
+          "x": 192,
+          "y": 192,
+          "w": 192,
+          "h": 192,
+          "row": 1,
+          "col": 1
+        },
+        "barnacle_lock": {
+          "x": 384,
+          "y": 192,
+          "w": 192,
+          "h": 192,
+          "row": 1,
+          "col": 2
+        }
+      }
+    }
+  }
+}

@@ -1223,6 +1223,11 @@ export class GemViewport {
       this.postFeedback('Match gems next to crates to crack them', 1.6);
       return;
     }
+    if ((cellA.barnacleHp ?? 0) > 0 || (cellB.barnacleHp ?? 0) > 0) {
+      this.audio.playInvalid();
+      this.postFeedback('Barnacle-locked! Match through it to snap the net', 1.8);
+      return;
+    }
     if (!cellA.piece || !cellB.piece) return;
 
     this.selected = null;
@@ -1468,7 +1473,7 @@ export class GemViewport {
         v.dieElapsed = 0;
         this.dyingVisuals.push(v);
       }
-      if (cl.color !== 'lantern' && cl.color !== 'treasure') {
+      if (cl.color !== 'lantern' && cl.color !== 'treasure' && cl.color !== 'bottle') {
         this.spawnBurst(cl.col, cl.row, GEM_HEX[cl.color].light, 7);
         if (goalKinds.has(cl.color)) {
           this.spawnGoalOrb(cl.col, cl.row, GEM_HEX[cl.color].rim);
@@ -1936,6 +1941,22 @@ export class GemViewport {
       if (v.piece.kind === 'drop') drawDropItem(ctx, gemRadius, v.piece.drop, this.clockTime);
       else drawGem(ctx, gemRadius, v.piece.color, v.piece.power, this.clockTime);
       ctx.restore();
+    }
+
+    // Barnacle Lock overlays (drawn over locked gems)
+    const lockGrid = this.engine.getGrid();
+    for (let r = 0; r < this.engine.rows; r++) {
+      for (let c = 0; c < this.engine.cols; c++) {
+        if ((lockGrid[r]?.[c]?.barnacleHp ?? 0) > 0) {
+          spriteBank.drawPowerup(
+            ctx,
+            'barnacle_lock',
+            x + (c + 0.5) * cell,
+            y + (r + 0.5) * cell,
+            cell * 1.02,
+          );
+        }
+      }
     }
 
     // Rising Tide animated sea waterline (Chapter 2 & Daily Tide)

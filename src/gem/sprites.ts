@@ -54,6 +54,27 @@ export const GEM_THEME_SPRITES: Record<PieceTheme, Record<GemColor, string>> = {
     topaz: 'bronze_nautilus',
     amethyst: 'opal_crescent_moon',
   },
+  harbor: {
+    ruby: 'harbor_life_ring',
+    sapphire: 'harbor_anchor',
+    emerald: 'harbor_compass',
+    topaz: 'harbor_ship_wheel',
+    amethyst: 'harbor_rope_knot',
+  },
+  kelp: {
+    ruby: 'kelp_fan_coral',
+    sapphire: 'kelp_manta_ray',
+    emerald: 'kelp_frond',
+    topaz: 'kelp_pufferfish',
+    amethyst: 'kelp_anemone',
+  },
+  moonlit: {
+    ruby: 'moonlit_garnet_star',
+    sapphire: 'moonlit_crescent_wave',
+    emerald: 'moonlit_spark_shell',
+    topaz: 'moonlit_lantern_star',
+    amethyst: 'moonlit_nautilus',
+  },
 };
 
 export const GEM_COLOR_SPRITE: Record<GemColor, string> = GEM_THEME_SPRITES.core;
@@ -64,11 +85,15 @@ export const POWER_SPRITE: Record<GemPower, string> = {
   scout: 'otter_scout',
   bomb: 'pearl_bomb',
   prism: 'tide_whirl',
+  cross: 'riptide_cross',
+  flare: 'harbor_flare',
+  conch: 'siren_conch',
 };
 
 export const DROP_SPRITE: Record<DropKind, string> = {
   lantern: 'harbor_lantern',
   treasure: 'treasure_chest',
+  bottle: 'message_bottle',
 };
 
 export function pickSpriteScale(): ScaleTag {
@@ -106,7 +131,9 @@ async function loadSheet(name: string, scale: ScaleTag): Promise<LoadedSheet> {
 
 class SeaGlassSpriteBank {
   private pieces: LoadedSheet | null = null;
+  private piecesExt: LoadedSheet | null = null;
   private powerups: LoadedSheet | null = null;
+  private powerupsExt: LoadedSheet | null = null;
   private started = false;
   private loadingPromise: Promise<void> | null = null;
   private activeTheme: PieceTheme = 'core';
@@ -127,10 +154,14 @@ class SeaGlassSpriteBank {
     this.loadingPromise = Promise.all([
       loadSheet('seaglass_pieces', scale),
       loadSheet('seaglass_powerups', scale),
+      loadSheet('seaglass_pieces_ch4_6', scale).catch(() => null),
+      loadSheet('seaglass_powerups_ext', scale).catch(() => null),
     ])
-      .then(([pieces, powerups]) => {
+      .then(([pieces, powerups, piecesExt, powerupsExt]) => {
         this.pieces = pieces;
         this.powerups = powerups;
+        this.piecesExt = piecesExt;
+        this.powerupsExt = powerupsExt;
       })
       .catch(() => {
         // Keep graceful procedural canvas fallback if sprites fail to load
@@ -149,13 +180,16 @@ class SeaGlassSpriteBank {
     cy: number,
     size: number,
   ): boolean {
-    const sheet = this.pieces;
-    if (!sheet) return false;
-    const frame = sheet.atlas.frames[name];
-    if (!frame) return false;
-    const half = size * 0.5;
-    ctx.drawImage(sheet.image, frame.x, frame.y, frame.w, frame.h, cx - half, cy - half, size, size);
-    return true;
+    const candidates = [this.pieces, this.piecesExt];
+    for (const sheet of candidates) {
+      if (!sheet) continue;
+      const frame = sheet.atlas.frames[name];
+      if (!frame) continue;
+      const half = size * 0.5;
+      ctx.drawImage(sheet.image, frame.x, frame.y, frame.w, frame.h, cx - half, cy - half, size, size);
+      return true;
+    }
+    return false;
   }
 
   drawPowerup(
@@ -165,13 +199,16 @@ class SeaGlassSpriteBank {
     cy: number,
     size: number,
   ): boolean {
-    const sheet = this.powerups;
-    if (!sheet) return false;
-    const frame = sheet.atlas.frames[name];
-    if (!frame) return false;
-    const half = size * 0.5;
-    ctx.drawImage(sheet.image, frame.x, frame.y, frame.w, frame.h, cx - half, cy - half, size, size);
-    return true;
+    const candidates = [this.powerups, this.powerupsExt];
+    for (const sheet of candidates) {
+      if (!sheet) continue;
+      const frame = sheet.atlas.frames[name];
+      if (!frame) continue;
+      const half = size * 0.5;
+      ctx.drawImage(sheet.image, frame.x, frame.y, frame.w, frame.h, cx - half, cy - half, size, size);
+      return true;
+    }
+    return false;
   }
 }
 

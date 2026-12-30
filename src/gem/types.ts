@@ -1,8 +1,8 @@
 export type GemColor = 'ruby' | 'sapphire' | 'emerald' | 'topaz' | 'amethyst';
 
-export type PieceTheme = 'core' | 'reef' | 'deep';
+export type PieceTheme = 'core' | 'reef' | 'deep' | 'harbor' | 'kelp' | 'moonlit';
 
-export type LocationId = 'cove' | 'lagoon' | 'dusk';
+export type LocationId = 'cove' | 'lagoon' | 'dusk' | 'harbor' | 'kelp' | 'moonlit';
 
 export interface LocationDef {
   id: LocationId;
@@ -14,13 +14,13 @@ export interface LocationDef {
   isDarkBackdrop?: boolean;
 }
 
-export type GemPower = 'row' | 'col' | 'scout' | 'bomb' | 'prism';
+export type GemPower = 'row' | 'col' | 'scout' | 'bomb' | 'prism' | 'cross' | 'flare' | 'conch';
 
-export type DropKind = 'lantern' | 'treasure';
+export type DropKind = 'lantern' | 'treasure' | 'bottle';
 
-export type BoosterKind = 'oar' | 'wave' | 'pearl' | 'whirl';
+export type BoosterKind = 'oar' | 'wave' | 'pearl' | 'whirl' | 'spyglass';
 
-export type GoalKind = GemColor | 'crate' | 'plate' | 'lantern' | 'treasure';
+export type GoalKind = GemColor | 'crate' | 'plate' | 'barnacle' | 'lantern' | 'treasure' | 'bottle';
 
 export interface GemTile {
   id: number;
@@ -44,6 +44,8 @@ export interface BoardCell {
   crateHp: number;
   /** Sea-glass/golden plate beneath a gem (0 = clear, 1 = frosted plate to polish) */
   plateHp: number;
+  /** Barnacle rope-net overlay locking a gem in place (0 = free, 1 = locked) */
+  barnacleHp?: number;
   piece: CellPiece | null;
 }
 
@@ -88,6 +90,8 @@ export interface LevelDef {
   plates: Array<[number, number]>;
   /** [row, col, kind] rescue drop items */
   drops: Array<[number, number, DropKind]>;
+  /** [row, col] cells covered with a Barnacle Lock rope-net overlay */
+  barnacles?: Array<[number, number]>;
 }
 
 export interface ClearedGemEvent {
@@ -191,8 +195,10 @@ export const GOAL_LABEL: Record<GoalKind, string> = {
   amethyst: 'Jellyfish',
   crate: 'Crates',
   plate: 'Frosted',
+  barnacle: 'Barnacles',
   lantern: 'Lantern',
   treasure: 'Chest',
+  bottle: 'Bottle',
 };
 
 export const POWER_LABEL: Record<GemPower, string> = {
@@ -201,6 +207,9 @@ export const POWER_LABEL: Record<GemPower, string> = {
   scout: 'Otter Scout',
   bomb: 'Pearl Bomb',
   prism: 'Tide Whirl',
+  cross: 'Riptide Cross',
+  flare: 'Harbor Flare',
+  conch: 'Siren Conch',
 };
 
 export const GEM_HEX: Record<GemColor, { base: string; light: string; dark: string; rim: string }> = {

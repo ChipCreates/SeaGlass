@@ -44,6 +44,58 @@ const POWER_ROWS = [
     shape: '5 in a line',
     effect: 'Wipes every piece of one color',
   },
+  {
+    id: 'cross',
+    icon: (
+      <img
+        src={`${spriteBase}sprites/powerups/2x/riptide_cross.png`}
+        alt="Riptide Cross"
+        className="h-8 w-8 shrink-0 object-contain"
+      />
+    ),
+    name: 'Riptide Cross',
+    shape: '4+ L/T shape',
+    effect: 'Blasts full row & column',
+  },
+  {
+    id: 'flare',
+    icon: (
+      <img
+        src={`${spriteBase}sprites/powerups/2x/harbor_flare.png`}
+        alt="Harbor Flare"
+        className="h-8 w-8 shrink-0 object-contain"
+      />
+    ),
+    name: 'Harbor Flare',
+    shape: '6+ L/T shape',
+    effect: 'Wide 5×5 starburst blast',
+  },
+  {
+    id: 'conch',
+    icon: (
+      <img
+        src={`${spriteBase}sprites/powerups/2x/siren_conch.png`}
+        alt="Siren Conch"
+        className="h-8 w-8 shrink-0 object-contain"
+      />
+    ),
+    name: 'Siren Conch',
+    shape: '6+ in a line',
+    effect: 'Clears a color + crate splash',
+  },
+  {
+    id: 'barnacle',
+    icon: (
+      <img
+        src={`${spriteBase}sprites/powerups/2x/barnacle_lock.png`}
+        alt="Barnacle Lock"
+        className="h-8 w-8 shrink-0 object-contain"
+      />
+    ),
+    name: 'Barnacle Lock',
+    shape: 'Net blocker',
+    effect: 'Match through to snap it free',
+  },
 ];
 
 const COMBO_TIPS = [

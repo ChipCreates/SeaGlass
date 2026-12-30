@@ -57,8 +57,10 @@ function emptyCounts(): Record<GoalKind, number> {
     amethyst: 0,
     crate: 0,
     plate: 0,
+    barnacle: 0,
     lantern: 0,
     treasure: 0,
+    bottle: 0,
   };
 }
 
@@ -152,6 +154,7 @@ export class GemEngine {
         col: c,
         crateHp: 0,
         plateHp: 0,
+        barnacleHp: 0,
         piece: null,
       })),
     );
@@ -169,6 +172,12 @@ export class GemEngine {
     for (const [r, c, drop] of this.level.drops) {
       if (this.inBounds(r, c) && this.grid[r][c].crateHp === 0) {
         this.grid[r][c].piece = { id: this.nextId++, kind: 'drop', drop };
+      }
+    }
+
+    for (const [r, c] of this.level.barnacles ?? []) {
+      if (this.inBounds(r, c) && this.grid[r][c].crateHp === 0) {
+        this.grid[r][c].barnacleHp = 1;
       }
     }
 
@@ -380,9 +389,23 @@ export class GemEngine {
     if (kind === 'oar') {
       if (cell.crateHp > 0) {
         this.damageCrate(target.row, target.col, cratesDamaged, cleared, crateSeen);
+      } else if ((cell.barnacleHp ?? 0) > 0) {
+        cell.barnacleHp = 0;
+        this.counts.barnacle += 1;
       } else {
         hitBoosterCell(target.row, target.col);
         this.clearPlate(target.row, target.col, platesCleared);
+      }
+    } else if (kind === 'spyglass') {
+      // Brass Spyglass: clears up to 2 high-priority goal tiles anywhere on the board!
+      const picked = new Set<string>();
+      for (let i = 0; i < 2; i++) {
+        const tgt = this.chooseScoutTarget(picked);
+        if (!tgt) break;
+        picked.add(this.key(tgt.row, tgt.col));
+        blasts.push({ kind: 'bomb', row: tgt.row, col: tgt.col });
+        hitBoosterCell(tgt.row, tgt.col);
+        this.clearPlate(tgt.row, tgt.col, platesCleared);
       }
     } else if (kind === 'wave') {
       blasts.push({ kind: 'row', row: target.row, col: target.col });
@@ -721,6 +744,35 @@ export class GemEngine {
     } else if (power === 'col') {
       blasts.push({ kind: 'col', row: r, col: c });
       for (let y = 0; y < this.level.rows; y++) hitCell(y, c);
+    } else if (power === 'cross') {
+      blasts.push({ kind: 'cross', row: r, col: c });
+      for (let x = 0; x < this.level.cols; x++) hitCell(r, x);
+      for (let y = 0; y < this.level.rows; y++) hitCell(y, c);
+    } else if (power === 'flare') {
+      blasts.push({ kind: 'superbomb', row: r, col: c });
+      for (let dy = -2; dy <= 2; dy++) {
+        for (let dx = -2; dx <= 2; dx++) hitCell(r + dy, c + dx);
+      }
+    } else if (power === 'conch') {
+      const color = targetColor ?? this.mostCommonColor();
+      const targets: CellCoord[] = [];
+      for (let y = 0; y < this.level.rows; y++) {
+        for (let x = 0; x < this.level.cols; x++) {
+          const p = this.grid[y][x].piece;
+          if (p?.kind === 'gem' && p.power !== 'prism' && p.power !== 'conch' && p.color === color) {
+            targets.push({ row: y, col: x });
+          }
+        }
+      }
+      blasts.push({ kind: 'prism', row: r, col: c, targetColor: color, targets });
+      for (const p of targets) {
+        hitCell(p.row, p.col);
+        this.clearPlate(p.row, p.col, platesCleared);
+        this.damageCrate(p.row - 1, p.col, cratesDamaged, cleared, crateSeen);
+        this.damageCrate(p.row + 1, p.col, cratesDamaged, cleared, crateSeen);
+        this.damageCrate(p.row, p.col - 1, cratesDamaged, cleared, crateSeen);
+        this.damageCrate(p.row, p.col + 1, cratesDamaged, cleared, crateSeen);
+      }
     } else if (power === 'bomb') {
       blasts.push({ kind: 'bomb', row: r, col: c });
       for (let dy = -1; dy <= 1; dy++) {
@@ -842,7 +894,14 @@ export class GemEngine {
 
     const cellA = this.grid[from.row][from.col];
     const cellB = this.grid[to.row][to.col];
-    if (cellA.crateHp > 0 || cellB.crateHp > 0 || !cellA.piece || !cellB.piece) {
+    if (
+      cellA.crateHp > 0 ||
+      cellB.crateHp > 0 ||
+      (cellA.barnacleHp ?? 0) > 0 ||
+      (cellB.barnacleHp ?? 0) > 0 ||
+      !cellA.piece ||
+      !cellB.piece
+    ) {
       return { valid: false, waves: [], shuffled: false, won: false };
     }
 
@@ -1175,7 +1234,10 @@ export class GemEngine {
       const hasV = group.some((g) => g.orientation === 'v');
 
       let power: GemPower | null = null;
-      if (longest >= 5) power = 'prism';
+      if (longest >= 6) power = 'conch';
+      else if (longest === 5) power = 'prism';
+      else if (hasH && hasV && cells.size >= 6 && longest >= 4) power = 'flare';
+      else if (hasH && hasV && longest >= 4) power = 'cross';
       else if (hasH && hasV) power = 'bomb';
       else if (longest === 4) power = group[0].orientation === 'h' ? 'row' : 'col';
 
@@ -1283,7 +1345,16 @@ export class GemEngine {
       if (!cell.piece || cell.piece.kind !== 'gem') return;
       const g = cell.piece;
 
-      if (g.power !== 'prism') {
+      // Barnacle Lock absorbs the first hit: snaps the rope net off and spares the gem!
+      if ((cell.barnacleHp ?? 0) > 0) {
+        cell.barnacleHp = 0;
+        this.counts.barnacle += 1;
+        this.clearPlate(r, c, platesCleared);
+        points += 75 * combo;
+        return;
+      }
+
+      if (g.power !== 'prism' && g.power !== 'conch') {
         this.counts[g.color] += 1;
       }
       this.clearPlate(r, c, platesCleared);
@@ -1579,7 +1650,16 @@ export class GemEngine {
       if (this.isSubmerged(r1) || this.isSubmerged(r2)) return;
       const a = this.grid[r1][c1];
       const b = this.grid[r2][c2];
-      if (a.crateHp > 0 || b.crateHp > 0 || !a.piece || !b.piece) return;
+      if (
+        a.crateHp > 0 ||
+        b.crateHp > 0 ||
+        (a.barnacleHp ?? 0) > 0 ||
+        (b.barnacleHp ?? 0) > 0 ||
+        !a.piece ||
+        !b.piece
+      ) {
+        return;
+      }
 
       const powA = a.piece.kind === 'gem' ? a.piece.power : null;
       const powB = b.piece.kind === 'gem' ? b.piece.power : null;

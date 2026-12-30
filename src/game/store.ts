@@ -171,6 +171,13 @@ export const SHOP_BOOSTERS: ShopBoosterItem[] = [
     description: 'Shuffles & pairs ocean pieces.',
     cost: 300,
   },
+  {
+    id: 'spyglass',
+    name: 'Brass Spyglass',
+    shortName: 'Spyglass',
+    description: 'Targets & clears 2 goal tiles.',
+    cost: 400,
+  },
 ];
 
 export interface PlayerMetaState {
@@ -212,6 +219,7 @@ export function createDefaultMeta(): PlayerMetaState {
       wave: 1,
       pearl: 1,
       whirl: 2,
+      spyglass: 1,
     },
     completedTasks: [],
     levelStars: {},

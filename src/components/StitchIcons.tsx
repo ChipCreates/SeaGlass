@@ -101,10 +101,23 @@ export function ComicStarIcon({
   );
 }
 
+export function BottleDropIcon({ className = 'w-6 h-6' }: IconProps) {
+  return <SpriteImg src="powerups/2x/message_bottle.png" alt="Message in a Bottle" className={className} />;
+}
+
+export function BarnacleLockIcon({ className = 'w-6 h-6' }: IconProps) {
+  return <SpriteImg src="powerups/2x/barnacle_lock.png" alt="Barnacle Lock" className={className} />;
+}
+
+export function SpyglassIcon({ className = 'w-8 h-8' }: IconProps) {
+  return <SpriteImg src="powerups/2x/brass_spyglass.png" alt="Brass Spyglass" className={className} />;
+}
+
 export function BoosterIcon({ kind, className = 'w-8 h-8' }: { kind: BoosterKind; className?: string }) {
   if (kind === 'oar') return <OarIcon className={className} />;
   if (kind === 'wave') return <WaveDartIcon className={className} />;
   if (kind === 'pearl') return <PearlBombIcon className={className} />;
+  if (kind === 'spyglass') return <SpyglassIcon className={className} />;
   return <TideWhirlIcon className={className} />;
 }
 
@@ -133,9 +146,13 @@ export function GoalPieceIcon({
       return <FrostedTileIcon className={className} />;
     case 'crate':
       return <CrateIcon className={className} />;
+    case 'barnacle':
+      return <BarnacleLockIcon className={className} />;
     case 'lantern':
       return <LanternDropIcon className={className} />;
     case 'treasure':
       return <TreasureDropIcon className={className} />;
+    case 'bottle':
+      return <BottleDropIcon className={className} />;
   }
 }
