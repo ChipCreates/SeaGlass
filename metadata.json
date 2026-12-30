@@ -1,0 +1,6 @@
+{
+  "name": "Tumble Rescue",
+  "description": "A relaxed 3D physics puzzle game where you pop clusters of natural objects, watch the pile tumble, and rescue someone in every level.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

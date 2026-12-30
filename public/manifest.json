@@ -1,0 +1,19 @@
+{
+  "id": "/",
+  "name": "Sea Glass",
+  "short_name": "Sea Glass",
+  "description": "A relaxed, ad-free coastal match-3 game with faceted gems, sea-glass plates, wooden crates, and homing Scout combos.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#dce4ea",
+  "background_color": "#dce4ea",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

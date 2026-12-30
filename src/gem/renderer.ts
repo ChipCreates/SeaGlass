@@ -1,0 +1,1714 @@
+import { GemAudio } from './audio';
+import { GemEngine } from './engine';
+import { GEM_LEVELS } from './levels';
+import {
+  GEM_HEX,
+  POWER_LABEL,
+  STORAGE_KEY_GEM_BEST,
+  STORAGE_KEY_GEM_PROGRESS,
+  type BlastEvent,
+  type CellCoord,
+  type CellPiece,
+  type DropKind,
+  type GemColor,
+  type GemPower,
+  type GemSettings,
+  type GemSnapshot,
+  type GemWave,
+  type ScoutFlightEvent,
+} from './types';
+
+interface VisualPiece {
+  id: number;
+  piece: CellPiece;
+  x: number;
+  y: number;
+  targetX: number;
+  targetY: number;
+  startX: number;
+  startY: number;
+  animElapsed: number;
+  animDuration: number;
+  scaleX: number;
+  scaleY: number;
+  squashTimer: number;
+  alpha: number;
+  dying: boolean;
+  dieElapsed: number;
+  spawnElapsed: number;
+}
+
+interface Particle {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  size: number;
+  color: string;
+  life: number;
+  maxLife: number;
+  spin: number;
+}
+
+interface GoalOrb {
+  sx: number;
+  sy: number;
+  tx: number;
+  ty: number;
+  cx: number;
+  cy: number;
+  color: string;
+  elapsed: number;
+  duration: number;
+}
+
+interface FlyingScout {
+  fromX: number;
+  fromY: number;
+  toX: number;
+  toY: number;
+  arcX: number;
+  arcY: number;
+  color: GemColor;
+  payload: 'none' | 'row' | 'col' | 'bomb';
+  elapsed: number;
+  duration: number;
+}
+
+interface BeamFx {
+  kind: BlastEvent['kind'];
+  row: number;
+  col: number;
+  targets?: CellCoord[];
+  color: string;
+  elapsed: number;
+  duration: number;
+}
+
+interface FloatingText {
+  x: number;
+  y: number;
+  text: string;
+  color: string;
+  elapsed: number;
+  duration: number;
+}
+
+export interface GemViewportCallbacks {
+  onStateChange: (snapshot: GemSnapshot) => void;
+  onFeedback: (message: string | null) => void;
+}
+
+function easeOutBack(t: number): number {
+  const c1 = 1.70158;
+  const c3 = c1 + 1;
+  return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+}
+
+function easeInOutQuad(t: number): number {
+  return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+}
+
+function traceGemShape(ctx: CanvasRenderingContext2D, color: GemColor, r: number) {
+  ctx.beginPath();
+  if (color === 'ruby') {
+    const s = r * 0.44;
+    ctx.moveTo(-s, -r);
+    ctx.lineTo(s, -r);
+    ctx.lineTo(r, -s);
+    ctx.lineTo(r, s);
+    ctx.lineTo(s, r);
+    ctx.lineTo(-s, r);
+    ctx.lineTo(-r, s);
+    ctx.lineTo(-r, -s);
+  } else if (color === 'sapphire') {
+    ctx.moveTo(0, -r * 1.06);
+    ctx.lineTo(r * 0.96, 0);
+    ctx.lineTo(0, r * 1.06);
+    ctx.lineTo(-r * 0.96, 0);
+  } else if (color === 'emerald') {
+    const s = r * 0.88;
+    const ch = r * 0.24;
+    ctx.moveTo(-s + ch, -s);
+    ctx.lineTo(s - ch, -s);
+    ctx.lineTo(s, -s + ch);
+    ctx.lineTo(s, s - ch);
+    ctx.lineTo(s - ch, s);
+    ctx.lineTo(-s + ch, s);
+    ctx.lineTo(-s, s - ch);
+    ctx.lineTo(-s, -s + ch);
+  } else if (color === 'topaz') {
+    for (let i = 0; i < 6; i++) {
+      const a = (Math.PI / 3) * i - Math.PI / 2;
+      const px = Math.cos(a) * r * 1.02;
+      const py = Math.sin(a) * r * 1.02;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+  } else {
+    ctx.moveTo(0, -r * 1.04);
+    ctx.lineTo(r * 0.98, -r * 0.24);
+    ctx.lineTo(r * 0.62, r * 0.96);
+    ctx.lineTo(-r * 0.62, r * 0.96);
+    ctx.lineTo(-r * 0.98, -r * 0.24);
+  }
+  ctx.closePath();
+}
+
+function drawScoutSpinner(
+  ctx: CanvasRenderingContext2D,
+  r: number,
+  color: GemColor,
+  time: number,
+  spinningFast = false,
+) {
+  const pal = GEM_HEX[color];
+  ctx.save();
+  ctx.rotate(time * (spinningFast ? 14 : 2.6));
+
+  // Shadow
+  ctx.fillStyle = 'rgba(0,0,0,0.32)';
+  ctx.beginPath();
+  ctx.arc(0, r * 0.1, r * 0.9, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Four folded diamond kite blades (original harbor compass-spinner!)
+  for (let i = 0; i < 4; i++) {
+    ctx.save();
+    ctx.rotate((Math.PI / 2) * i);
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(r * 0.34, -r * 0.52);
+    ctx.lineTo(0, -r * 1.06);
+    ctx.lineTo(-r * 0.34, -r * 0.52);
+    ctx.closePath();
+    ctx.fillStyle = i % 2 === 0 ? pal.base : pal.light;
+    ctx.fill();
+    ctx.lineWidth = Math.max(1.2, r * 0.06);
+    ctx.strokeStyle = '#fff5cf';
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Brass center pin
+  ctx.beginPath();
+  ctx.arc(0, 0, r * 0.24, 0, Math.PI * 2);
+  ctx.fillStyle = '#f3c651';
+  ctx.fill();
+  ctx.lineWidth = Math.max(1.2, r * 0.06);
+  ctx.strokeStyle = '#734b09';
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawDropItem(ctx: CanvasRenderingContext2D, r: number, drop: DropKind, time: number) {
+  ctx.save();
+  ctx.translate(0, Math.sin(time * 4) * (r * 0.05));
+
+  // Soft warm rescue halo behind keepsake
+  const halo = ctx.createRadialGradient(0, 0, r * 0.15, 0, 0, r * 1.15);
+  halo.addColorStop(0, 'rgba(255, 224, 122, 0.58)');
+  halo.addColorStop(1, 'rgba(255, 224, 122, 0)');
+  ctx.fillStyle = halo;
+  ctx.beginPath();
+  ctx.arc(0, 0, r * 1.15, 0, Math.PI * 2);
+  ctx.fill();
+
+  if (drop === 'lantern') {
+    // Original coastal brass harbor lantern
+    ctx.strokeStyle = '#d4a33b';
+    ctx.lineWidth = Math.max(2, r * 0.1);
+    ctx.beginPath();
+    ctx.arc(0, -r * 0.65, r * 0.3, Math.PI, 0);
+    ctx.stroke();
+
+    // Base & cap
+    ctx.fillStyle = '#475563';
+    ctx.beginPath();
+    ctx.roundRect(-r * 0.52, -r * 0.62, r * 1.04, r * 0.22, 4);
+    ctx.roundRect(-r * 0.58, r * 0.54, r * 1.16, r * 0.26, 4);
+    ctx.fill();
+
+    // Glowing glass globe
+    const glow = ctx.createRadialGradient(0, 0, r * 0.08, 0, 0, r * 0.6);
+    glow.addColorStop(0, '#fffbe0');
+    glow.addColorStop(0.55, '#ffd45a');
+    glow.addColorStop(1, '#d98a18');
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.roundRect(-r * 0.44, -r * 0.42, r * 0.88, r * 0.98, 8);
+    ctx.fill();
+    ctx.lineWidth = Math.max(1.5, r * 0.07);
+    ctx.strokeStyle = '#6c4912';
+    ctx.stroke();
+
+    // Brass cage bars
+    ctx.strokeStyle = '#533915';
+    ctx.lineWidth = Math.max(1.2, r * 0.055);
+    ctx.beginPath();
+    ctx.moveTo(-r * 0.15, -r * 0.42);
+    ctx.lineTo(-r * 0.15, r * 0.54);
+    ctx.moveTo(r * 0.15, -r * 0.42);
+    ctx.lineTo(r * 0.15, r * 0.54);
+    ctx.stroke();
+  } else {
+    // Original brass-bound keepsake chest
+    ctx.fillStyle = '#8b572d';
+    ctx.strokeStyle = '#452811';
+    ctx.lineWidth = Math.max(1.6, r * 0.08);
+    ctx.beginPath();
+    ctx.roundRect(-r * 0.84, -r * 0.52, r * 1.68, r * 1.12, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    // Curved lid highlight
+    ctx.fillStyle = '#a86b38';
+    ctx.beginPath();
+    ctx.roundRect(-r * 0.82, -r * 0.56, r * 1.64, r * 0.52, [10, 10, 2, 2]);
+    ctx.fill();
+
+    // Brass straps
+    ctx.fillStyle = '#ecc04c';
+    ctx.fillRect(-r * 0.52, -r * 0.55, r * 0.2, r * 1.16);
+    ctx.fillRect(r * 0.32, -r * 0.55, r * 0.2, r * 1.16);
+
+    // Center clasp
+    ctx.fillStyle = '#ffe585';
+    ctx.strokeStyle = '#734a0a';
+    ctx.lineWidth = Math.max(1.2, r * 0.06);
+    ctx.beginPath();
+    ctx.roundRect(-r * 0.22, -r * 0.18, r * 0.44, r * 0.38, 4);
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  ctx.restore();
+}
+
+export function drawGem(
+  ctx: CanvasRenderingContext2D,
+  r: number,
+  color: GemColor,
+  power: GemPower | null,
+  time: number,
+) {
+  if (power === 'prism') {
+    const spin = time * 1.5;
+    const grd = ctx.createRadialGradient(-r * 0.18, -r * 0.18, r * 0.08, 0, 0, r * 1.04);
+    grd.addColorStop(0, '#ffffff');
+    grd.addColorStop(0.4, '#ffe278');
+    grd.addColorStop(0.72, '#6ec6ff');
+    grd.addColorStop(1, '#583194');
+    ctx.beginPath();
+    for (let i = 0; i < 16; i++) {
+      const ang = spin + (Math.PI / 8) * i;
+      const dist = i % 2 === 0 ? r * 1.04 : r * 0.52;
+      const px = Math.cos(ang) * dist;
+      const py = Math.sin(ang) * dist;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fillStyle = grd;
+    ctx.fill();
+    ctx.lineWidth = Math.max(1.4, r * 0.075);
+    ctx.strokeStyle = '#fff5cf';
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.34, 0, Math.PI * 2);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+    return;
+  }
+
+  if (power === 'scout') {
+    drawScoutSpinner(ctx, r, color, time, false);
+    return;
+  }
+
+  const pal = GEM_HEX[color];
+  ctx.save();
+  ctx.translate(0, r * 0.12);
+  traceGemShape(ctx, color, r * 0.98);
+  ctx.fillStyle = 'rgba(0,0,0,0.34)';
+  ctx.fill();
+  ctx.restore();
+
+  traceGemShape(ctx, color, r);
+  const bg = ctx.createLinearGradient(-r, -r, r, r);
+  bg.addColorStop(0, pal.light);
+  bg.addColorStop(0.42, pal.base);
+  bg.addColorStop(1, pal.dark);
+  ctx.fillStyle = bg;
+  ctx.fill();
+  ctx.lineWidth = Math.max(1.4, r * 0.075);
+  ctx.strokeStyle = pal.dark;
+  ctx.stroke();
+
+  ctx.save();
+  traceGemShape(ctx, color, r * 0.58);
+  const tableGrd = ctx.createLinearGradient(-r * 0.5, -r * 0.5, r * 0.5, r * 0.5);
+  tableGrd.addColorStop(0, 'rgba(255,255,255,0.68)');
+  tableGrd.addColorStop(0.5, pal.base);
+  tableGrd.addColorStop(1, 'rgba(0,0,0,0.22)');
+  ctx.fillStyle = tableGrd;
+  ctx.fill();
+  ctx.lineWidth = Math.max(1, r * 0.045);
+  ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+  ctx.stroke();
+  ctx.restore();
+
+  ctx.beginPath();
+  ctx.ellipse(-r * 0.24, -r * 0.32, r * 0.24, r * 0.12, -0.55, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(255,255,255,0.72)';
+  ctx.fill();
+
+  if (power === 'row' || power === 'col') {
+    ctx.save();
+    if (power === 'col') ctx.rotate(Math.PI / 2);
+    const pulse = 0.86 + Math.sin(time * 7) * 0.14;
+    ctx.strokeStyle = `rgba(255,248,200,${pulse})`;
+    ctx.fillStyle = '#fff5bd';
+    ctx.lineWidth = Math.max(2, r * 0.12);
+    ctx.beginPath();
+    ctx.moveTo(-r * 0.62, 0);
+    ctx.lineTo(r * 0.62, 0);
+    ctx.stroke();
+    for (const dir of [-1, 1]) {
+      ctx.beginPath();
+      ctx.moveTo(dir * r * 0.92, 0);
+      ctx.lineTo(dir * r * 0.5, -r * 0.28);
+      ctx.lineTo(dir * r * 0.5, r * 0.28);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+  } else if (power === 'bomb') {
+    ctx.save();
+    const rs = 0.92 + Math.sin(time * 8) * 0.08;
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.66 * rs, 0, Math.PI * 2);
+    ctx.strokeStyle = '#ffe582';
+    ctx.lineWidth = Math.max(2.2, r * 0.12);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.22, 0, Math.PI * 2);
+    ctx.fillStyle = '#fff6cf';
+    ctx.fill();
+    ctx.restore();
+  }
+}
+
+function drawCrate(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  cell: number,
+  hp: number,
+) {
+  const pad = cell * 0.06;
+  const s = cell - pad * 2;
+  ctx.save();
+  ctx.translate(x + pad, y + pad);
+
+  // Drop shadow
+  ctx.fillStyle = 'rgba(0,0,0,0.34)';
+  ctx.beginPath();
+  ctx.roundRect(0, cell * 0.06, s, s, 6);
+  ctx.fill();
+
+  // Base wood fill
+  ctx.fillStyle = hp >= 2 ? '#b87f47' : '#9c6a3c';
+  ctx.strokeStyle = '#4e2e14';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.roundRect(0, 0, s, s, 6);
+  ctx.fill();
+  ctx.stroke();
+
+  // Inner plank recess
+  const inset = s * 0.14;
+  ctx.fillStyle = hp >= 2 ? '#cc945b' : '#b27d4a';
+  ctx.fillRect(inset, inset, s - inset * 2, s - inset * 2);
+  ctx.strokeStyle = '#6c421e';
+  ctx.lineWidth = 1.6;
+  ctx.strokeRect(inset, inset, s - inset * 2, s - inset * 2);
+
+  // Diagonal cross brace
+  ctx.strokeStyle = hp >= 2 ? '#7b4d23' : '#5e3716';
+  ctx.lineWidth = Math.max(3, s * 0.1);
+  ctx.beginPath();
+  ctx.moveTo(inset, inset);
+  ctx.lineTo(s - inset, s - inset);
+  if (hp >= 2) {
+    ctx.moveTo(s - inset, inset);
+    ctx.lineTo(inset, s - inset);
+  }
+  ctx.stroke();
+
+  // Brass corner rivets on sturdy 2-HP crates
+  if (hp >= 2) {
+    ctx.fillStyle = '#e7be57';
+    for (const rx of [inset * 0.55, s - inset * 0.55]) {
+      for (const ry of [inset * 0.55, s - inset * 0.55]) {
+        ctx.beginPath();
+        ctx.arc(rx, ry, Math.max(2, s * 0.045), 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  } else {
+    // Bold dark fracture crack so 1-HP left is readable instantly!
+    ctx.strokeStyle = '#2d190b';
+    ctx.lineWidth = Math.max(2.2, s * 0.06);
+    ctx.beginPath();
+    ctx.moveTo(s * 0.34, s * 0.08);
+    ctx.lineTo(s * 0.52, s * 0.4);
+    ctx.lineTo(s * 0.38, s * 0.62);
+    ctx.lineTo(s * 0.66, s * 0.92);
+    ctx.stroke();
+  }
+
+  ctx.restore();
+}
+
+export class GemViewport {
+  private canvas: HTMLCanvasElement;
+  private ctx: CanvasRenderingContext2D;
+  private engine = new GemEngine();
+  private audio = new GemAudio();
+  private callbacks: GemViewportCallbacks;
+  private settings: GemSettings;
+
+  private visuals = new Map<number, VisualPiece>();
+  private dyingVisuals: VisualPiece[] = [];
+  private crateDisplayHp = new Map<string, number>();
+  private crateShake = new Map<string, number>();
+  private plateDisplayHp = new Map<string, number>();
+  private particles: Particle[] = [];
+  private goalOrbs: GoalOrb[] = [];
+  private flyingScouts: FlyingScout[] = [];
+  private beams: BeamFx[] = [];
+  private floats: FloatingText[] = [];
+
+  private boardRect = { x: 0, y: 0, size: 480, cell: 60 };
+  private dpr = 1;
+  private bestScore = 0;
+  private completedLevels: number[] = [];
+
+  private selected: CellCoord | null = null;
+  private hoverCell: CellCoord | null = null;
+  private dragCell: CellCoord | null = null;
+  private dragStart = { x: 0, y: 0 };
+  private dragOffset = { x: 0, y: 0 };
+  private isDragging = false;
+
+  private busy = false;
+  private waveQueue: GemWave[] = [];
+  private waveTimer = 0;
+  private pendingShuffled = false;
+  private pendingWon = false;
+  private activeSwap: {
+    idA: number;
+    idB: number;
+    from: CellCoord;
+    to: CellCoord;
+    elapsed: number;
+    duration: number;
+    revert: boolean;
+    onDone: () => void;
+  } | null = null;
+
+  private hintPair: [CellCoord, CellCoord] | null = null;
+  private idleTime = 0;
+  private shakeTimer = 0;
+  private shakeAmp = 0;
+  private feedbackTimer = 0;
+  private clockTime = 0;
+  private lastNow = 0;
+  private rafId = 0;
+  private disposed = false;
+
+  private resizeObserver: ResizeObserver | null = null;
+  private onResizeBound: () => void;
+  private onPointerDownBound: (e: PointerEvent) => void;
+  private onPointerMoveBound: (e: PointerEvent) => void;
+  private onPointerUpBound: (e: PointerEvent) => void;
+
+  constructor(
+    canvas: HTMLCanvasElement,
+    settings: GemSettings,
+    callbacks: GemViewportCallbacks,
+  ) {
+    this.canvas = canvas;
+    const context = canvas.getContext('2d');
+    if (!context) throw new Error('Could not acquire 2D canvas context');
+    this.ctx = context;
+    this.settings = { ...settings };
+    this.callbacks = callbacks;
+    this.audio.setEnabled(this.settings.soundEnabled);
+
+    try {
+      const savedBest = Number(localStorage.getItem(STORAGE_KEY_GEM_BEST) || '0');
+      if (Number.isFinite(savedBest) && savedBest > 0) this.bestScore = savedBest;
+      const rawProg = localStorage.getItem(STORAGE_KEY_GEM_PROGRESS);
+      if (rawProg) {
+        const parsed = JSON.parse(rawProg) as number[];
+        if (Array.isArray(parsed)) this.completedLevels = parsed;
+      }
+    } catch {
+      // Ignore storage errors
+    }
+
+    this.onResizeBound = () => this.handleResize();
+    this.onPointerDownBound = (e) => this.handlePointerDown(e);
+    this.onPointerMoveBound = (e) => this.handlePointerMove(e);
+    this.onPointerUpBound = (e) => this.handlePointerUp(e);
+
+    window.addEventListener('resize', this.onResizeBound);
+    if (typeof ResizeObserver !== 'undefined') {
+      this.resizeObserver = new ResizeObserver(() => this.handleResize());
+      if (canvas.parentElement) this.resizeObserver.observe(canvas.parentElement);
+    }
+    canvas.addEventListener('pointerdown', this.onPointerDownBound);
+    window.addEventListener('pointermove', this.onPointerMoveBound);
+    window.addEventListener('pointerup', this.onPointerUpBound);
+    window.addEventListener('pointercancel', this.onPointerUpBound);
+
+    this.syncBoardExact();
+    this.handleResize();
+    this.emitState();
+  }
+
+  start() {
+    this.lastNow = performance.now();
+    const loop = (now: number) => {
+      if (this.disposed) return;
+      const dt = Math.min(0.05, Math.max(0.001, (now - this.lastNow) / 1000));
+      this.lastNow = now;
+      this.update(dt);
+      this.render();
+      this.rafId = requestAnimationFrame(loop);
+    };
+    this.rafId = requestAnimationFrame(loop);
+  }
+
+  updateSettings(next: GemSettings) {
+    this.settings = { ...next };
+    this.audio.setEnabled(this.settings.soundEnabled);
+  }
+
+  loadLevel(index: number) {
+    this.engine.loadLevel(index);
+    this.clearTransient();
+    this.syncBoardExact();
+    this.emitState();
+    this.callbacks.onFeedback(null);
+  }
+
+  restart() {
+    this.engine.reset();
+    this.clearTransient();
+    this.syncBoardExact();
+    this.emitState();
+    this.postFeedback('Board reset', 1.3);
+  }
+
+  undo() {
+    if (this.busy) return;
+    if (!this.engine.undo()) return;
+    this.clearTransient();
+    this.syncBoardExact();
+    this.audio.playSwap();
+    this.emitState();
+    this.postFeedback('Undid last move', 1.3);
+  }
+
+  triggerHint() {
+    if (this.busy || this.engine.isWon()) return;
+    const hint = this.engine.findBestHint();
+    if (!hint) return;
+    this.hintPair = [hint.from, hint.to];
+    this.idleTime = 3.2;
+    this.postFeedback('Try swapping the glowing pair', 2.0);
+  }
+
+  private clearTransient() {
+    this.dyingVisuals = [];
+    this.particles = [];
+    this.goalOrbs = [];
+    this.flyingScouts = [];
+    this.beams = [];
+    this.floats = [];
+    this.crateShake.clear();
+    this.waveQueue = [];
+    this.waveTimer = 0;
+    this.activeSwap = null;
+    this.selected = null;
+    this.dragCell = null;
+    this.isDragging = false;
+    this.dragOffset = { x: 0, y: 0 };
+    this.hintPair = null;
+    this.idleTime = 0;
+    this.busy = false;
+    this.pendingShuffled = false;
+    this.pendingWon = false;
+  }
+
+  private syncBoardExact() {
+    this.visuals.clear();
+    this.crateDisplayHp.clear();
+    this.plateDisplayHp.clear();
+    const grid = this.engine.getGrid();
+    for (let r = 0; r < this.engine.rows; r++) {
+      for (let c = 0; c < this.engine.cols; c++) {
+        const cell = grid[r][c];
+        if (cell.crateHp > 0) this.crateDisplayHp.set(`${r},${c}`, cell.crateHp);
+        if (cell.plateHp > 0) this.plateDisplayHp.set(`${r},${c}`, cell.plateHp);
+        if (cell.piece) {
+          this.visuals.set(cell.piece.id, {
+            id: cell.piece.id,
+            piece: { ...cell.piece },
+            x: c,
+            y: r,
+            targetX: c,
+            targetY: r,
+            startX: c,
+            startY: r,
+            animElapsed: 1,
+            animDuration: 0.1,
+            scaleX: 1,
+            scaleY: 1,
+            squashTimer: 0,
+            alpha: 1,
+            dying: false,
+            dieElapsed: 0,
+            spawnElapsed: 1,
+          });
+        }
+      }
+    }
+  }
+
+  private emitState() {
+    const score = this.engine.getScore();
+    if (score > this.bestScore) {
+      this.bestScore = score;
+      try {
+        localStorage.setItem(STORAGE_KEY_GEM_BEST, String(this.bestScore));
+      } catch {
+        // Ignore storage errors
+      }
+    }
+    const won = this.engine.isWon();
+    if (won) {
+      const id = this.engine.getLevel().id;
+      if (!this.completedLevels.includes(id)) {
+        this.completedLevels = [...this.completedLevels, id];
+        try {
+          localStorage.setItem(STORAGE_KEY_GEM_PROGRESS, JSON.stringify(this.completedLevels));
+        } catch {
+          // Ignore storage errors
+        }
+      }
+    }
+    this.callbacks.onStateChange({
+      levelIndex: this.engine.getLevelIndex(),
+      levelTitle: this.engine.getLevel().title,
+      levelSubtitle: this.engine.getLevel().subtitle,
+      score,
+      bestScore: this.bestScore,
+      moves: this.engine.getMoves(),
+      maxCombo: this.engine.getMaxCombo(),
+      undoDepth: this.engine.getUndoDepth(),
+      goals: this.engine.getGoals(),
+      won,
+      completedLevels: this.completedLevels,
+    });
+  }
+
+  private postFeedback(msg: string, seconds = 1.6) {
+    this.callbacks.onFeedback(msg);
+    this.feedbackTimer = seconds;
+  }
+
+  private handleResize() {
+    const parent = this.canvas.parentElement;
+    if (!parent) return;
+    const w = Math.max(1, parent.clientWidth);
+    const h = Math.max(1, parent.clientHeight);
+    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.canvas.width = Math.round(w * this.dpr);
+    this.canvas.height = Math.round(h * this.dpr);
+    this.canvas.style.width = `${w}px`;
+    this.canvas.style.height = `${h}px`;
+
+    const padTop = 86;
+    const padBottom = 86;
+    const padSide = 28;
+    const availW = Math.max(240, w - padSide * 2);
+    const availH = Math.max(240, h - padTop - padBottom);
+    const boardSize = Math.floor(Math.min(availW, availH, 608));
+    const x = Math.round((w - boardSize) / 2);
+    const y = Math.round(padTop + (availH - boardSize) / 2);
+    this.boardRect = { x, y, size: boardSize, cell: boardSize / this.engine.cols };
+  }
+
+  private pointToCell(clientX: number, clientY: number): CellCoord | null {
+    const rect = this.canvas.getBoundingClientRect();
+    const px = clientX - rect.left;
+    const py = clientY - rect.top;
+    const col = Math.floor((px - this.boardRect.x) / this.boardRect.cell);
+    const row = Math.floor((py - this.boardRect.y) / this.boardRect.cell);
+    if (!this.engine.inBounds(row, col)) return null;
+    return { row, col };
+  }
+
+  private handlePointerDown(e: PointerEvent) {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (this.busy || this.engine.isWon()) return;
+    e.preventDefault();
+    try {
+      this.canvas.setPointerCapture(e.pointerId);
+    } catch {
+      // Ignore synthetic events
+    }
+
+    const coord = this.pointToCell(e.clientX, e.clientY);
+    if (!coord) {
+      this.selected = null;
+      return;
+    }
+
+    const cell = this.engine.getGrid()[coord.row][coord.col];
+    if (cell.crateHp > 0) {
+      this.selected = null;
+      this.audio.playInvalid();
+      this.postFeedback('Match gems next to crates to crack them', 1.6);
+      return;
+    }
+    if (!cell.piece) {
+      this.selected = null;
+      return;
+    }
+
+    this.idleTime = 0;
+    this.hintPair = null;
+    this.dragCell = coord;
+    this.dragStart = { x: e.clientX, y: e.clientY };
+    this.dragOffset = { x: 0, y: 0 };
+    this.isDragging = true;
+
+    if (this.selected) {
+      const dr = Math.abs(this.selected.row - coord.row);
+      const dc = Math.abs(this.selected.col - coord.col);
+      if (dr + dc === 1) {
+        const from = this.selected;
+        this.isDragging = false;
+        this.dragCell = null;
+        this.dragOffset = { x: 0, y: 0 };
+        this.trySwap(from, coord);
+        return;
+      }
+      if (dr === 0 && dc === 0 && cell.piece.kind === 'gem' && cell.piece.power) {
+        this.isDragging = false;
+        this.dragCell = null;
+        this.selected = null;
+        this.tryActivatePower(coord);
+        return;
+      }
+    }
+
+    this.selected = coord;
+    this.audio.playSelect();
+  }
+
+  private handlePointerMove(e: PointerEvent) {
+    const coord = this.pointToCell(e.clientX, e.clientY);
+    this.hoverCell = coord;
+
+    if (!this.isDragging || !this.dragCell) {
+      const hc = coord ? this.engine.getGrid()[coord.row]?.[coord.col] : null;
+      this.canvas.style.cursor =
+        hc && hc.crateHp === 0 && hc.piece && !this.busy ? 'grab' : 'default';
+      return;
+    }
+
+    if (e.pointerType === 'mouse' && e.buttons === 0) {
+      this.handlePointerUp(e);
+      return;
+    }
+
+    this.canvas.style.cursor = 'grabbing';
+    const dx = e.clientX - this.dragStart.x;
+    const dy = e.clientY - this.dragStart.y;
+    const maxShift = this.boardRect.cell * 0.44;
+    this.dragOffset = {
+      x: Math.max(-maxShift, Math.min(maxShift, dx)),
+      y: Math.max(-maxShift, Math.min(maxShift, dy)),
+    };
+
+    const threshold = Math.max(14, this.boardRect.cell * 0.24);
+    const crossedAdj =
+      coord !== null &&
+      Math.abs(coord.row - this.dragCell.row) + Math.abs(coord.col - this.dragCell.col) === 1;
+
+    if (crossedAdj || Math.hypot(dx, dy) >= threshold) {
+      let toRow = this.dragCell.row;
+      let toCol = this.dragCell.col;
+      if (crossedAdj && coord) {
+        toRow = coord.row;
+        toCol = coord.col;
+      } else if (Math.abs(dx) > Math.abs(dy)) {
+        toCol += dx > 0 ? 1 : -1;
+      } else {
+        toRow += dy > 0 ? 1 : -1;
+      }
+      const from = this.dragCell;
+      this.isDragging = false;
+      this.dragCell = null;
+      this.dragOffset = { x: 0, y: 0 };
+      this.canvas.style.cursor = 'grab';
+      try {
+        if (this.canvas.hasPointerCapture(e.pointerId)) {
+          this.canvas.releasePointerCapture(e.pointerId);
+        }
+      } catch {
+        // Ignore release errors
+      }
+      if (this.engine.inBounds(toRow, toCol)) {
+        this.trySwap(from, { row: toRow, col: toCol });
+      }
+    }
+  }
+
+  private handlePointerUp(e?: PointerEvent) {
+    if (e) {
+      try {
+        if (this.canvas.hasPointerCapture(e.pointerId)) {
+          this.canvas.releasePointerCapture(e.pointerId);
+        }
+      } catch {
+        // Ignore release errors
+      }
+    }
+    this.isDragging = false;
+    this.dragCell = null;
+    this.dragOffset = { x: 0, y: 0 };
+    this.canvas.style.cursor = 'grab';
+  }
+
+  private trySwap(from: CellCoord, to: CellCoord) {
+    if (this.busy || this.engine.isWon()) return;
+    const grid = this.engine.getGrid();
+    const cellA = grid[from.row]?.[from.col];
+    const cellB = grid[to.row]?.[to.col];
+    if (!cellA || !cellB) return;
+    if (cellA.crateHp > 0 || cellB.crateHp > 0) {
+      this.audio.playInvalid();
+      this.postFeedback('Match gems next to crates to crack them', 1.6);
+      return;
+    }
+    if (!cellA.piece || !cellB.piece) return;
+
+    this.selected = null;
+    this.hintPair = null;
+    this.idleTime = 0;
+
+    const idA = cellA.piece.id;
+    const idB = cellB.piece.id;
+    const result = this.engine.attemptSwap(from, to);
+    this.busy = true;
+
+    if (!result.valid) {
+      this.audio.playInvalid();
+      this.postFeedback('No match there — swap 3 in a row or a 2×2 square', 1.5);
+      this.activeSwap = {
+        idA,
+        idB,
+        from,
+        to,
+        elapsed: 0,
+        duration: 0.22,
+        revert: true,
+        onDone: () => {
+          this.busy = false;
+        },
+      };
+      return;
+    }
+
+    this.audio.playSwap();
+    this.activeSwap = {
+      idA,
+      idB,
+      from,
+      to,
+      elapsed: 0,
+      duration: 0.11,
+      revert: false,
+      onDone: () => {
+        const va = this.visuals.get(idA);
+        const vb = this.visuals.get(idB);
+        if (va) {
+          va.x = va.targetX = to.col;
+          va.y = va.targetY = to.row;
+        }
+        if (vb) {
+          vb.x = vb.targetX = from.col;
+          vb.y = vb.targetY = from.row;
+        }
+        this.waveQueue = result.waves;
+        this.pendingShuffled = result.shuffled;
+        this.pendingWon = result.won;
+        this.waveTimer = 0;
+      },
+    };
+  }
+
+  private tryActivatePower(coord: CellCoord) {
+    if (this.busy || this.engine.isWon()) return;
+    const res = this.engine.activatePower(coord);
+    if (!res.valid) return;
+    this.busy = true;
+    this.waveQueue = res.waves;
+    this.pendingShuffled = res.shuffled;
+    this.pendingWon = res.won;
+    this.waveTimer = 0;
+  }
+
+  private spawnBurst(col: number, row: number, color: string, count = 8) {
+    const cx = this.boardRect.x + (col + 0.5) * this.boardRect.cell;
+    const cy = this.boardRect.y + (row + 0.5) * this.boardRect.cell;
+    for (let i = 0; i < count; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 75 + Math.random() * 200;
+      this.particles.push({
+        x: cx,
+        y: cy,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 70,
+        size: 3 + Math.random() * 5,
+        color,
+        life: 0,
+        maxLife: 0.36 + Math.random() * 0.28,
+        spin: (Math.random() - 0.5) * 14,
+      });
+    }
+  }
+
+  private spawnGoalOrb(col: number, row: number, color: string) {
+    const sx = this.boardRect.x + (col + 0.5) * this.boardRect.cell;
+    const sy = this.boardRect.y + (row + 0.5) * this.boardRect.cell;
+    const tx = this.boardRect.x + this.boardRect.size * 0.5;
+    const ty = 32;
+    this.goalOrbs.push({
+      sx,
+      sy,
+      tx,
+      ty,
+      cx: (sx + tx) * 0.5 + (Math.random() - 0.5) * 90,
+      cy: Math.min(sy, ty) - 40,
+      color,
+      elapsed: 0,
+      duration: 0.44,
+    });
+  }
+
+  private triggerShake(amp: number, duration = 0.22) {
+    if (!this.settings.shakeEnabled) return;
+    this.shakeAmp = Math.max(this.shakeAmp, amp);
+    this.shakeTimer = Math.max(this.shakeTimer, duration);
+  }
+
+  private addScoutFlight(ev: ScoutFlightEvent) {
+    this.audio.playScoutLaunch();
+    const sx = this.boardRect.x + (ev.fromCol + 0.5) * this.boardRect.cell;
+    const sy = this.boardRect.y + (ev.fromRow + 0.5) * this.boardRect.cell;
+    const tx = this.boardRect.x + (ev.toCol + 0.5) * this.boardRect.cell;
+    const ty = this.boardRect.y + (ev.toRow + 0.5) * this.boardRect.cell;
+    const midX = (sx + tx) * 0.5;
+    const midY = (sy + ty) * 0.5;
+    const side = Math.random() < 0.5 ? -1 : 1;
+    this.flyingScouts.push({
+      fromX: sx,
+      fromY: sy,
+      toX: tx,
+      toY: ty,
+      arcX: midX + side * 68,
+      arcY: midY - 76,
+      color: ev.color,
+      payload: ev.payload,
+      elapsed: 0,
+      duration: 0.42,
+    });
+  }
+
+  private playNextWave(wave: GemWave): number {
+    let extraWait = 0;
+
+    if (wave.scouts.length > 0) {
+      for (const s of wave.scouts) this.addScoutFlight(s);
+      extraWait = 0.22;
+    }
+
+    if (wave.blasts.length > 0) {
+      const heavy = wave.blasts.some(
+        (b) => b.kind === 'megacross' || b.kind === 'superbomb' || b.kind === 'sweep',
+      );
+      this.audio.playBlast(heavy);
+      this.triggerShake(heavy ? 9 : 5, heavy ? 0.3 : 0.22);
+      for (const b of wave.blasts) {
+        this.beams.push({
+          kind: b.kind,
+          row: b.row,
+          col: b.col,
+          targets: b.targets,
+          color: b.targetColor ? GEM_HEX[b.targetColor].light : '#ffe680',
+          elapsed: 0,
+          duration: b.kind === 'prism' || b.kind === 'sweep' ? 0.38 : 0.28,
+        });
+      }
+    } else if (wave.cleared.length > 0) {
+      this.audio.playMatch(wave.combo, wave.cleared.length);
+    }
+
+    if (wave.cratesDamaged.length > 0) {
+      this.audio.playCrateCrack();
+      for (const cd of wave.cratesDamaged) {
+        const key = `${cd.row},${cd.col}`;
+        if (cd.remainingHp <= 0) {
+          this.crateDisplayHp.delete(key);
+          this.spawnBurst(cd.col, cd.row, '#c99357', 14);
+          this.spawnGoalOrb(cd.col, cd.row, '#d19752');
+        } else {
+          this.crateDisplayHp.set(key, cd.remainingHp);
+          this.crateShake.set(key, 0.22);
+          this.spawnBurst(cd.col, cd.row, '#b87f47', 6);
+        }
+      }
+    }
+
+    if (wave.platesCleared.length > 0) {
+      this.audio.playPlatePolish();
+      for (const pl of wave.platesCleared) {
+        this.plateDisplayHp.delete(`${pl.row},${pl.col}`);
+        this.spawnBurst(pl.col, pl.row, '#8be4e8', 8);
+        this.spawnGoalOrb(pl.col, pl.row, '#5fd2db');
+      }
+    }
+
+    if (wave.rescued.length > 0) {
+      this.audio.playRescue();
+      this.triggerShake(6, 0.24);
+      for (const res of wave.rescued) {
+        const v = this.visuals.get(res.id);
+        if (v) {
+          this.visuals.delete(res.id);
+          v.dying = true;
+          v.dieElapsed = 0;
+          this.dyingVisuals.push(v);
+        }
+        this.spawnBurst(res.col, res.row, '#ffe078', 18);
+        this.spawnGoalOrb(res.col, res.row, '#ffd257');
+        this.postFeedback(res.drop === 'lantern' ? 'Lantern rescued!' : 'Chest rescued!', 2.0);
+      }
+    }
+
+    if (wave.spawned.length > 0) {
+      this.audio.playPowerSpawn();
+      this.postFeedback(`Earned ${POWER_LABEL[wave.spawned[0].power]}!`, 1.7);
+    } else if (wave.combo >= 2 && wave.rescued.length === 0) {
+      this.postFeedback(`${wave.combo}x Combo!`, 1.4);
+    }
+
+    const goalKinds = new Set(this.engine.getLevel().goals.map((g) => g.kind));
+    let avgCol = 0;
+    let avgRow = 0;
+    let counted = 0;
+    for (const cl of wave.cleared) {
+      if (cl.color === 'crate') continue;
+      avgCol += cl.col;
+      avgRow += cl.row;
+      counted++;
+      const v = this.visuals.get(cl.id);
+      if (v) {
+        this.visuals.delete(cl.id);
+        v.dying = true;
+        v.dieElapsed = 0;
+        this.dyingVisuals.push(v);
+      }
+      if (cl.color !== 'lantern' && cl.color !== 'treasure') {
+        this.spawnBurst(cl.col, cl.row, GEM_HEX[cl.color].light, 7);
+        if (goalKinds.has(cl.color)) {
+          this.spawnGoalOrb(cl.col, cl.row, GEM_HEX[cl.color].rim);
+        }
+      }
+    }
+
+    if (counted > 0) {
+      avgCol /= counted;
+      avgRow /= counted;
+      this.floats.push({
+        x: this.boardRect.x + (avgCol + 0.5) * this.boardRect.cell,
+        y: this.boardRect.y + (avgRow + 0.5) * this.boardRect.cell,
+        text: wave.combo >= 2 ? `+${wave.points} (${wave.combo}x)` : `+${wave.points}`,
+        color: wave.combo >= 2 ? '#ffe47a' : '#ffffff',
+        elapsed: 0,
+        duration: 0.72,
+      });
+    }
+
+    for (const sp of wave.spawned) {
+      this.visuals.set(sp.id, {
+        id: sp.id,
+        piece: { id: sp.id, kind: 'gem', color: sp.color, power: sp.power },
+        x: sp.col,
+        y: sp.row,
+        targetX: sp.col,
+        targetY: sp.row,
+        startX: sp.col,
+        startY: sp.row,
+        animElapsed: 1,
+        animDuration: 0.1,
+        scaleX: 0.2,
+        scaleY: 0.2,
+        squashTimer: 0,
+        alpha: 1,
+        dying: false,
+        dieElapsed: 0,
+        spawnElapsed: 0,
+      });
+      this.spawnBurst(sp.col, sp.row, '#ffe680', 12);
+    }
+
+    let maxDur = 0.17;
+    for (const f of wave.falls) {
+      let v = this.visuals.get(f.id);
+      if (!v) {
+        v = {
+          id: f.id,
+          piece: f.piece,
+          x: f.fromCol,
+          y: f.fromRow,
+          targetX: f.toCol,
+          targetY: f.toRow,
+          startX: f.fromCol,
+          startY: f.fromRow,
+          animElapsed: 0,
+          animDuration: 0.2,
+          scaleX: 1,
+          scaleY: 1,
+          squashTimer: 0,
+          alpha: 1,
+          dying: false,
+          dieElapsed: 0,
+          spawnElapsed: 1,
+        };
+        this.visuals.set(f.id, v);
+      } else {
+        v.startX = f.fromCol;
+        v.startY = f.fromRow;
+        v.x = f.fromCol;
+        v.y = f.fromRow;
+        v.targetX = f.toCol;
+        v.targetY = f.toRow;
+        v.animElapsed = 0;
+      }
+      const dist = Math.hypot(f.toCol - f.fromCol, f.toRow - f.fromRow);
+      v.animDuration = Math.min(0.35, 0.13 + dist * 0.036);
+      if (v.animDuration > maxDur) maxDur = v.animDuration;
+    }
+
+    this.emitState();
+    return maxDur + 0.07 + extraWait;
+  }
+
+  private update(dt: number) {
+    this.clockTime += dt;
+
+    if (this.feedbackTimer > 0) {
+      this.feedbackTimer -= dt;
+      if (this.feedbackTimer <= 0) this.callbacks.onFeedback(null);
+    }
+
+    if (this.shakeTimer > 0) {
+      this.shakeTimer = Math.max(0, this.shakeTimer - dt);
+      if (this.shakeTimer === 0) this.shakeAmp = 0;
+    }
+
+    this.crateShake.forEach((timer, key) => {
+      const next = timer - dt;
+      if (next <= 0) this.crateShake.delete(key);
+      else this.crateShake.set(key, next);
+    });
+
+    if (this.activeSwap) {
+      const s = this.activeSwap;
+      s.elapsed += dt;
+      const raw = Math.min(1, s.elapsed / s.duration);
+      const t = s.revert ? Math.sin(raw * Math.PI) * 0.42 : easeInOutQuad(raw);
+      const va = this.visuals.get(s.idA);
+      const vb = this.visuals.get(s.idB);
+      if (va) {
+        va.x = s.from.col + (s.to.col - s.from.col) * t;
+        va.y = s.from.row + (s.to.row - s.from.row) * t;
+      }
+      if (vb) {
+        vb.x = s.to.col + (s.from.col - s.to.col) * t;
+        vb.y = s.to.row + (s.from.row - s.to.row) * t;
+      }
+      if (raw >= 1) {
+        const done = s.onDone;
+        this.activeSwap = null;
+        done();
+      }
+    }
+
+    if (this.waveTimer > 0) {
+      this.waveTimer -= dt;
+    } else if (!this.activeSwap && this.waveQueue.length > 0) {
+      const next = this.waveQueue.shift()!;
+      this.waveTimer = this.playNextWave(next);
+    } else if (!this.activeSwap && this.waveQueue.length === 0 && this.busy) {
+      this.syncBoardExact();
+      if (this.pendingShuffled) this.postFeedback('No matches left — shuffled!', 1.9);
+      if (this.pendingWon) this.audio.playRescue();
+      this.pendingShuffled = false;
+      this.pendingWon = false;
+      this.busy = false;
+      this.emitState();
+    }
+
+    this.visuals.forEach((v) => {
+      if (v.animElapsed < v.animDuration) {
+        v.animElapsed = Math.min(v.animDuration, v.animElapsed + dt);
+        const raw = v.animElapsed / v.animDuration;
+        const ease = raw * raw;
+        v.x = v.startX + (v.targetX - v.startX) * raw;
+        v.y = v.startY + (v.targetY - v.startY) * ease;
+        if (raw >= 1) {
+          v.x = v.targetX;
+          v.y = v.targetY;
+          v.squashTimer = 0.17;
+        }
+      }
+      if (v.spawnElapsed < 0.24) {
+        v.spawnElapsed = Math.min(0.24, v.spawnElapsed + dt);
+        const s = easeOutBack(v.spawnElapsed / 0.24);
+        v.scaleX = s;
+        v.scaleY = s;
+      } else if (v.squashTimer > 0) {
+        v.squashTimer = Math.max(0, v.squashTimer - dt);
+        const amt = Math.sin((v.squashTimer / 0.17) * Math.PI) * 0.16;
+        v.scaleX = 1 + amt;
+        v.scaleY = 1 - amt * 0.85;
+      } else {
+        v.scaleX = 1;
+        v.scaleY = 1;
+      }
+    });
+
+    for (let i = this.dyingVisuals.length - 1; i >= 0; i--) {
+      const v = this.dyingVisuals[i];
+      v.dieElapsed += dt;
+      const raw = Math.min(1, v.dieElapsed / 0.16);
+      v.scaleX = Math.max(0.05, 1 + raw * 0.25 - raw * 1.15);
+      v.scaleY = v.scaleX;
+      v.alpha = 1 - raw;
+      if (raw >= 1) this.dyingVisuals.splice(i, 1);
+    }
+
+    for (let i = this.particles.length - 1; i >= 0; i--) {
+      const p = this.particles[i];
+      p.life += dt;
+      if (p.life >= p.maxLife) {
+        this.particles.splice(i, 1);
+        continue;
+      }
+      p.vy += 480 * dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+    }
+
+    for (let i = this.goalOrbs.length - 1; i >= 0; i--) {
+      const o = this.goalOrbs[i];
+      o.elapsed += dt;
+      if (o.elapsed >= o.duration) this.goalOrbs.splice(i, 1);
+    }
+
+    for (let i = this.flyingScouts.length - 1; i >= 0; i--) {
+      const s = this.flyingScouts[i];
+      s.elapsed += dt;
+      const t = Math.min(1, s.elapsed / s.duration);
+      const inv = 1 - t;
+      const px = inv * inv * s.fromX + 2 * inv * t * s.arcX + t * t * s.toX;
+      const py = inv * inv * s.fromY + 2 * inv * t * s.arcY + t * t * s.toY;
+      if (Math.random() < 0.75) {
+        this.particles.push({
+          x: px,
+          y: py,
+          vx: (Math.random() - 0.5) * 40,
+          vy: (Math.random() - 0.5) * 40,
+          size: 3 + Math.random() * 2.5,
+          color: '#ffe680',
+          life: 0,
+          maxLife: 0.22,
+          spin: 0,
+        });
+      }
+      if (t >= 1) {
+        this.flyingScouts.splice(i, 1);
+      }
+    }
+
+    for (let i = this.beams.length - 1; i >= 0; i--) {
+      const b = this.beams[i];
+      b.elapsed += dt;
+      if (b.elapsed >= b.duration) this.beams.splice(i, 1);
+    }
+
+    for (let i = this.floats.length - 1; i >= 0; i--) {
+      const f = this.floats[i];
+      f.elapsed += dt;
+      f.y -= 44 * dt;
+      if (f.elapsed >= f.duration) this.floats.splice(i, 1);
+    }
+
+    if (!this.busy && !this.engine.isWon()) {
+      this.idleTime += dt;
+      const hintDelay = this.engine.getLevelIndex() === 0 ? 2.5 : 3.8;
+      if (this.idleTime >= hintDelay && !this.hintPair) {
+        const hint = this.engine.findBestHint();
+        if (hint) this.hintPair = [hint.from, hint.to];
+      }
+    }
+  }
+
+  private render() {
+    const ctx = this.ctx;
+    const w = this.canvas.width / this.dpr;
+    const h = this.canvas.height / this.dpr;
+
+    ctx.save();
+    ctx.scale(this.dpr, this.dpr);
+
+    // Calm coastal studio daylight backdrop
+    const bg = ctx.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0, '#e4ecf1');
+    bg.addColorStop(1, '#c5d4df');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    if (this.shakeTimer > 0) {
+      const m = this.shakeAmp * (this.shakeTimer / 0.26);
+      ctx.translate((Math.random() - 0.5) * m * 2, (Math.random() - 0.5) * m * 2);
+    }
+
+    const { x, y, size, cell } = this.boardRect;
+    const framePad = Math.max(10, Math.round(cell * 0.22));
+    const exitCols = this.engine.getLevel().exitCols;
+
+    // Grounded outer walnut frame
+    ctx.save();
+    ctx.shadowColor = 'rgba(18, 30, 40, 0.28)';
+    ctx.shadowBlur = 28;
+    ctx.shadowOffsetY = 12;
+    ctx.fillStyle = '#5c3c24';
+    ctx.beginPath();
+    ctx.roundRect(x - framePad, y - framePad, size + framePad * 2, size + framePad * 2, 18);
+    ctx.fill();
+    ctx.restore();
+
+    // Brass inner bezel + corner rivets
+    ctx.strokeStyle = '#d4a64a';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.roundRect(x - 3, y - 3, size + 6, size + 6, 10);
+    ctx.stroke();
+
+    ctx.fillStyle = '#e8c15e';
+    for (const rx of [x - framePad * 0.5, x + size + framePad * 0.5]) {
+      for (const ry of [y - framePad * 0.5, y + size + framePad * 0.5]) {
+        ctx.beginPath();
+        ctx.arc(rx, ry, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // Bottom emerald dock exit markers when level has rescue drops!
+    if (exitCols.length > 0) {
+      const bob = Math.sin(this.clockTime * 4.5) * 2.8;
+      for (const ec of exitCols) {
+        const cx = x + (ec + 0.5) * cell;
+        const ey = y + size + 4;
+        ctx.fillStyle = '#248358';
+        ctx.beginPath();
+        ctx.roundRect(x + ec * cell + 4, ey - 2, cell - 8, framePad + 4, [0, 0, 6, 6]);
+        ctx.fill();
+        ctx.fillStyle = '#ffe582';
+        ctx.beginPath();
+        ctx.moveTo(cx, ey + 11 + bob);
+        ctx.lineTo(cx - 7, ey + 2 + bob);
+        ctx.lineTo(cx + 7, ey + 2 + bob);
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+
+    // Clip to velvet board interior
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(x, y, size, size, 8);
+    ctx.clip();
+
+    // Checkerboard dark slate velvet slots + frosted sea-glass plates
+    for (let r = 0; r < this.engine.rows; r++) {
+      for (let c = 0; c < this.engine.cols; c++) {
+        const tx = x + c * cell;
+        const ty = y + r * cell;
+        ctx.fillStyle = (r + c) % 2 === 0 ? '#22313e' : '#2a3c4b';
+        ctx.fillRect(tx, ty, cell + 0.5, cell + 0.5);
+
+        if (this.plateDisplayHp.has(`${r},${c}`)) {
+          const pad = 3;
+          const pg = ctx.createLinearGradient(tx, ty, tx + cell, ty + cell);
+          pg.addColorStop(0, 'rgba(130, 224, 232, 0.72)');
+          pg.addColorStop(1, 'rgba(42, 146, 158, 0.78)');
+          ctx.fillStyle = pg;
+          ctx.beginPath();
+          ctx.roundRect(tx + pad, ty + pad, cell - pad * 2, cell - pad * 2, 7);
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(218, 250, 255, 0.8)';
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+        }
+      }
+    }
+
+    // Hover highlight
+    if (this.hoverCell && !this.busy && !this.engine.isWon()) {
+      ctx.fillStyle = 'rgba(255,255,255,0.08)';
+      ctx.fillRect(x + this.hoverCell.col * cell, y + this.hoverCell.row * cell, cell, cell);
+    }
+
+    // Hint glow
+    if (this.hintPair && !this.busy && !this.engine.isWon()) {
+      const pulse = 0.45 + Math.abs(Math.sin(this.clockTime * 4.8)) * 0.5;
+      ctx.strokeStyle = `rgba(255, 214, 92, ${pulse})`;
+      ctx.lineWidth = 3.5;
+      for (const p of this.hintPair) {
+        ctx.strokeRect(x + p.col * cell + 3, y + p.row * cell + 3, cell - 6, cell - 6);
+      }
+    }
+
+    // Selection glow
+    if (this.selected && !this.busy && !this.engine.isWon()) {
+      const pulse = 0.82 + Math.sin(this.clockTime * 7) * 0.18;
+      ctx.fillStyle = 'rgba(255, 224, 120, 0.16)';
+      ctx.fillRect(x + this.selected.col * cell, y + this.selected.row * cell, cell, cell);
+      ctx.strokeStyle = `rgba(255, 226, 118, ${pulse})`;
+      ctx.lineWidth = 3.5;
+      ctx.strokeRect(
+        x + this.selected.col * cell + 2.5,
+        y + this.selected.row * cell + 2.5,
+        cell - 5,
+        cell - 5,
+      );
+    }
+
+    // Wooden crates
+    this.crateDisplayHp.forEach((hp, key) => {
+      const [r, c] = key.split(',').map(Number);
+      const shake = this.crateShake.get(key) ?? 0;
+      const ox = shake > 0 ? Math.sin(shake * 80) * 3 : 0;
+      drawCrate(ctx, x + c * cell + ox, y + r * cell, cell, hp);
+    });
+
+    const gemRadius = cell * 0.37;
+    const draggedId =
+      this.isDragging && this.dragCell
+        ? this.engine.getGrid()[this.dragCell.row]?.[this.dragCell.col]?.piece?.id ?? -1
+        : -1;
+
+    // Dying pop-outs
+    for (const v of this.dyingVisuals) {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, v.alpha);
+      ctx.translate(x + (v.x + 0.5) * cell, y + (v.y + 0.5) * cell);
+      ctx.scale(v.scaleX, v.scaleY);
+      if (v.piece.kind === 'drop') drawDropItem(ctx, gemRadius, v.piece.drop, this.clockTime);
+      else drawGem(ctx, gemRadius, v.piece.color, v.piece.power, this.clockTime);
+      ctx.restore();
+    }
+
+    // Active gems & drops
+    let draggedPiece: VisualPiece | null = null;
+    this.visuals.forEach((v) => {
+      if (v.id === draggedId) {
+        draggedPiece = v;
+        return;
+      }
+      ctx.save();
+      ctx.translate(x + (v.x + 0.5) * cell, y + (v.y + 0.5) * cell);
+      ctx.scale(Math.max(0.05, v.scaleX), Math.max(0.05, v.scaleY));
+      if (v.piece.kind === 'drop') drawDropItem(ctx, gemRadius, v.piece.drop, this.clockTime);
+      else drawGem(ctx, gemRadius, v.piece.color, v.piece.power, this.clockTime);
+      ctx.restore();
+    });
+
+    if (draggedPiece) {
+      const v = draggedPiece as VisualPiece;
+      ctx.save();
+      ctx.translate(
+        x + (v.x + 0.5) * cell + this.dragOffset.x,
+        y + (v.y + 0.5) * cell + this.dragOffset.y,
+      );
+      ctx.scale(1.09, 1.09);
+      if (v.piece.kind === 'drop') drawDropItem(ctx, gemRadius, v.piece.drop, this.clockTime);
+      else drawGem(ctx, gemRadius, v.piece.color, v.piece.power, this.clockTime);
+      ctx.restore();
+    }
+
+    // Blast beam & shockwave FX
+    for (const b of this.beams) {
+      const t = b.elapsed / b.duration;
+      const fade = 1 - t;
+      ctx.save();
+      ctx.globalAlpha = fade;
+      if (b.kind === 'row' || b.kind === 'cross') {
+        const by = y + (b.row + 0.5) * cell;
+        const bh = cell * (0.5 * fade + 0.14);
+        ctx.fillStyle = '#fff5b8';
+        ctx.fillRect(x, by - bh / 2, size, bh);
+      }
+      if (b.kind === 'col' || b.kind === 'cross') {
+        const bx = x + (b.col + 0.5) * cell;
+        const bw = cell * (0.5 * fade + 0.14);
+        ctx.fillStyle = '#fff5b8';
+        ctx.fillRect(bx - bw / 2, y, bw, size);
+      }
+      if (b.kind === 'megacross') {
+        for (let off = -1; off <= 1; off++) {
+          const by = y + (b.row + off + 0.5) * cell;
+          ctx.fillStyle = '#ffe582';
+          ctx.fillRect(x, by - cell * 0.28, size, cell * 0.56 * fade + 6);
+          const bx = x + (b.col + off + 0.5) * cell;
+          ctx.fillRect(bx - cell * 0.28, y, cell * 0.56 * fade + 6, size);
+        }
+      }
+      if (b.kind === 'bomb' || b.kind === 'superbomb') {
+        const cx = x + (b.col + 0.5) * cell;
+        const cy = y + (b.row + 0.5) * cell;
+        const maxR = b.kind === 'superbomb' ? 3.2 : 1.9;
+        ctx.beginPath();
+        ctx.arc(cx, cy, cell * (0.4 + t * maxR), 0, Math.PI * 2);
+        ctx.strokeStyle = '#ffe680';
+        ctx.lineWidth = (b.kind === 'superbomb' ? 12 : 8) * fade + 2;
+        ctx.stroke();
+      }
+      if (b.kind === 'sweep') {
+        ctx.fillStyle = `rgba(255, 248, 210, ${fade * 0.85})`;
+        ctx.fillRect(x, y, size, size);
+      }
+      if (b.kind === 'prism' && b.targets) {
+        const sx = x + (b.col + 0.5) * cell;
+        const sy = y + (b.row + 0.5) * cell;
+        ctx.strokeStyle = b.color;
+        ctx.lineWidth = 4 * fade + 1.5;
+        for (const p of b.targets) {
+          ctx.beginPath();
+          ctx.moveTo(sx, sy);
+          ctx.lineTo(x + (p.col + 0.5) * cell, y + (p.row + 0.5) * cell);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+
+    ctx.restore(); // End board clip
+
+    // Flying Homing Scouts soar OVER the frame for awesome tactile pop!
+    for (const s of this.flyingScouts) {
+      const t = Math.min(1, s.elapsed / s.duration);
+      const inv = 1 - t;
+      const px = inv * inv * s.fromX + 2 * inv * t * s.arcX + t * t * s.toX;
+      const py = inv * inv * s.fromY + 2 * inv * t * s.arcY + t * t * s.toY;
+      const scale = 1.15 + Math.sin(t * Math.PI) * 0.45;
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.scale(scale, scale);
+      drawScoutSpinner(ctx, gemRadius * 0.86, s.color, this.clockTime, true);
+      if (s.payload === 'bomb') {
+        ctx.beginPath();
+        ctx.arc(0, 0, gemRadius * 0.34, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffe582';
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // Sparkling goal orbs zipping upward toward the Goal Bar
+    for (const o of this.goalOrbs) {
+      const t = Math.min(1, o.elapsed / o.duration);
+      const inv = 1 - t;
+      const px = inv * inv * o.sx + 2 * inv * t * o.cx + t * t * o.tx;
+      const py = inv * inv * o.sy + 2 * inv * t * o.cy + t * t * o.ty;
+      ctx.save();
+      ctx.globalAlpha = 1 - t * 0.55;
+      ctx.fillStyle = o.color;
+      ctx.beginPath();
+      ctx.arc(px, py, 6.5 * (1 - t * 0.35), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Shard / splinter / glass particles
+    for (const p of this.particles) {
+      const fade = 1 - p.life / p.maxLife;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, fade);
+      ctx.fillStyle = p.color;
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.life * p.spin);
+      ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+      ctx.restore();
+    }
+
+    // Crisp score popups
+    for (const f of this.floats) {
+      const fade = 1 - f.elapsed / f.duration;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, fade);
+      ctx.font = '700 18px "Bricolage Grotesque", system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = 'rgba(20, 30, 38, 0.72)';
+      ctx.strokeText(f.text, f.x, f.y);
+      ctx.fillStyle = f.color;
+      ctx.fillText(f.text, f.x, f.y);
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+
+  getLevelCount(): number {
+    return GEM_LEVELS.length;
+  }
+
+  dispose() {
+    this.disposed = true;
+    cancelAnimationFrame(this.rafId);
+    window.removeEventListener('resize', this.onResizeBound);
+    this.resizeObserver?.disconnect();
+    this.resizeObserver = null;
+    this.canvas.removeEventListener('pointerdown', this.onPointerDownBound);
+    window.removeEventListener('pointermove', this.onPointerMoveBound);
+    window.removeEventListener('pointerup', this.onPointerUpBound);
+    window.removeEventListener('pointercancel', this.onPointerUpBound);
+    this.audio.dispose();
+  }
+}
