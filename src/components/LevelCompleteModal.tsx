@@ -58,7 +58,7 @@ export function LevelCompleteModal({
   const hasNext = levelIndex < GEM_LEVELS.length - 1;
   const projectedChapterStars = Math.min(
     meta.chapterStarGoal,
-    claimed ? meta.chapterStars : meta.chapterStars + 1,
+    claimed ? meta.chapterStars : meta.chapterStars + starsEarned,
   );
   const progressPct = Math.min(100, Math.round((projectedChapterStars / meta.chapterStarGoal) * 100));
 
@@ -141,9 +141,11 @@ export function LevelCompleteModal({
               <div className="flex flex-col items-center gap-0.5 rounded-[14px] border-2 border-[#BEC9C2] bg-[#F1F4F0] p-2.5 text-center">
                 <Star className="h-5 w-5 fill-[#D99B26] text-[#D99B26]" aria-hidden="true" />
                 <span className="font-mono text-[16px] leading-tight font-bold text-[#181C1A] tabular-nums">
-                  +1
+                  +{starsEarned}
                 </span>
-                <span className="font-body text-[11px] font-bold text-[#3F4944]">Cove Star</span>
+                <span className="font-body text-[11px] font-bold text-[#3F4944]">
+                  {starsEarned === 1 ? 'Cove Star' : 'Cove Stars'}
+                </span>
               </div>
               <div className="flex flex-col items-center gap-0.5 rounded-[14px] border-2 border-[#BEC9C2] bg-[#F1F4F0] p-2.5 text-center">
                 <Coins className="h-5 w-5 text-[#D99B26]" strokeWidth={2.4} aria-hidden="true" />

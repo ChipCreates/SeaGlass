@@ -314,8 +314,8 @@ export default function App() {
       return {
         ...prev,
         coins: prev.coins + coinsEarned,
-        stars: prev.stars + 1,
-        chapterStars: Math.min(prev.chapterStarGoal, prev.chapterStars + 1),
+        stars: prev.stars + starsEarned,
+        chapterStars: Math.min(prev.chapterStarGoal, prev.chapterStars + starsEarned),
         levelStars: {
           ...prev.levelStars,
           [activeLevel.id]: Math.max(prevStars, starsEarned),
@@ -498,7 +498,11 @@ export default function App() {
                       const done = left === 0;
                       return (
                         <div key={g.kind} className="flex items-center gap-1">
-                          <GoalPieceIcon kind={g.kind} className="h-6 w-6 shrink-0" />
+                          <GoalPieceIcon
+                            kind={g.kind}
+                            theme={activeLevel.theme ?? 'core'}
+                            className="h-6 w-6 shrink-0"
+                          />
                           {done ? (
                             <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#22A05B] text-white">
                               <Check className="h-3.5 w-3.5" strokeWidth={3} aria-hidden="true" />

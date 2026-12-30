@@ -202,6 +202,6 @@ export const GEM_HEX: Record<GemColor, { base: string; light: string; dark: stri
   amethyst: { base: '#8B4FD9', light: '#E0D0FF', dark: '#4A1B7D', rim: '#B482F5' },
 };
 
-export const STORAGE_KEY_GEM_BEST = 'tumble-rescue.gem2d.best.v2';
-export const STORAGE_KEY_GEM_SETTINGS = 'tumble-rescue.gem2d.settings.v2';
-export const STORAGE_KEY_GEM_PROGRESS = 'tumble-rescue.gem2d.progress.v2';
+export const STORAGE_KEY_GEM_BEST = 'sea-glass.gem2d.best.v2';
+export const STORAGE_KEY_GEM_SETTINGS = 'sea-glass.gem2d.settings.v2';
+export const STORAGE_KEY_GEM_PROGRESS = 'sea-glass.gem2d.progress.v2';

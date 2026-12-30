@@ -1,4 +1,5 @@
-import type { BoosterKind, GoalKind } from '../gem/types';
+import { GEM_THEME_SPRITES } from '../gem/sprites';
+import type { BoosterKind, GoalKind, PieceTheme } from '../gem/types';
 
 interface IconProps {
   className?: string;
@@ -107,18 +108,27 @@ export function BoosterIcon({ kind, className = 'w-8 h-8' }: { kind: BoosterKind
   return <TideWhirlIcon className={className} />;
 }
 
-export function GoalPieceIcon({ kind, className = 'w-6 h-6' }: { kind: GoalKind; className?: string }) {
+export function GoalPieceIcon({
+  kind,
+  theme = 'core',
+  className = 'w-6 h-6',
+}: {
+  kind: GoalKind;
+  theme?: PieceTheme;
+  className?: string;
+}) {
+  const themed = GEM_THEME_SPRITES[theme] ?? GEM_THEME_SPRITES.core;
   switch (kind) {
     case 'ruby':
-      return <StarfishIcon className={className} />;
+      return <SpriteImg src={`pieces/2x/${themed.ruby}.png`} alt="Ruby piece" className={className} />;
     case 'topaz':
-      return <ScallopIcon className={className} />;
+      return <SpriteImg src={`pieces/2x/${themed.topaz}.png`} alt="Topaz piece" className={className} />;
     case 'amethyst':
-      return <JellyfishIcon className={className} />;
+      return <SpriteImg src={`pieces/2x/${themed.amethyst}.png`} alt="Amethyst piece" className={className} />;
     case 'sapphire':
-      return <SeaGlassIcon className={className} />;
+      return <SpriteImg src={`pieces/2x/${themed.sapphire}.png`} alt="Sapphire piece" className={className} />;
     case 'emerald':
-      return <SandDollarIcon className={className} />;
+      return <SpriteImg src={`pieces/2x/${themed.emerald}.png`} alt="Emerald piece" className={className} />;
     case 'plate':
       return <FrostedTileIcon className={className} />;
     case 'crate':
