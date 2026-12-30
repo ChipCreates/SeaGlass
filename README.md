@@ -6,7 +6,9 @@
 
 <p>
   <a href="https://github.com/ChipCreates/SeaGlass/actions/workflows/ci.yml"><img src="https://github.com/ChipCreates/SeaGlass/actions/workflows/ci.yml/badge.svg" alt="CI Status" /></a>
-  <a href="https://github.com/ChipCreates/SeaGlass/releases"><img src="https://img.shields.io/github/v/release/ChipCreates/SeaGlass?color=00513D&label=Release" alt="Latest Release" /></a>
+  <a href="https://github.com/ChipCreates/SeaGlass/actions/workflows/release.yml"><img src="https://github.com/ChipCreates/SeaGlass/actions/workflows/release.yml/badge.svg" alt="Release Status" /></a>
+  <a href="https://chipcreates.github.io/SeaGlass/"><img src="https://github.com/ChipCreates/SeaGlass/actions/workflows/pages.yml/badge.svg" alt="Pages Status" /></a>
+  <a href="https://github.com/ChipCreates/SeaGlass/releases"><img src="https://img.shields.io/github/v/release/ChipCreates/SeaGlass?include_prereleases&color=00513D&label=Release" alt="Latest Release" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-D99B26.svg" alt="MIT License" /></a>
   <img src="https://img.shields.io/badge/Engine-Rust%20%2B%20WASM-00513D?logo=rust&logoColor=white" alt="Rust + WASM" />
   <img src="https://img.shields.io/badge/Shell-Tauri%202-176B53?logo=tauri&logoColor=white" alt="Tauri 2" />
