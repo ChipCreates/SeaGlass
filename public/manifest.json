@@ -1,10 +1,10 @@
 {
-  "id": "/",
+  "id": "./",
   "name": "Sea Glass",
   "short_name": "Sea Glass",
   "description": "A sunlit coastal match-3 adventure with sea-glass puzzles, charming harbor companions, cove restoration, and tactile ocean boosters.",
-  "start_url": "/",
-  "scope": "/",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
   "theme_color": "#00513D",

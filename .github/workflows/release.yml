@@ -114,15 +114,62 @@ jobs:
       - run: npm ci
       - name: Install Tauri CLI
         run: cargo install tauri-cli --version "^2.0" --locked
-      - name: Initialize Android project & build
+      - name: Initialize Android project, build & self-sign APK/AAB
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           if [ ! -d "src-tauri/gen/android" ]; then
             cargo tauri android init --ci
           fi
           cargo tauri android build --apk --aab
+
+          # Use repository keystore secrets when provided; otherwise generate a self-signed keystore
+          # so the APK is always properly signed (v1/v2/v3) and directly installable on Android.
+          KS_PATH="/tmp/seaglass-release.keystore"
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 --decode > "$KS_PATH"
+            KS_ALIAS="${KEY_ALIAS:-seaglass}"
+            KS_PASS="$KEYSTORE_PASS"
+            K_PASS="${KEY_PASS:-$KEYSTORE_PASS}"
+          else
+            KS_ALIAS="seaglass"
+            KS_PASS="seaglass-release"
+            K_PASS="seaglass-release"
+            keytool -genkeypair -v -keystore "$KS_PATH" -storetype PKCS12 \
+              -alias "$KS_ALIAS" -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass "$KS_PASS" -keypass "$K_PASS" \
+              -dname "CN=Sea Glass, OU=Games, O=ChipCreates, L=Coast, S=NA, C=US"
+          fi
+
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -n 1)
+          ZIPALIGN=$(find "$ANDROID_HOME/build-tools" -name zipalign | sort -V | tail -n 1)
+          mkdir -p dist-android
+
+          for apk in $(find src-tauri/gen/android/app/build/outputs/apk -name "*unsigned*.apk"); do
+            aligned="dist-android/$(basename "${apk%-unsigned.apk}")-aligned.apk"
+            signed="dist-android/$(basename "${apk%-unsigned.apk}")-signed.apk"
+            "$ZIPALIGN" -f -p 4 "$apk" "$aligned"
+            "$APKSIGNER" sign --ks "$KS_PATH" --ks-key-alias "$KS_ALIAS" \
+              --ks-pass "pass:$KS_PASS" --key-pass "pass:$K_PASS" \
+              --out "$signed" "$aligned"
+            "$APKSIGNER" verify --verbose "$signed"
+            rm -f "$aligned"
+          done
+
+          # Sign AAB bundles as well if present
+          for aab in $(find src-tauri/gen/android/app/build/outputs/bundle -name "*.aab"); do
+            out="dist-android/$(basename "$aab")"
+            cp "$aab" "$out"
+            jarsigner -sigalg SHA256withRSA -digestalg SHA-256 \
+              -keystore "$KS_PATH" -storepass "$KS_PASS" -keypass "$K_PASS" "$out" "$KS_ALIAS"
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: seaglass-android
           path: |
+            dist-android/*
             src-tauri/gen/android/app/build/outputs/apk/**/*.apk
             src-tauri/gen/android/app/build/outputs/bundle/**/*.aab

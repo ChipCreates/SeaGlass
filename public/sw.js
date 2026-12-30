@@ -1,15 +1,15 @@
-const CACHE_NAME = 'sea-glass-v1';
+const CACHE_NAME = 'sea-glass-v2';
 const PRECACHE_URLS = [
-  '/',
-  '/index.html',
-  '/icon.svg',
-  '/icon-192.png',
-  '/icon-512.png',
-  '/manifest.json',
-  '/sprites/seaglass_pieces.json',
-  '/sprites/seaglass_powerups.json',
-  '/sprites/seaglass_pieces@2x.png',
-  '/sprites/seaglass_powerups@2x.png',
+  './',
+  './index.html',
+  './icon.svg',
+  './icon-192.png',
+  './icon-512.png',
+  './manifest.json',
+  './sprites/seaglass_pieces.json',
+  './sprites/seaglass_powerups.json',
+  './sprites/seaglass_pieces@2x.png',
+  './sprites/seaglass_powerups@2x.png',
 ];
 
 self.addEventListener('install', (event) => {
